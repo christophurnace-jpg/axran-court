@@ -1935,7 +1935,7 @@ function viewDiplomacy() {
         + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
         + (r.ally ? '<button class="small secondary" data-break="' + c.id + '" ' + dis + '>End alliance</button>' : '<button class="small secondary" data-ally="' + c.id + '" ' + dis + '>Ally</button>')
         + (!S.house.betrothal && !S.house.spouse && r.pact !== "betrothed" && r.pact !== "married" ? '<button class="small secondary" data-betroth="' + c.id + '" ' + dis + '>Betrothal</button>' : "")
-        + '<button class="small secondary" data-openrealm="' + c.id + '">Notes</button>'
+        + '<button class="small secondary" data-openrealm="' + c.id + '">Lore</button>'
       + '</div></span></div>'; }).join("") || "<p class='note'>No realms match.</p>")
   + '</section>';
 }
@@ -1951,10 +1951,10 @@ function realmCard(c, open) {
     ["Colonial ruler", c.colonial]
   ].filter(([k, v]) => v);
   return '<details class="realm" data-rid="' + c.id + '" ' + (open ? "open" : "") + '><summary><h4>' + esc(c.name) + ' ' + (r ? realmTags(c.id) : '<span class="tag pact">your realm</span>') + '</h4>'
-      + '<span class="note">' + esc(c.ruler || "") + (c.ruler && c.capital ? " · " : "") + esc(c.capital || "") + ' · ' + esc(c.group) + '</span></summary>'
+      + '<span class="note">' + esc(c.ruler || "") + (c.ruler && c.capital ? " · " : "") + esc(c.capital || "") + (c.group === "Neighbouring states outside Axran" ? ' · outside Axran' : "") + '</span></summary>'
     + '<div class="body">'
       + '<div class="kv">' + kv.map(([k, v]) => '<div>' + k + '</div><div>' + esc(v) + '</div>').join("") + '</div>'
-      + (c.notes ? '<h3>Notes</h3><p class="lore">' + esc(c.notes) + '</p>' : "")
+      + (c.notes ? '<h3>Lore</h3><p class="lore">' + esc(c.notes) + '</p>' : "")
       + (c.history ? '<h3>History</h3><p class="lore">' + esc(c.history) + '</p>' : "")
       + (c.rivalry ? '<h3>Rivalry</h3><p class="lore">' + esc(c.rivalry) + '</p>' : "")
       + (rivals.length ? '<p><b>Rivals:</b> ' + rivals.map(esc).join("; ") + '</p>' : "")
@@ -1962,7 +1962,7 @@ function realmCard(c, open) {
       + (c.friendly && c.friendly.length ? '<p><b>Friendly ties:</b> ' + c.friendly.map(id => esc(BY_ID[id].name)).join("; ") + '</p>' : "")
       + (c.rumour ? '<h3>Local rumour</h3><p class="lore">' + esc(c.rumour) + '</p>' : "")
       + (c.culture ? '<h3>Culture and orders</h3><p class="lore">' + esc(c.culture) + '</p>' : "")
-      + (c.orderNotes ? '<h3>Order notes</h3><p class="lore">' + esc(c.orderNotes) + '</p>' : "")
+      + (c.orderNotes ? '<h3>Orders</h3><p class="lore">' + esc(c.orderNotes) + '</p>' : "")
       + (c.houses ? '<h3>Houses</h3><p class="lore">' + esc(c.houses) + '</p>' : "")
       + '<h3>Succession</h3><p>' + esc(c.succession.label) + '. <span class="note">' + esc(c.succession.desc) + '</span></p>'
       + (r && r.lastChange ? '<p class="note">Last change of ruler: ' + esc(r.lastChange) + '.</p>' : "")
@@ -1982,10 +1982,10 @@ function viewRealms() {
     + '<h2>Realms of Axran (' + COUNTRIES.length + ')</h2>'
     + '<div class="filters">'
       + '<input type="search" id="realmSearch" placeholder="Search name, ruler, capital, rivalry..." value="' + esc(ui.realmSearch) + '">'
-      + '<select id="realmGroup"><option value="">All contributors</option>' + groups.map(g => '<option ' + (ui.realmGroup === g ? "selected" : "") + '>' + esc(g) + '</option>').join("") + '</select>'
+      + '<select id="realmGroup"><option value="">All realms</option>' + groups.map(g => '<option ' + (ui.realmGroup === g ? "selected" : "") + '>' + esc(g) + '</option>').join("") + '</select>'
       + '<select id="realmFilter">' + [["","All realms"],["rivals","With named rivals"],["lore","Succession described in the realm lore"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.realmFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
     + '</div>'
-    + '<p class="note">' + list.length + ' shown. Taken from the Country List for Axran. Tap a realm to read it.</p>'
+    + '<p class="note">' + list.length + ' shown. Tap a realm to read its lore.</p>'
     + (list.map(c => realmCard(c, !!ui.openRealms[c.id] || list.length === 1)).join("") || "<p class='note'>No realms match.</p>")
   + '</section>';
 }
@@ -2014,7 +2014,7 @@ function viewChronicle() {
     + '<textarea id="saveText" style="width:100%;height:80px;margin-top:6px" placeholder="Save text appears here; paste a save and press Load"></textarea>'
     + '<div class="btnrow"><button class="secondary small" data-act="importSave">Load pasted save</button></div>'
   + '</section>'
-  + '<section class="card"><h2>About this game</h2><p class="note">Lore comes from the Axran Country List, History of Axran and timeline.</p></section>';
+  + '';
 }
 
 function renderModal() {
@@ -4667,6 +4667,9 @@ render();
     r = r.replace(/\s*\(You ever play[^)]*\)/gi, "");
     r = r.replace(/\s*\[could be named\]/gi, "");
     r = r.replace(/\s*\(inherited name\)/gi, "");
+    r = r.replace(/\s*\[[^\]]*(?:\?|maybe|perhaps)[^\]]*\]/gi, "");
+    r = r.replace(/\s*\(working name\)/gi, "");
+    r = r.replace(/\(unnamed\)\s*/gi, "");
     r = r.replace(/(\S)\s+\*(?=[A-Z])/g, "$1 ");
     r = r.replace(/\s*\[ex:[^\]]*\]/gi, "");
     r = r.replace(/\[(\d+)\]/g, "$1");
@@ -4934,7 +4937,7 @@ render();
         + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
         + (r.ally ? '<button class="small secondary" data-break="' + c.id + '" ' + dis + '>End alliance</button>' : '<button class="small secondary" data-ally="' + c.id + '" ' + dis + '>Ally</button>')
         + (!S.house.betrothal && !S.house.spouse && r.pact !== "betrothed" && r.pact !== "married" ? '<button class="small secondary" data-betroth="' + c.id + '" ' + dis + '>Betrothal</button>' : "")
-        + '<button class="small secondary" data-openrealm="' + c.id + '">Notes</button>'
+        + '<button class="small secondary" data-openrealm="' + c.id + '">Lore</button>'
       + '</div></span></div>'; }).join("") || "<p class='note'>No realms match.</p>")
     + '</section>';
   };
@@ -5206,6 +5209,7 @@ render();
     menuEl.hidden = false;
     document.body.classList.add("menu10open");
     drawMenu10();
+    try { hideContributors10(); } catch (e) {}
     menuEl.scrollTop = 0;
   }
   function hideMenu10() {
@@ -5325,6 +5329,7 @@ render();
     if (d) d.innerHTML = detailHtml10();
     const st = document.getElementById("m10start");
     if (st) st.disabled = !throneHolder10(BY_ID[chosen10]);
+    try { hideContributors10(); } catch (e) {}
   }
 
   function beginReign10(id) {
@@ -5415,6 +5420,22 @@ render();
     } catch (e) {}
     return out;
   };
+
+  /* contributor names are not shown: realm lists are grouped without their headings, and contributor filters are dropped */
+  const CONTRIBUTOR10 = /^(Ian|Alistair|Chris|Kara|Ivan|Tepper)( \(\d+\))?$/;
+  function hideContributors10() {
+    document.querySelectorAll(".m10grp, main h3, main option, #menu10 option").forEach(el => {
+      if (CONTRIBUTOR10.test(el.textContent.trim())) el.hidden = true;
+    });
+  }
+  const _renderGb1 = render;
+  render = function () {
+    const out = _renderGb1.apply(this, arguments);
+    try { hideContributors10(); } catch (e) {}
+    return out;
+  };
+  document.addEventListener("click", () => setTimeout(() => { try { hideContributors10(); } catch (e) {} }, 0));
+  document.addEventListener("input", () => setTimeout(() => { try { hideContributors10(); } catch (e) {} }, 0));
 
   /* boot: the game opens on the title screen */
   try { if (S) cleanSavedState10(S); } catch (e) { console.warn(e); }
