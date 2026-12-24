@@ -1,35 +1,18 @@
 <p align="center">
-  <img src="assets/bastion.jpg" alt="Kulvarian Bastion" width="100%">
+  <img src="assets/banners-cover.jpg" alt="Matilda the Radiant and the Constellation Cavalry looking across the Fractured Empire" width="100%">
 </p>
 
-<h1 align="center">🎄 Merry Christmas 🎄</h1>
+<h1 align="center">Banners of Axran</h1>
+<p align="center"><em>A Christmas gift for the table, and especially for Ian.</em></p>
 
-<p align="center"><em>To our RPG group, and especially <strong>Ian</strong></em></p>
+Years of adventures, improbable characters, feuds, bad ideas and glorious triumphs have made Axran our own. Ian gave us the world; together, we have filled it with stories.
 
-<p align="center"><strong>A Christmas gift: Axran Court</strong></p>
+Now the Fractured Empire is yours to play with in a different way. Take the throne of the Kulvarian Bastion, guide any of the other ruled realms through the years, begin Duvalie's road to the Constellation Cavalry, or set out with the Third Party. The other courts have lives of their own: rulers grow old, make friends and enemies, negotiate, and contest their place in the world.
 
----
+This is a little grand-strategy game built from our shared campaign. See what happens when you put your own banner over its history.
 
-Dear friends,
+<p align="center"><a href="https://christophurnace-jpg.github.io/axran-court/"><strong>Open the gift and play Banners of Axran</strong></a></p>
 
-Vibe coding is so popular these days, and together our group has made a ton of Axran content over the years, in the game Ian made for us. So here is all of that shared content, turned into something new to play: **Crusader Kings, but in Axran**.
+<p align="center"><em>Playable in a browser, on desktop or mobile. Multiplayer is marked coming soon.</em></p>
 
-Take up the court of Kulvarian Bastion under Knight King Matilda the Radiant, and see what becomes of Axran, the Fractured Empire, in your hands.
-
-<h2 align="center"><a href="https://christophurnace-jpg.github.io/axran-court/">🎁 Open the gift and play Axran Court</a></h2>
-
-<p align="center"><em>It runs in any web browser, on a computer or a phone.</em></p>
-
----
-
-<p align="center"><em>And when the subscription comes, Europa Universalis is next.</em></p>
-
-<p align="center">
-  <img src="assets/matilda.jpg" alt="Knight King Matilda the Radiant" width="30%">&nbsp;
-  <img src="assets/feast.jpg" alt="A feast in the hall of Kulvarian Bastion" width="33%">&nbsp;
-  <img src="assets/map.jpg" alt="Map of Axran and its many realms" width="33%">
-</p>
-
-<p align="center"><em>Matilda the Radiant &nbsp;·&nbsp; The Feast Hall &nbsp;·&nbsp; The Fractured Empire</em></p>
-
-<p align="center">With love, from the table ❄️</p>
+Merry Christmas, everyone. Here's to many more years in Axran.

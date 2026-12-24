@@ -1,0 +1,1029 @@
+{
+  "rulers": {
+    "kulvarian-bastion": {
+      "file": "assets/axran-art/ruler-matilda.jpg",
+      "ruler": "Knight King Matilda the Radiant",
+      "kind": "fresh named ruler artwork"
+    },
+    "greimat-the-sun-empire": {
+      "file": "assets/axran-art/ruler-aurelian.jpg",
+      "ruler": "Aurelian Soleium",
+      "kind": "fresh named ruler artwork"
+    },
+    "tarwell-the-wheat-kingdom": {
+      "file": "assets/axran-art/ruler-tarkalar.jpg",
+      "ruler": "Tarkalar Tarkalarson",
+      "kind": "fresh named ruler artwork"
+    },
+    "glemes-the-conglomerate-of-glemish-merchant-kings": {
+      "file": "assets/axran-art/ruler-aloicia.jpg",
+      "ruler": "Chief Officer Aloicia Velderkartenben",
+      "kind": "fresh named ruler artwork"
+    },
+    "sehlen-fortress-of-the-dragon": {
+      "file": "assets/axran-art/ruler-kulrick.jpg",
+      "ruler": "Knight Commander Kulrick Vergarten (Oread)",
+      "kind": "fresh named ruler artwork"
+    },
+    "ula-home-of-sabrans-sage": {
+      "file": "assets/axran-art/ruler-de-ula.jpg",
+      "ruler": "De\u2019Ula the Deathless, Sage of Sabran (Grippli female)",
+      "kind": "fresh named ruler artwork"
+    },
+    "new-aluzare-the-elemental-revolution": {
+      "file": "assets/axran-art/ruler-galad.jpg",
+      "ruler": "President Galad Fireheart",
+      "kind": "fresh named ruler artwork"
+    },
+    "havurex-the-holy-handle": {
+      "file": "assets/axran-art/ruler-helekan.jpg",
+      "ruler": "Queen Helekan the Swift (Aasimar Kobold)",
+      "kind": "fresh named ruler artwork"
+    },
+    "cataviedo-the-golden-plain": {
+      "file": "assets/axran-art/ruler-rodbertus.jpg",
+      "ruler": "King Rodbertus el Solitario (Catfolk)",
+      "kind": "fresh named ruler artwork"
+    },
+    "dragonrest-the-dragons-graveyard": {
+      "file": "assets/axran-art/ruler-aymiarth.jpg",
+      "ruler": "Archkeeper Aymiarth",
+      "kind": "fresh named ruler artwork"
+    },
+    "kahavia-the-blood-dukedom": {
+      "file": "assets/axran-art/ruler-grimwald.jpg",
+      "ruler": "Duke Grimwald The Sangine (vampire)",
+      "kind": "fresh named ruler artwork"
+    },
+    "presaka-of-fleeting-time": {
+      "file": "assets/axran-art/ruler-aulbenric.jpg",
+      "ruler": "King Aulbenric the Golden",
+      "kind": "fresh named ruler artwork"
+    },
+    "ingeralia-the-celestial-host": {
+      "file": "assets/axran-art/ruler-avol.jpg",
+      "ruler": "Avol Adar the Enlightened",
+      "kind": "fresh named ruler artwork"
+    },
+    "crumona-the-star-warden-hold": {
+      "file": "assets/axran-art/ruler-dechard.jpg",
+      "ruler": "Lord Commander Dechard Yorvinth",
+      "kind": "fresh named ruler artwork"
+    },
+    "delarr": {
+      "file": "assets/axran-art/ruler-brodum.jpg",
+      "ruler": "Lord Commander Brodum Silak",
+      "kind": "fresh named ruler artwork"
+    },
+    "gandra-the-spearhome": {
+      "file": "assets/axran-art/ruler-enno.jpg",
+      "ruler": "King Enno Saar",
+      "kind": "fresh named ruler artwork"
+    },
+    "darazoi-the-wytchwood": {
+      "file": "assets/axran-art/ruler-carius.jpg",
+      "ruler": "Archduke Carius Lucan (Hobgoblin)",
+      "kind": "fresh named ruler artwork"
+    },
+    "baktis-the-arctic-explorers": {
+      "file": "assets/axran-art/ruler-hervana.jpg",
+      "ruler": "Sealord Hervana Yorem (winterhag changeling)",
+      "kind": "fresh named ruler artwork"
+    },
+    "alacruth-of-shifting-form": {
+      "file": "assets/axran-art/ruler-ko.jpg",
+      "ruler": "Ko of 1000 Faces (Robed and masked figure)",
+      "kind": "fresh named ruler artwork"
+    },
+    "cimorith-those-that-live-in-shadow": {
+      "file": "assets/axran-art/ruler-salimo.jpg",
+      "ruler": "Salimo Lariva, Sovereign of the Spire (Fetchling)",
+      "kind": "fresh named ruler artwork"
+    },
+    "jaadira-the-heroes-rest": {
+      "file": "assets/axran-art/ruler-ramar.jpg",
+      "ruler": "Ramar The Gentle Dusk (Duskwalker male)",
+      "kind": "fresh named ruler artwork"
+    },
+    "jinget-of-bloodmage-knights": {
+      "file": "assets/axran-art/ruler-enil.jpg",
+      "ruler": "Enil Ozel, The Sanguine Sword  (female half-orc eldritch knight)",
+      "kind": "fresh named ruler artwork"
+    },
+    "ronem-the-ensouled-refuge": {
+      "file": "assets/axran-art/ruler-gor.jpg",
+      "ruler": "Head Fabricator Gor of Gold (ensouled construct)",
+      "kind": "fresh named ruler artwork"
+    },
+    "sabral-the-former-capital": {
+      "file": "assets/axran-art/ruler-aelia.jpg",
+      "ruler": "Imperial Regent Aelia Palama (Shabti)",
+      "kind": "fresh named ruler artwork"
+    },
+    "pazal-the-blade-dancers": {
+      "file": "assets/axran-art/ruler-carmen.jpg",
+      "ruler": "Duchess Carmen Boroi (Kitsune bladed scarf master)",
+      "kind": "fresh named ruler artwork"
+    },
+    "ladurwa-the-crown-of-goats": {
+      "file": "assets/axran-art/ruler-jovio.jpg",
+      "ruler": "Jovio Mountainspring (Goat Centaur)",
+      "kind": "fresh named ruler artwork"
+    },
+    "not-county-the-forgotten-principality": {
+      "file": "assets/axran-art/ruler-vatsynka.jpg",
+      "ruler": "Countess Vatsynka Yaderychka",
+      "kind": "fresh named ruler artwork"
+    },
+    "ribenia-the-clanhold-of-the-midnight-sea": {
+      "file": "assets/axran-art/ruler-rax.jpg",
+      "ruler": "King Admiral Rax Brinehands",
+      "kind": "fresh named ruler artwork"
+    },
+    "chamma-land-of-the-white-death": {
+      "file": "assets/axran-art/ruler-chammadros.jpg",
+      "ruler": "Chammadros, the White Death (white dragon)",
+      "kind": "fresh named ruler artwork"
+    },
+    "amipalu-the-welcoming-fen": {
+      "file": "assets/axran-art/ruler-yondaran.jpg",
+      "ruler": "Yondaran of Sevencoloured Scales (lizardfolk)",
+      "kind": "fresh named ruler artwork"
+    },
+    "the-high-temple-of-havenlight": {
+      "file": "assets/axran-art/ruler-helga.jpg",
+      "ruler": "High Illuminator Helga Gleamgander (Gnome)",
+      "kind": "fresh named ruler artwork"
+    },
+    "kurvia-of-the-great-tribe": {
+      "file": "assets/axran-art/ruler-greengut.jpg",
+      "ruler": "Tyrant Greengut Mothflame (Ogre Ironcaster)",
+      "kind": "fresh named ruler artwork"
+    },
+    "kutura-the-curse-slayers": {
+      "file": "assets/axran-art/ruler-yorrik.jpg",
+      "ruler": "King Yorrik of Rusted Blade (Dwarf bloodrager)",
+      "kind": "fresh named ruler artwork"
+    },
+    "kraukr-the-herbalist-healers": {
+      "file": "assets/axran-art/ruler-arslan.jpg",
+      "ruler": "Archdruid Arslan Galiev (dwarf, male)",
+      "kind": "fresh named ruler artwork"
+    }
+  },
+  "portraits": [
+    {
+      "file": "assets/axran-art/aasimar-00.jpg",
+      "ancestry": "Aasimar",
+      "gender": "f",
+      "stage": "old",
+      "role": "healer",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/catfolk-01.jpg",
+      "ancestry": "Catfolk",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/shabti-03.jpg",
+      "ancestry": "Shabti",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/halfling-04.jpg",
+      "ancestry": "Halfling",
+      "gender": "m",
+      "stage": "adult",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/kobold-05.jpg",
+      "ancestry": "Kobold",
+      "gender": "f",
+      "stage": "adult",
+      "role": "craft",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-06.jpg",
+      "ancestry": "Tiefling",
+      "gender": "f",
+      "stage": "adult",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/halfling-07.jpg",
+      "ancestry": "Halfling",
+      "gender": "f",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/dwarf-08.jpg",
+      "ancestry": "Dwarf",
+      "gender": "m",
+      "stage": "adult",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/dwarf-09.jpg",
+      "ancestry": "Dwarf",
+      "gender": "f",
+      "stage": "old",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/grippli-10.jpg",
+      "ancestry": "Grippli",
+      "gender": "m",
+      "stage": "old",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/halfling-11.jpg",
+      "ancestry": "Halfling",
+      "gender": "f",
+      "stage": "old",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/elf-12.jpg",
+      "ancestry": "Elf",
+      "gender": "f",
+      "stage": "adult",
+      "role": "healer",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/elf-13.jpg",
+      "ancestry": "Elf",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/half-orc-14.jpg",
+      "ancestry": "Half-orc",
+      "gender": "f",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/goliath-15.jpg",
+      "ancestry": "Goliath",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/catfolk-16.jpg",
+      "ancestry": "Catfolk",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/grippli-17.jpg",
+      "ancestry": "Grippli",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/grippli-18.jpg",
+      "ancestry": "Grippli",
+      "gender": "f",
+      "stage": "adult",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/hobgoblin-19.jpg",
+      "ancestry": "Hobgoblin",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/shabti-21.jpg",
+      "ancestry": "Shabti",
+      "gender": "f",
+      "stage": "adult",
+      "role": "scribe",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/ifrit-22.jpg",
+      "ancestry": "Ifrit",
+      "gender": "m",
+      "stage": "adult",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/kobold-26.jpg",
+      "ancestry": "Kobold",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/gnome-27.jpg",
+      "ancestry": "Gnome",
+      "gender": "f",
+      "stage": "old",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/leshy-28.jpg",
+      "ancestry": "Leshy",
+      "gender": null,
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/catfolk-29.jpg",
+      "ancestry": "Catfolk",
+      "gender": "f",
+      "stage": "adult",
+      "role": "scribe",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/ghoran-32.jpg",
+      "ancestry": "Ghoran",
+      "gender": null,
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/grippli-33.jpg",
+      "ancestry": "Grippli",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/rougarou-34.jpg",
+      "ancestry": "Rougarou",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/samsaran-35.jpg",
+      "ancestry": "Samsaran",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/samsaran-36.jpg",
+      "ancestry": "Samsaran",
+      "gender": "m",
+      "stage": "adult",
+      "role": "scribe",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/dwarf-37.jpg",
+      "ancestry": "Dwarf",
+      "gender": "f",
+      "stage": "old",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/elf-38.jpg",
+      "ancestry": "Elf",
+      "gender": "f",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-39.jpg",
+      "ancestry": "Human",
+      "gender": "m",
+      "stage": "old",
+      "role": "treasurer",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-40.jpg",
+      "ancestry": "Human",
+      "gender": "m",
+      "stage": "adult",
+      "role": "craft",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/orc-41.jpg",
+      "ancestry": "Orc",
+      "gender": "m",
+      "stage": "adult",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/strix-42.jpg",
+      "ancestry": "Strix",
+      "gender": "f",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/half-elf-43.jpg",
+      "ancestry": "Half-elf",
+      "gender": "m",
+      "stage": "adult",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/undine-44.jpg",
+      "ancestry": "Undine",
+      "gender": "m",
+      "stage": "adult",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tengu-45.jpg",
+      "ancestry": "Tengu",
+      "gender": "m",
+      "stage": "adult",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-46.jpg",
+      "ancestry": "Aasimar",
+      "gender": "f",
+      "stage": "old",
+      "role": "treasurer",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-47.jpg",
+      "ancestry": "Human",
+      "gender": "f",
+      "stage": "old",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/strix-48.jpg",
+      "ancestry": "Strix",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/gnome-49.jpg",
+      "ancestry": "Gnome",
+      "gender": "m",
+      "stage": "old",
+      "role": "envoy",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/vishkanya-50.jpg",
+      "ancestry": "Vishkanya",
+      "gender": "f",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/halfling-51.jpg",
+      "ancestry": "Halfling",
+      "gender": "f",
+      "stage": "old",
+      "role": "artisan",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-52.jpg",
+      "ancestry": "Human",
+      "gender": "m",
+      "stage": "old",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-53.jpg",
+      "ancestry": "Aasimar",
+      "gender": "m",
+      "stage": "adult",
+      "role": "knight",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/catfolk-57.jpg",
+      "ancestry": "Catfolk",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/dwarf-58.jpg",
+      "ancestry": "Dwarf",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/half-orc-61.jpg",
+      "ancestry": "Half-orc",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/catfolk-62.jpg",
+      "ancestry": "Catfolk",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "sehlen-fortress-of-the-dragon",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/undine-66.jpg",
+      "ancestry": "Undine",
+      "gender": "m",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-67.jpg",
+      "ancestry": "Human",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-68.jpg",
+      "ancestry": "Tiefling",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/gnome-69.jpg",
+      "ancestry": "Gnome",
+      "gender": "f",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/ifrit-70.jpg",
+      "ancestry": "Ifrit",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/ratfolk-71.jpg",
+      "ancestry": "Ratfolk",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/dwarf-72.jpg",
+      "ancestry": "Dwarf",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-73.jpg",
+      "ancestry": "Aasimar",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/sylph-74.jpg",
+      "ancestry": "Sylph",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/oread-75.jpg",
+      "ancestry": "Oread",
+      "gender": "m",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/human-76.jpg",
+      "ancestry": "Human",
+      "gender": "m",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/ifrit-77.jpg",
+      "ancestry": "Ifrit",
+      "gender": "f",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-78.jpg",
+      "ancestry": "Aasimar",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-79.jpg",
+      "ancestry": "Aasimar",
+      "gender": "m",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-80.jpg",
+      "ancestry": "Aasimar",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-81.jpg",
+      "ancestry": "Aasimar",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/aasimar-82.jpg",
+      "ancestry": "Aasimar",
+      "gender": "f",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-83.jpg",
+      "ancestry": "Tiefling",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-84.jpg",
+      "ancestry": "Tiefling",
+      "gender": "f",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-85.jpg",
+      "ancestry": "Tiefling",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-86.jpg",
+      "ancestry": "Tiefling",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/tiefling-87.jpg",
+      "ancestry": "Tiefling",
+      "gender": "m",
+      "stage": "old",
+      "role": "courtier",
+      "origin": "new-aluzare-the-elemental-revolution",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-cloud-giant.jpg",
+      "ancestry": "Giant",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "jotnor-the-cloud-castle",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-goblin.jpg",
+      "ancestry": "Goblin",
+      "gender": "m",
+      "stage": "adult",
+      "role": "artisan",
+      "origin": "barroburg-the-clay-kiln",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-changeling.jpg",
+      "ancestry": "Changeling",
+      "gender": "f",
+      "stage": "adult",
+      "role": "scribe",
+      "origin": "haxadruk-the-wyrm-witches",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-ogre.jpg",
+      "ancestry": "Ogre",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "kurvia-of-the-great-tribe",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-fetchling.jpg",
+      "ancestry": "Fetchling",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "cimorith-those-that-live-in-shadow",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-harpy.jpg",
+      "ancestry": "Harpy",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "ospralia-the-harliment",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-kitsune.jpg",
+      "ancestry": "Kitsune",
+      "gender": "m",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "pazal-the-blade-dancers",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-lizardfolk.jpg",
+      "ancestry": "Lizardfolk",
+      "gender": "f",
+      "stage": "adult",
+      "role": "courtier",
+      "origin": "amipalu-the-welcoming-fen",
+      "kind": "representative"
+    },
+    {
+      "file": "assets/axran-art/court-drow.jpg",
+      "ancestry": "Drow",
+      "gender": "m",
+      "stage": "adult",
+      "role": "scribe",
+      "origin": "greimat-the-sun-empire",
+      "kind": "representative"
+    }
+  ],
+  "flags": {
+    "not-county-the-forgotten-principality": "assets/axran-art/flag-not-county.png",
+    "yin-borae-the-unconquered-marquisate": "assets/axran-art/flag-yin-borae.png",
+    "glemes-the-conglomerate-of-glemish-merchant-kings": "assets/axran-art/flag-glemes.png",
+    "ribenia-the-clanhold-of-the-midnight-sea": "assets/axran-art/flag-ribenia.png",
+    "nyedzviejia-the-reformed-lodge": "assets/axran-art/flag-nyedzviejia.png",
+    "the-vault-of-ea": "assets/axran-art/flag-vault-of-ea.png"
+  },
+  "scenes": {
+    "wedding": "assets/axran-art/event-wedding.jpg",
+    "constellation-road": "assets/axran-art/constellation-road.jpg",
+    "market": "assets/axran-art/event-market.jpg",
+    "diplomacy": "assets/axran-art/event-diplomacy.jpg",
+    "feast": "assets/axran-art/event-feast.jpg",
+    "magical-oddity": "assets/axran-art/event-magical-oddity.jpg",
+    "monastery": "assets/axran-art/event-magical-oddity.jpg",
+    "constellation-headquarters": "assets/axran-art/constellation-headquarters.jpg",
+    "sabral-chapel": "assets/axran-art/event-sabral-chapel.jpg",
+    "cavalry-pilgrimage": "assets/axran-art/event-cavalry-pilgrimage.jpg",
+    "third-party-inquiry": "assets/axran-art/event-third-party-inquiry.jpg",
+    "sacred-objects": "assets/axran-art/event-sacred-objects.jpg",
+    "cavalry-gems-rings": "assets/axran-art/event-cavalry-gems-rings.jpg",
+    "third-party-chalices": "assets/axran-art/event-third-party-chalices.jpg"
+  },
+  "company": {
+    "standard": "assets/axran-art/constellation-standard.svg",
+    "standardPalette": "provisional burgundy and gold presentation palette, not canon",
+    "duvalie": "assets/axran-art/duvalie.jpg",
+    "scene": "assets/axran-art/constellation-road.jpg",
+    "norhm": "assets/axran-art/norhm.jpg",
+    "barry": "assets/axran-art/barry.jpg",
+    "headquarters": "assets/axran-art/constellation-headquarters.jpg",
+    "squeaks": "assets/axran-art/squeaks.jpg",
+    "ryll": "assets/axran-art/ryll.jpg",
+    "madicri": "assets/axran-art/madicri.jpg"
+  },
+  "namedCharacters": {
+    "duvalie": {
+      "file": "assets/axran-art/duvalie.jpg",
+      "name": "Duvalie",
+      "kind": "canon-based portrait"
+    },
+    "norhm": {
+      "file": "assets/axran-art/norhm.jpg",
+      "name": "Norhm el Mann",
+      "kind": "canon-based portrait"
+    },
+    "barry": {
+      "file": "assets/axran-art/barry.jpg",
+      "name": "Barrycyrrus Goldenscale",
+      "kind": "canon-based portrait"
+    },
+    "squeaks": {
+      "file": "assets/axran-art/squeaks.jpg",
+      "name": "Squeaks Meeks ThinkerTinker",
+      "kind": "canon-informed portrait"
+    },
+    "jean": {
+      "file": "assets/axran-art/jean.jpg",
+      "name": "Jean Nuit",
+      "kind": "canon-informed portrait"
+    },
+    "ryll": {
+      "file": "assets/axran-art/ryll.jpg",
+      "name": "Ryll",
+      "kind": "symbolic companion vignette, not a physical portrait"
+    },
+    "madicri": {
+      "file": "assets/axran-art/madicri.jpg",
+      "name": "Madicri Understrong",
+      "kind": "symbolic regalia vignette, not a physical portrait"
+    },
+    "ruby": {
+      "file": "assets/axran-art/ruby.jpg",
+      "name": "Ruby",
+      "kind": "provisional silhouetted vignette, not a face portrait"
+    },
+    "varen": {
+      "file": "assets/axran-art/varen.jpg",
+      "name": "Varen",
+      "kind": "symbolic wizard vignette, not a physical portrait"
+    },
+    "ilja": {
+      "file": "assets/axran-art/ilja.jpg",
+      "name": "Ilja",
+      "kind": "symbolic antipaladin regalia vignette, not a physical portrait"
+    }
+  },
+  "companions": {
+    "percival": {
+      "file": "assets/axran-art/percival.jpg",
+      "name": "Percival",
+      "kind": "canon-informed familiar portrait"
+    },
+    "justice": {
+      "file": "assets/axran-art/justice.jpg",
+      "name": "Justice",
+      "kind": "canon-informed mount portrait"
+    },
+    "spirit-bear": {
+      "file": "assets/axran-art/spirit-bear.jpg",
+      "name": "Ilja\u2019s spirit bear",
+      "kind": "representative spirit companion illustration"
+    },
+    "griffhound": {
+      "file": "assets/axran-art/griffhound.jpg",
+      "name": "Jean Nuit\u2019s griffhound",
+      "kind": "representative mount illustration"
+    },
+    "construct": {
+      "file": "assets/axran-art/construct.jpg",
+      "name": "Squeaks\u2019 construct mount",
+      "kind": "representative construct vignette"
+    }
+  }
+}

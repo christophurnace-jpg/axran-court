@@ -1,0 +1,53 @@
+(function(root,factory){const x=factory();if(typeof module==='object'&&module.exports)module.exports=x;else root.AxranMounts=x;})(globalThis,function(){
+'use strict';
+const TYPES={
+ horse:['Horses','cavalry',2,3],hardy:['Hardy horses','cavalry',3,4],celestial:['Celestial-influenced horses','cavalry',5,5],riding:['Riding animals','cavalry',3,4],blackguard:['Magical mounted stock','beast',5,5],griffin:['Griffins','aerial',7,6],pegasus:['Pegasi','aerial',7,6],dog:['Riding dogs','cavalry',3,3],wolf:['Giant dogs and wolves','beast',4,4],ceratops:['Sunscale ceratopsians','beast',6,6],thunder:['Terrenarren Thunderstriders','beast',5,6],centipede:['Jergma giant centipedes','beast',4,4],termite:['Saacon giant termites','beast',4,4],locust:['Candice giant locusts','beast',4,4],remoraz:['Remoraz','beast',6,6],local:['Unspecified mounted stock','cavalry',3,4],special:['Unspecified exceptional mounts','beast',5,5],winged:['Unspecified aerial mounts','aerial',6,5]};
+const SOURCE=[
+ [/^deywek-tewteh/,['ceratops','thunder'],'Sunscale ceratopsian war mounts; Terrenarren breed Thunderstriders (large hadrosaurs). Though best known as great riding beasts, Thunderstriders may also be trained for war.'],
+ [/^suganda/,['centipede','termite','locust'],'Jergma centipedes, Saacon termites and Candice locusts are documented clan war mounts.'],
+ [/^tuvia/,['pegasus'],'The Unified Chivalric Order has the largest population of pegasi in Axran.'],
+ [/^kotantyr/,['blackguard','griffin','pegasus'],'Griffins, magical and malign mounts, and created pegasi are documented; generic magical stock includes unspecified kinds.'],
+ [/^subperro/,['dog','wolf'],'Halfling-sized riding dogs; some breeders raise larger dogs and wolves.'],
+ [/^maxral/,['horse','riding'],'Grand Stables and Derby; robust horses and other riding mammals.'],
+ [/^southwall/,['hardy'],'Hardy horses are a documented export.'],
+ [/^ingeralia/,['celestial'],'Horses with evident celestial influence are documented.'],
+ [/^darazoi/,['local'],'Mounts are a documented export; species unspecified.'],
+ [/^kulvarian-bastion|^krajlask/,['horse'],'Horses are a documented export.'],
+ [/^kurvia/,['remoraz'],'Remoraz are known in these lands; their suitability as mounts is still uncertain.']];
+const CATS=['cavalry','beast','aerial'];
+function profile(c){let p=SOURCE.find(x=>x[0].test(c?.id||''));return p?{species:p[1],source:p[2],documented:true}:{species:[],source:'No distinct breeding tradition is recorded; the stablemaster keeps a tally of the existing stock.',documented:false};}
+function ensure(a,c,units=a?.army?.units||{}){if(!a?.active)return null;if(a.mounts)return a.mounts;const p=profile(c||a),stocks={};for(const k of p.species)stocks[k]=12;for(const cat of CATS){const n=units[cat]||0;if(!n)continue;const kind=p.species.find(k=>TYPES[k][1]===cat)||({cavalry:'horse',beast:'special',aerial:'winged'}[cat]);stocks[kind]=(stocks[kind]||0)+n;}return a.mounts={stock:stocks,broods:[],history:[],lastTick:0,lastAction:-1};}
+function qty(a,k){return a?.mounts?.stock?.[k]||0}
+function total(a,cat){return Object.entries(a?.mounts?.stock||{}).filter(([k])=>TYPES[k]?.[1]===cat).reduce((n,[k,v])=>n+v,0)}
+function free(a,k){const cat=TYPES[k][1],other=total(a,cat)-qty(a,k),used=a.army?.units?.[cat]||0;return Math.min(qty(a,k),Math.max(0,other+qty(a,k)-used));}
+function factor(a,c,units,cat){if(!CATS.includes(cat))return 1;ensure(a,c,units);const n=units[cat]||0;if(!n)return 1;return .65+.35*Math.min(1,total(a,cat)/n);}
+function canTrain(a,c,units,k,n){if(!CATS.includes(k))return true;ensure(a,c,units);return total(a,k)>=(units[k]||0)+n;}
+function loss(a,c,units,n){ensure(a,c,units);for(const cat of CATS){const used=units[cat]||0;let deaths=Math.min(total(a,cat),Math.floor(n*used/Math.max(1,a.knights||1)));for(const k of Object.keys(a.mounts?.stock||{}).filter(k=>TYPES[k][1]===cat)){const d=Math.min(qty(a,k),deaths);a.mounts.stock[k]-=d;deaths-=d;}}}
+function eligible(w,id,target,api,defs){return id!==target&&w.actors[id]?.active&&w.actors[target]?.active&&!(w.wars||[]).some(q=>q.status==='active'&&[q.attacker,q.defender].includes(id)&&[q.attacker,q.defender].includes(target));}
+function quote(w,id,mode,k,target,n,defs,api,turn=w.turn){let a=w.actors[id],b=w.actors[target],t=TYPES[k];n=Number(n);if(!a?.active||!t||!Number.isInteger(n)||n<1||n>8)return {ok:false,why:'Choose one to eight mounts.'};const s=ensure(a,defs[id]);if(mode==='breed'){const cap=profile(defs[id]).species.includes(k)?48:24;if(qty(a,k)<2||s.broods.length>=4||qty(a,k)+s.broods.filter(x=>x.kind===k).reduce((z,x)=>z+x.qty,0)+n>cap)return {ok:false,why:'Two breeding stock are needed; pens or current breeding capacity are full.'};const cost=n*Math.max(1,t[2]-1);return a.gold>=cost?{ok:true,cost,due:turn+t[3]}:{ok:false,why:'Insufficient gold for breeding.'};}
+ if(!['buy','sell','gift'].includes(mode)||!eligible(w,id,target,api,defs))return {ok:false,why:'The other active court is unavailable or at war with you.'};
+ ensure(b,defs[target]);const seller=mode==='buy'?b:a,buyer=mode==='buy'?a:b;
+ if(free(seller,k)<n)return {ok:false,why:'Not enough spare stock; mounts assigned to forces cannot be transferred.'};
+ if(qty(buyer,k)+n>64)return {ok:false,why:'Recipient stock capacity reached.'};
+ const cost=n*t[2];if(mode!=='gift'&&buyer.gold<cost)return {ok:false,why:'Purchaser lacks the gold.'};
+ return {ok:true,cost:mode==='gift'?0:cost};
+}
+function action(w,id,mode,k,target,n,defs,api,turn=w.turn){let q=quote(w,id,mode,k,target,n,defs,api,turn);if(!q.ok)return q;n=Number(n);const a=w.actors[id],b=w.actors[target],s=a.mounts;let detail,kind='mount '+mode;const title=TYPES[k][0],name=x=>defs[x]?.name||x;
+ if(mode==='breed'){a.gold-=q.cost;s.broods.push({kind:k,qty:n,due:q.due,started:turn});detail=name(id)+' started a '+n+'-head breeding cohort of '+title+' (due in '+(q.due-turn)+' seasons).';}
+ else {const seller=mode==='buy'?b:a,buyer=mode==='buy'?a:b;seller.mounts.stock[k]-=n;buyer.mounts.stock[k]=qty(buyer,k)+n;if(mode!=='gift'){buyer.gold-=q.cost;seller.gold+=q.cost;}
+ detail=name(seller.id)+(mode==='gift'?' gifted ':' sold ')+n+' '+title+' to '+name(buyer.id)+(mode==='gift'?'.':' for '+q.cost+' gold.');
+ if(mode==='gift'){const e=api.relation(w,id,target,defs);e.rel=Math.min(100,e.rel+Math.min(8,n+2));e.knowledge=true;api.remember?.(w,turn,e,kind,detail);a.prestige=(a.prestige||0)+1;}}
+ s.lastAction=turn;s.history.push({turn,kind,detail});if(s.history.length>12)s.history.shift();api.record(w,turn,id,kind,target||null,detail,true);return {ok:true,detail,kind,target};
+}
+function tick(w,defs,api,turn){for(const a of Object.values(w.actors)){if(!a.active)continue;const s=ensure(a,defs[a.id]);if(s.lastTick>=turn)continue;s.lastTick=turn;for(const brood of s.broods.filter(x=>x.due<=turn)){s.stock[brood.kind]=qty(a,brood.kind)+brood.qty;const detail=(defs[a.id]?.name||a.id)+' welcomed '+brood.qty+' '+TYPES[brood.kind][0]+' from a breeding cohort.';api.record(w,turn,a.id,'mount cohort mature',null,detail,false);s.history.push({turn,kind:'cohort',detail});}s.broods=s.broods.filter(x=>x.due>turn);if(s.history.length>12)s.history.splice(0,s.history.length-12);}}
+function score(w,a,c){const s=ensure(a,c);if(!s||s.lastAction===w.turn)return 0;const need=CATS.some(k=>(a.army?.units?.[k]||0)>total(a,k));return need?8:profile(c).documented&&a.gold>=12?3:0;}
+function ai(w,a,defs,api,r,home,turn){if(!score(w,a,defs[a.id]))return {ok:false};const s=a.mounts,p=profile(defs[a.id]),neighbors=Object.values(w.actors).filter(b=>b.id!==home&&eligible(w,a.id,b.id,api,defs));const needs=CATS.filter(k=>(a.army?.units?.[k]||0)>total(a,k));
+ for(const cat of needs){for(const b of neighbors){ensure(b,defs[b.id]);const k=Object.keys(b.mounts.stock).find(k=>TYPES[k]?.[1]===cat&&free(b,k)>=2);if(k&&quote(w,a.id,'buy',k,b.id,2,defs,api,turn).ok)return action(w,a.id,'buy',k,b.id,2,defs,api,turn);}}
+ const kinds=Object.keys(s.stock).filter(k=>p.species.includes(k)||needs.includes(TYPES[k][1]));for(const k of kinds){if(free(a,k)>=8&&r()<.55){const buyers=neighbors.filter(b=>(b.army?.units?.[TYPES[k][1]]||0)>total(b,TYPES[k][1])&&quote(w,a.id,'sell',k,b.id,4,defs,api,turn).ok);if(buyers.length)return action(w,a.id,'sell',k,buyers[0].id,4,defs,api,turn);
+ if(r()<.35){const b=neighbors.find(b=>w.ties?.[[a.id,b.id].sort().join('|')]?.ally&&quote(w,a.id,'gift',k,b.id,2,defs,api,turn).ok);if(b)return action(w,a.id,'gift',k,b.id,2,defs,api,turn);}}
+ if(free(a,k)<12&&quote(w,a.id,'breed',k,null,4,defs,api,turn).ok)return action(w,a.id,'breed',k,null,4,defs,api,turn);}
+ return {ok:false};}
+function panel(w,id,defs,api,esc,canAct,sel={}){const a=w.actors[id],s=ensure(a,defs[id]);if(!s)return '';const mode=sel.mode||'breed',ks=Object.keys(TYPES).filter(k=>mode==='buy'||qty(a,k)>0),k=ks.includes(sel.kind)?sel.kind:ks[0],partners=Object.values(w.actors).filter(b=>eligible(w,id,b.id,api,defs)&&(mode!=='buy'||(ensure(b,defs[b.id]),free(b,k)>0))),target=partners.some(b=>b.id===sel.target)?sel.target:partners[0]?.id,n=sel.qty||2,q=k?quote(w,id,mode,k,target,n,defs,api,w.turn):{ok:false,why:'No stock available.'};const opts=(xs,value,fn)=>xs.map(x=>'<option value="'+esc(x)+'"'+(x===value?' selected':'')+'>'+esc(fn(x))+'</option>').join('');
+ return '<section class="card"><h2>Stables & mount stock</h2><p class="note">'+esc(profile(defs[id]).source)+' The stablemaster’s reckoning lists stock, breeding times, prices and mounts already committed to the host.</p>'+Object.entries(s.stock).filter(([k,n])=>n>0).map(([k,n])=>'<p>'+esc(TYPES[k][0])+' · '+n+' owned · '+free(a,k)+' transferable</p>').join('')+CATS.map(cat=>'<small>'+esc(cat)+': '+Math.min(total(a,cat),a.army?.units?.[cat]||0)+' / '+(a.army?.units?.[cat]||0)+' fielded companies equipped</small> ').join('')+s.broods.map(b=>'<p>'+esc(TYPES[b.kind][0])+' · '+b.qty+' due in '+Math.max(0,b.due-w.turn)+' seasons</p>').join('')+'<div class="row"><select id="ax-mount-mode">'+opts(['breed','buy','sell','gift'],mode,x=>({breed:'Breed a cohort',buy:'Purchase',sell:'Sell stock',gift:'Diplomatic gift'}[x]))+'</select><select id="ax-mount-kind">'+opts(ks,k,x=>TYPES[x][0])+'</select><input id="ax-mount-qty" type="number" min="1" max="8" value="'+n+'" style="width:4em"></div>'+(mode!=='breed'?'<select id="ax-mount-target">'+opts(partners.map(b=>b.id),target,x=>defs[x]?.name||x)+'</select>':'')+'<p class="note">'+esc(q.ok?(mode==='gift'?'Improves diplomatic relations.':q.cost+' gold'+(q.due?' · '+(q.due-w.turn)+' seasons':'')):q.why)+'</p><button id="ax-mount-confirm" '+(!canAct||!q.ok?'disabled':'')+'>Confirm · one action</button></section>';}
+return {TYPES,profile,ensure,qty,total,free,factor,canTrain,loss,quote,action,tick,score,ai,panel};
+});

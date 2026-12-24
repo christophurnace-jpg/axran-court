@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-labelledby="title desc">
+  <title id="title">Constellation Cavalry</title>
+  <desc id="desc">Seven stars above a rampant griffin. Neutral presentation palette; colour not yet confirmed.</desc>
+  <defs>
+    <path id="star" d="M 0,-12 3.5,-3.8 12,-3.8 5.2,1.8 7.6,10 0,5 -7.6,10 -5.2,1.8 -12,-3.8 -3.5,-3.8 Z"/>
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3d1720"/><stop offset=".48" stop-color="#5b2427"/><stop offset="1" stop-color="#3d1720"/></linearGradient>
+  </defs>
+  <path d="M45 20H355V415L200 480 45 415Z" fill="url(#fabric)" stroke="#b78a51" stroke-width="5"/>
+  <path d="M60 35H340V405L200 462 60 405Z" fill="none" stroke="#b78a51" stroke-width="1.5" opacity=".7"/>
+  <!-- Seven stars, precisely one at the apex and three on each side. -->
+  <g fill="#dbb56f">
+    <use href="#star" transform="translate(105 120)"/>
+    <use href="#star" transform="translate(130 93)"/>
+    <use href="#star" transform="translate(163 72)"/>
+    <use href="#star" transform="translate(200 64)"/>
+    <use href="#star" transform="translate(237 72)"/>
+    <use href="#star" transform="translate(270 93)"/>
+    <use href="#star" transform="translate(295 120)"/>
+  </g>
+  <g transform="translate(400 0) scale(-1 1)" fill="#dbb56f" stroke="#dbb56f" stroke-linecap="round" stroke-linejoin="round">
+    <!-- lion's tail with tuft -->
+    <path d="M163 291 C118 294 99 267 110 230 C119 200 97 189 85 204 C76 214 79 226 88 233 C62 227 67 195 87 184 C113 170 142 189 130 225 C121 249 135 270 158 267" fill="none" stroke-width="12"/>
+    <path d="M84 203 Q62 206 76 182 Q62 181 72 165 Q98 169 99 185 Q99 201 84 203Z"/>
+    <!-- great swept-back eagle wing, primary feathers separated by engraved dark marks -->
+    <path d="M180 251 C151 228 124 189 108 148 Q139 154 164 182 Q164 150 146 130 Q184 150 199 180 Q203 150 193 131 Q225 155 229 188 Q240 153 240 135 Q262 169 250 200 Q266 180 282 174 Q268 221 240 255 Q219 280 196 275Z" stroke-width="2"/>
+    <path d="M151 168 Q177 206 208 222 M166 151 Q190 200 219 220 M204 157 Q215 197 226 217 M241 166 Q238 198 230 218 M257 195 Q247 215 233 231" fill="none" stroke="#5b2427" stroke-width="3.6"/>
+    <!-- lion-like torso leaping upright into eagle neck -->
+    <path d="M164 280 Q157 251 177 237 Q202 216 230 227 Q249 207 253 181 Q260 155 280 157 Q296 157 302 168 Q303 178 296 184 L278 185 Q281 203 262 223 Q245 241 237 255 Q252 282 234 312 Q214 330 187 324 Q166 315 164 280Z" stroke-width="3"/>
+    <!-- beak hook and small characteristic eye -->
+    <path d="M298 161 Q317 162 326 173 Q330 184 316 191 Q318 182 306 180 L297 178Z" stroke-width="1"/>
+    <circle cx="287" cy="166" r="3.3" fill="#5b2427" stroke="none"/>
+    <path d="M274 160 Q265 144 273 143 Q285 143 291 160 M269 164 L255 155 L258 174" fill="#dbb56f" stroke-width="1"/>
+    <!-- lifted eagle foreleg and talons -->
+    <path d="M235 247 Q251 244 266 223 L279 219 L287 208 L297 208 L293 218 L306 212 L311 218 L302 226 L315 226 L316 232 L301 236 L285 233 Q266 262 245 267Z" stroke-width="2"/>
+    <!-- second raised talon, lower -->
+    <path d="M237 267 Q264 267 278 252 L289 247 L298 247 L293 256 L306 251 L311 258 L299 264 L311 266 L310 272 L293 271 Q269 289 242 288Z" stroke-width="2"/>
+    <!-- lion hind legs -->
+    <path d="M191 307 Q205 321 203 339 L184 355 L199 372 L193 380 L179 372 L167 362 L169 350 L184 331 L173 321Z" stroke-width="3"/>
+    <path d="M218 306 Q241 312 244 332 L232 353 L255 369 L252 379 L236 373 L220 361 L217 350 L226 333 L208 325Z" stroke-width="3"/>
+    <!-- hind claws -->
+    <path d="M193 376 L202 383 M188 374 L191 384 M183 370 L179 379 M253 375 L263 380 M249 374 L251 385 M243 371 L242 382" fill="none" stroke-width="2.5"/>
+    <!-- engraved chest and mane details -->
+    <path d="M260 190 Q257 214 242 226 M252 198 L261 203 M246 208 L255 214 M244 219 L249 227 M222 253 Q210 273 220 292 M187 273 Q173 289 185 305 Q202 315 213 306 M198 245 Q212 239 226 247" fill="none" stroke="#5b2427" stroke-width="3"/>
+  </g>
+  <path d="M137 407Q200 424 263 407" stroke="#b78a51" stroke-width="1.5" fill="none"/>
+</svg>

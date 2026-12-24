@@ -1,0 +1,864 @@
+/* Local life for foreign courts. Source-grounded customs remain distinct;
+   these scenes are new occurrences within the reign, not added backstory. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AxranLocalEvents=api})(typeof globalThis==='object'?globalThis:this,function(){
+'use strict';
+const clamp=(x,a=0,b=100)=>Math.min(b,Math.max(a,Math.round(x||0)));
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const O=(label,e={},after=null)=>({label,...e,...(after?{after}: {})});
+const A=(delay,text,e={})=>({delay,text,effects:e});
+const T=(id,cat,title,text,opts,cond=null)=>({id,cat,title,text,opts,cond});
+const P=(prefix,...cards)=>cards.map(c=>({...c,prefix,specific:true}));
+const SPEC=[
+ ...P('chamma',
+ T('hoard-scent','economy','A familiar scent on the gold','The caretakers have brought a piece of older tribute to be refurbished. One recognizes the former setting; another fears Chammadros might recognize its scent despite his failing sight.',[
+ O('Send genuinely new tribute (8 gold)',{gold:-8,hoard:8,wrath:-7,council:3},A(3,'The new gift was distinguished from the old hoard; the caretakers breathed easier.',{wrath:-2})),
+ O('Refurbish it under the caretakers’ strict controls (4 gold)',{gold:-4,council:2},A(3,'A dispute over the object’s provenance has made Chammadros suspicious of the tribute records.',{wrath:7,unrest:2})),
+ O('Leave the chest sealed and submit nothing yet',{wrath:4,prestige:-1})]),
+ T('lair-space','court','Room beside the lair','New exiles have asked the existing servants for shelter near Chammadros’s lair. The servants warn that deference and clear responsibilities matter more than titles here.',[
+ O('Provide shelter and establish deferential service (6 gold)',{gold:-6,council:4,unrest:-2},A(4,'The newcomers have settled into their assigned responsibilities.',{council:2})),
+ O('Allow them to earn a place by maintaining the stores',{gold:4,council:-1,unrest:2}),
+ O('Refuse additional dependants for now',{council:-2,wrath:-2})]),
+ T('brood-road','trade','Toll at the dragon road','Descendants of Chammadros keep the trade road clear under the treaty with Sabran. The keepers disagree over the small levy after an unusually costly clearing of the route.',[
+ O('Subsidize the keepers so the levy remains small (7 gold)',{gold:-7,council:4,prestige:2},A(3,'Traders report the road has remained open without a new levy.',{gold:4,council:1})),
+ O('Allow a temporary levy to replenish the hoard',{gold:7,hoard:4,council:-2},A(4,'The keepers have received complaints over the temporary levy.',{unrest:3})),
+ O('Require a written account before deciding',{prestige:1,council:1})]),
+ T('white-death-hunt','security','The mountain paths after the hunt','Chammadros’s hunts periodically cull the wild monsters of his claimed territory. A caretaker asks whether the settlements should send scouts to see which routes have become passable.',[
+ O('Pay cautious scouts to mark a safer route (5 gold)',{gold:-5,council:3},A(3,'The scouts have marked several passable stretches without venturing near the sleeping dragon.',{gold:4,unrest:-2})),
+ O('Gather abandoned hides only near the settlements',{gold:6,unrest:1}),
+ O('Wait until the dragon settles again',{wrath:-3,council:1})]),
+ T('dragon-envoy','diplomacy','Who may address the White Death?','A visitor seeks to speak for a foreign delegation. The attendants explain that Chammadros deals with dragons or their recognized representatives, not with ordinary petitioners on equal terms.',[
+ O('Arrange a proper introduction through the brood (6 gold)',{gold:-6,council:3,prestige:3},A(3,'The introduction was handled through the proper intermediary rather than the lair entrance.',{wrath:-3,prestige:1})),
+ O('Let the caretakers conduct a limited negotiation',{gold:3,council:2}),
+ O('Decline the audience before the dragon is disturbed',{wrath:-3,prestige:-1})]),
+ T('tribute-keeper','court','The caretakers’ inventory','Two keepers disagree over an entry in the tribute accounts. Their strict bookkeeping protects the servants from being suspected of theft from the hoard.',[
+ O('Compare the lists in the presence of both witnesses (3 gold)',{gold:-3,council:4,wrath:-4}),
+ O('Ask the keepers to reconcile the entry privately',{council:1},A(3,'The keepers have returned a corrected entry to the inventory.',{council:1})),
+ O('Dismiss the discrepancy and let the count stand',{wrath:5,unrest:2},A(3,'The unresolved entry has revived suspicion among the keepers.',{wrath:4,council:-2}))]),
+ T('lair-rumour','security','A warning carried by the brood','Word reaches the caretakers of an unfamiliar party approaching the claimed lands. Descendants of the old dragon ask for a decision before they disturb Chammadros.',[
+ O('Send a warning through the road keepers (4 gold)',{gold:-4,prestige:2,wrath:-2}),
+ O('Ask the brood to watch the approach at a distance',{council:2,unrest:-1}),
+ O('Leave the warning until the party is closer',{wrath:5,unrest:3})]),
+ T('cold-gift','culture','A gift worthy of the White Death','The keepers have gathered several pieces of jewelry and striking hides. They discuss which gift should be set aside for the dragon and which might safely be exchanged.',[
+ O('Reserve the fine gift for the hoard (6 gold)',{gold:-6,hoard:6,wrath:-5,prestige:2}),
+ O('Let the keepers sell the less remarkable pieces',{gold:6,council:1},A(4,'The exchange was entered in the tribute accounts, though a keeper asks for a stricter inventory.',{council:1})),
+ O('Keep the whole collection in storage',{council:1,wrath:-1})])),
+ ...P('black-peaks',
+ T('commission-terms','trade','A commission without a clear patron','A prospective employer has offered the Black Peaks a retainer but is unwilling to explain who ultimately pays for the work. The representatives of the elected council are divided.',[
+ O('Require a named patron and written terms (4 gold)',{gold:-4,council:4,prestige:2},A(3,'The corrected commission is now suitable for consideration by the council.',{gold:5})),
+ O('Accept a limited advance while inquiries continue',{gold:8,council:-2},A(3,'The council has received a complaint about the uncertain patron.',{unrest:4,prestige:-2})),
+ O('Refuse the commission',{prestige:1,council:2})]),
+ T('arcond-accounts','court','New Arcond’s old accounts','An account from New Arcond has brought up the cost of continuing ordinary services in the capital after the loss of Arcond. The elected council must settle competing requests.',[
+ O('Fund the work under council oversight (9 gold)',{gold:-9,council:5,unrest:-3},A(4,'The accounts for completed work are presented to New Arcond’s council.',{prestige:3})),
+ O('Approve a smaller emergency allotment (4 gold)',{gold:-4,council:2,unrest:-1}),
+ O('Defer spending until new retainers arrive',{council:-3,unrest:3})]),
+ T('nacel-record','court','A record of the old royal house','A document bearing the name of the former Nacel royal family has reached the council. Some representatives consider it part of the public record; others fear a dispute over what it implies.',[
+ O('Preserve the record without altering the election system',{prestige:3,council:3},A(4,'The old record is catalogued without reviving a claim to the office.',{council:1})),
+ O('Seal it for further comparison (3 gold)',{gold:-3,council:2}),
+ O('Permit rival interpretations to circulate',{prestige:2,unrest:4},A(3,'The unsettled interpretation has become an argument at the next council meeting.',{council:-3}))]),
+ T('returning-company','security','The next term of service','A group of Black Peaks professionals has asked about the terms of its next commission. The council must balance revenue and the forces needed to protect its own communities.',[
+ O('Reserve the company for home duties (6 gold)',{gold:-6,knights:2,council:3}),
+ O('Make the next contract’s conditions more favorable to recruits',{prestige:2,council:2},A(4,'The improved conditions help retain experienced personnel.',{knights:2})),
+ O('Give priority to paid commissions',{gold:7,council:-2},A(3,'The decision has left fewer volunteers available for local duties.',{unrest:3}))]),
+ T('agitation-petition','intrigue','A complaint over an agitator','A petition alleges that someone offering the Black Peaks’ customary agitation services has crossed the terms of a commission. The evidence is incomplete.',[
+ O('Hear the complaint and examine the agreement (4 gold)',{gold:-4,council:4,prestige:2}),
+ O('Settle the disputed payment quietly (6 gold)',{gold:-6,unrest:-3},A(3,'The settlement ended the immediate dispute, and the receipt is held by the council.',{council:1})),
+ O('Insist that the petitioner provide better evidence first',{council:-1,prestige:2},A(3,'A second petition has been received, this time with witnesses.',{unrest:3}))]),
+ T('council-mandate','court','What the general may promise','Several elected representatives want a clearer mandate for what the general may promise to employers between council meetings.',[
+ O('Invite a formal clarification of the general’s mandate',{council:4,prestige:2}),
+ O('Require an additional representative’s approval',{council:3,gold:-2}),
+ O('Leave the existing discretion unchanged',{prestige:2,council:-2},A(4,'The disagreement has returned during a review of commissions.',{unrest:3}))]),
+ T('intel-ledger','intrigue','The price of an unfinished report','An assessor has delivered valuable information, but two parts of the report remain unconfirmed. A prospective client wants the whole account immediately.',[
+ O('Pay for another independent account (5 gold)',{gold:-5,council:3},A(4,'The assessor confirms one part and marks the other as unverified.',{prestige:3})),
+ O('Sell only the verified portion',{gold:6,prestige:1}),
+ O('Take the full fee despite the uncertainty',{gold:10,council:-2},A(3,'The client has disputed payment after the uncertain claim failed to persuade them.',{prestige:-3,unrest:2}))]),
+ T('elected-review','court','The representatives request the ledger','An elected representative has called for an accounting of recruitment expenses and the council’s recent contracts.',[
+ O('Publish the requested account to the council',{council:5,prestige:1}),
+ O('Have a neutral representative inspect it (3 gold)',{gold:-3,council:3,unrest:-2}),
+ O('Keep the account under the general’s authority',{prestige:2,council:-4})])),
+ ...P('stalemate',
+ T('triple-judges','culture','Who judges the triple border?','The customary contests at the triple border have prompted a dispute over judges. Visitors are already gathering to see the demonstrations, duels and dances.',[
+ O('Ask the other kingdoms to agree on common judges (5 gold)',{gold:-5,council:3,relation:4,prestige:2}),
+ O('Appoint representatives to defend the local interpretation',{prestige:4,relation:-3,council:1},A(3,'Another kingdom disputes the interpretation, and the next contest has become more contentious.',{unrest:2,relation:-2})),
+ O('Allow the traditional rules to stand',{council:2,relation:1})]),
+ T('rival-bands','culture','An argument between the marching bands',ctx=>'A troupe preparing for the triple-border ceremonies claims '+ctx.rivalName+' copied part of its display. No one is offering evidence of territorial aggression.',[
+ O('Invite both troupes to perform without an official winner (4 gold)',{gold:-4,council:2,relation:4},A(4,'The shared performances have drawn new visitors to the frontier.',{gold:4})),
+ O('Back the local troupe',{prestige:5,council:2,relation:-2}),
+ O('Keep the court out of the argument',{prestige:1,unrest:-1})]),
+ T('border-guest','trade','Visitors for the ceremonial frontier','The triple-border contest draws patriots and tourists, and sellers are asking whether to organize common stalls without turning the event into a quarrel over the land.',[
+ O('Arrange shared trading space (5 gold)',{gold:-5,relation:4,council:3},A(4,'The contest’s visiting patrons bought goods from each kingdom.',{gold:7})),
+ O('Charge visiting sellers for stalls',{gold:8,relation:-1,council:-1}),
+ O('Let local sellers share space independently',{prestige:2,council:1})]),
+ T('heirloom-ilovs','court','A quarrel over the Ilovs inheritance','Documents associated with the old Ilovs family have brought renewed argument over the kingdoms’ shared ancestry. The court need not treat a family claim as a territorial conquest.',[
+ O('Invite comparison of the family records (4 gold)',{gold:-4,relation:3,council:4}),
+ O('Reaffirm local continuity without pressing another claim',{prestige:4,council:1}),
+ O('Make a public assertion of precedence',{prestige:6,relation:-5},A(3,'The assertion has drawn a formal objection from the neighbouring monarchy.',{relation:-3,unrest:2}))]),
+ T('border-skirmish','security','A report from the contested boundary','A small confrontation has been reported at the contested frontier. The officers remember that the kingdoms generally avoid decisive attacks on one another.',[
+ O('Ask the other court to exchange accounts (3 gold)',{gold:-3,relation:4,unrest:-2}),
+ O('Reinforce the boundary without claiming new land (6 gold)',{gold:-6,knights:2,prestige:3,relation:-1}),
+ O('Let the officers settle the local dispute',{relation:-3,unrest:2},A(3,'The conflicting accounts remain a source of arguments at the next public contest.',{unrest:2}))]),
+ T('outside-warning','diplomacy','An outsider’s request for passage','A delegation from beyond the three kingdoms has requested permission to cross the disputed region. The councils have reason to remember how outside threats have temporarily brought the Stalemate together.',[
+ O('Consult the other two kingdoms (4 gold)',{gold:-4,relation:4,council:3}),
+ O('Approve passage outside the contested boundary',{gold:4,council:1}),
+ O('Refuse passage until the current ceremonies end',{prestige:2,relation:1})]),
+ T('duel-witness','culture','A duel is questioned',ctx=>'The witnesses of a ceremonial duel disagree over the procedure. '+ctx.rivalName+' has asked that the contested ruling not be treated as a change of sovereignty.',[
+ O('Accept a new reading of the witnessed rules',{relation:4,council:3,prestige:1}),
+ O('Offer the local duelist recognition without a new border claim',{prestige:4,council:2}),
+ O('Insist the disputed ruling stands',{prestige:5,relation:-4},A(4,'The dispute has returned during the preparations for the next duel.',{relation:-2}))]),
+ T('crafts-frontier','trade','Orders for the demonstration','Artisans preparing weapons for ceremonial demonstrations have received competing commissions from the related kingdoms.',[
+ O('Guarantee equal treatment of the commissions (5 gold)',{gold:-5,council:3,relation:4},A(4,'The artisans have completed most of the orders without a diplomatic quarrel.',{gold:6})),
+ O('Give local demonstrations priority',{prestige:4,council:2,relation:-1}),
+ O('Collect an advance from the wealthier patrons',{gold:8,relation:-2})])),
+ ...P('deywek-tewteh',
+ T('clanspear-moot','court','Banners at Clanspear','The clans have carried their banners to the ring of immense fossilized spines at Clanspear. What seems to an outsider to be a small question requires careful consultation among those present.',[
+ O('Give all clans time to speak (4 gold)',{gold:-4,council:5,prestige:2},A(5,'The moot’s wording is better understood. The larger question remains for the clans to decide.',{council:2})),
+ O('Ask the representatives to prepare a narrower question',{council:3,prestige:1}),
+ O('Press for a decision before the clans have deliberated',{prestige:2,council:-4,unrest:3},A(4,'Several clans have returned to the question of procedure.',{council:-2}))]),
+ T('thunderstrider','trade','The Terrenarren’s Thunderstriders','The Terrenarren breeders are considering how much outside demand for their large hadrosaurs can be accommodated without neglecting clan responsibilities and lifelong bonds.',[
+ O('Support the breeders’ own allocation of stock (6 gold)',{gold:-6,council:4,prestige:2}),
+ O('Request a supervised demonstration for visitors (4 gold)',{gold:-4,prestige:3},A(4,'Visitors enjoyed the supervised demonstration without being promised ownership of bonded beasts.',{gold:4})),
+ O('Press for more stock to be dispatched abroad',{gold:7,council:-3},A(4,'The breeders have asked the clans to reassess the outside requests.',{unrest:3}))]),
+ T('veilroot-messages','security','A message along the canopy','The Veilroot breeders’ small agile dinosaurs carry messages and scout difficult routes. An urgent request will have to be passed through the established clan channels.',[
+ O('Support the messenger network (5 gold)',{gold:-5,council:3},A(4,'The messenger reached the intended clan and returned with a carefully framed reply.',{prestige:2,council:1})),
+ O('Let the Veilroot determine the safest route',{council:3}),
+ O('Insist that the messenger bypass the usual consultation',{prestige:2,council:-3,unrest:2})]),
+ T('sunscale-joust','culture','A Sunscale challenge','The Sunscale’s ceratopsian mounts are popular in Axranian jousting tournaments. Visitors have asked to see a demonstration, but the clan is protective of both its breeding lines and the riders’ bonds.',[
+ O('Fund a clan-led demonstration (8 gold)',{gold:-8,council:4,prestige:6},A(4,'The demonstration has drawn further requests while preserving the clan’s control of its mounted traditions.',{gold:5})),
+ O('Restrict the event to clan participants',{prestige:3,council:3}),
+ O('Give outside spectators first consideration',{gold:6,council:-3},A(4,'The clan has insisted on clearer conditions for future visitors.',{unrest:3}))]),
+ T('hanging-plains','security','A route across the Hanging Plains','The plateaus of interwoven roots and soil cannot be crossed safely by every visitor. A delegation of the light-footed and trained gliders offers to supervise a crossing.',[
+ O('Fund the experienced guides (6 gold)',{gold:-6,council:4,prestige:2},A(3,'The guides have confirmed a safer crossing for those permitted to travel.',{unrest:-2})),
+ O('Restrict crossing to those trained for it',{council:3,prestige:1}),
+ O('Leave the crossing decision to the inexperienced visitors',{unrest:4,council:-2},A(3,'The delegation renews its request for a formal warning at the route.',{council:-2}))]),
+ T('red-canopy','trade','A request from the Red Canopy','Visitors to the crimson-tinted groves are keen to purchase mega-tobacco. The clan growers ask for patience and clear arrangements before committing to further consignments.',[
+ O('Agree that the growers retain control of the arrangements',{council:4,prestige:1},A(5,'The growers have arranged a carefully supervised exchange.',{gold:6})),
+ O('Pay for transport within the canopy (6 gold)',{gold:-6,council:3},A(4,'The transport cooperative has delivered the first consignment.',{gold:8})),
+ O('Demand an immediate shipment',{gold:5,council:-4})]),
+ T('bonded-companion','court','A bond that is not property','A dispute over responsibility for a lifelong dinosaur companion has brought two households before clan representatives. The speakers object to treating the bonded animal simply as merchandise.',[
+ O('Recognize the companion and lawful clan obligations',{council:5,prestige:2}),
+ O('Let the families resolve the matter with their elders',{council:3},A(4,'The elders report an accommodation without treating the bond as a sale.',{council:2})),
+ O('Demand a rapid settlement on material terms',{gold:3,council:-4,unrest:3})]),
+ T('language-treaty','diplomacy','The exact words of an agreement','An outside representative has asked why words agreed at an earlier clan consultation have not yet become a treaty. The representatives must explain the difference between consideration and final agreement.',[
+ O('Send a patient explanation and continue consultation (4 gold)',{gold:-4,council:4,prestige:2,relation:3},A(5,'The outside representative understands the current stage. The clans have still not skipped their procedures.',{relation:2})),
+ O('Prepare an exact account of the present wording',{council:3,prestige:1}),
+ O('Promise haste before the clans have consented',{prestige:2,council:-4},A(4,'A promise of speed has become a new disagreement in the moot.',{unrest:4,council:-2}))])),
+ ...P('dragonrest',
+ T('venerated-permission','culture','Questions for the venerated dead','Visitors wish to consult a dragon preserved in the Hall of the Venerated Dead. The gravekeepers must first confirm that the dragon agreed to such consultation.',[
+ O('Require the consent record before the questions begin',{council:4,prestige:3}),
+ O('Fund the custodians’ examination (5 gold)',{gold:-5,prestige:3,council:3},A(3,'The custodians have clarified the terms of the recorded permission.',{prestige:2})),
+ O('Decline the audience while the record is uncertain',{council:2,unrest:-1})]),
+ T('crypt-guardians','security','A petition to the gravekeepers','The crypt dragons, kobold attendants and psychopomps have received a report of suspicious interest in a protected grave. The gravekeepers must respond without opening the burial to outsiders.',[
+ O('Supply the guardians (7 gold)',{gold:-7,council:4,prestige:3},A(4,'The guardians renewed the watch over the protected site.',{unrest:-2})),
+ O('Ask the attendants to review the visitor record',{council:3,prestige:1}),
+ O('Defer the report until there is clearer evidence',{unrest:3,council:-2})])),
+ ...P('duzendorf',
+ T('twinned-offices','court','The two sides of the office','A matter has been referred to both parts of the twinned rulership. Their representatives offer incompatible readings of the record, and insist that neither side should decide it alone.',[
+ O('Invite an equal hearing of both readings',{council:5,unrest:-2}),
+ O('Have neutral officials compare the accounts (4 gold)',{gold:-4,council:3},A(3,'The comparative account has restored some confidence in the decision.',{prestige:2})),
+ O('Give priority to one side’s interpretation',{prestige:3,council:-4,unrest:4})]),
+ T('crystal-record','trade','A disputed crystal consignment','A consignment from the region’s valuable mineral deposits is disputed by two parties. Representatives argue over which claim has been properly recorded.',[
+ O('Examine the contracts in an independent hearing (5 gold)',{gold:-5,council:4,unrest:-3},A(4,'The contracts were reconciled and the remaining consignment released.',{gold:5})),
+ O('Collect the existing disputed levy',{gold:8,unrest:4,council:-2}),
+ O('Set the consignment aside while the claims are heard',{council:1,prestige:1})])),
+ ...P('tarwell',
+ T('wheat-guard','security','Wheat Guard at a broken road','A group of Wheat Guard has reported damage on one of the routes used to carry Tarwell’s harvest. The Wheat Guild requests a decision about repairs and protection.',[
+ O('Provide repairs and protection (8 gold)',{gold:-8,council:5,knights:1},A(3,'The protected harvest has moved along the repaired route.',{gold:6})),
+ O('Let the Guild supervise a limited repair (4 gold)',{gold:-4,council:3}),
+ O('Leave the harvesters to make their own arrangements',{unrest:4,council:-3})])),
+ ...P('new-aluzare',
+ T('elemental-output','trade','A stoppage in elemental production','A proprietor’s elemental-powered equipment has stopped unexpectedly. Workers and engineers disagree over whether to resume immediately or inspect the machinery.',[
+ O('Fund the inspection (8 gold)',{gold:-8,council:3,unrest:-4},A(3,'The inspection resolves part of the stoppage without further damage.',{gold:7})),
+ O('Back immediate production',{gold:10,unrest:6,council:-3},A(3,'Production has resumed, but a fresh workers’ complaint has reached the council.',{unrest:4})),
+ O('Require a limited independent test (4 gold)',{gold:-4,council:2,unrest:-1})])),
+ ...P('greimat',
+ T('sun-offerings','culture','Under the Sun Empire’s banners','Priests of the Sun and representatives of the military have asked for attention to a ceremonial obligation. The drow court’s attachment to the Sun makes the question more politically charged.',[
+ O('Share resources between the ceremony and the military (7 gold)',{gold:-7,council:4,prestige:3}),
+ O('Favor a military display',{prestige:6,knights:1,council:-2}),
+ O('Let the priests conduct the observance without extra expense',{council:2,prestige:1})])),
+ ...P('glemes',
+ T('colour-dues','trade','A colour without its proper licence','A dealer has challenged the colour tithe on a consignment. Two rights-holders disagree over the contract that permits use of the pigment.',[
+ O('Require the rights-holders to exhibit their contracts (3 gold)',{gold:-3,council:4,prestige:2}),
+ O('Collect the more profitable interpretation of the tithe',{gold:8,council:-2},A(3,'The aggrieved rights-holder has circulated a contrary reading of the contract.',{unrest:3})),
+ O('Allow a limited negotiated exemption',{gold:3,council:2})])),
+ ...P('raatza',
+ T('two-scales-store','court','A storehouse for two scales','Ratfolk tunnel workers and giant hauling crews have prepared different specifications for a new storehouse. The tunnel and tower councils each insist their concerns be heard.',[
+ O('Fund a joint specification (7 gold)',{gold:-7,council:5,prestige:2},A(4,'A storehouse arrangement acceptable to both councils has been presented.',{gold:5})),
+ O('Require another session of the two councils',{council:3}),
+ O('Approve one specification before the other delegation consents',{prestige:2,council:-4,unrest:4})])),
+ ...P('nation-of-everchanging-portals',
+ T('gate-register','security','The register of the open door','The gatekeepers have compared reports from two passages and disagree whether the destinations still match last season’s register. Merchants ask which consignment can proceed.',[
+ O('Pay for a supervised survey (8 gold)',{gold:-8,council:4,prestige:2},A(3,'The gatekeepers have amended the register rather than claiming the destinations are fixed.',{gold:5})),
+ O('Admit only the travelers whose passage is verified',{council:3,unrest:-2}),
+ O('Allow trade to proceed despite the disagreement',{gold:9,unrest:5,council:-3})])),
+ ...P('paparazzi-spy-nation',
+ T('silver-corrections','intrigue','A correction to the Silver Register','A printer has received a letter challenging a detail in an encoded report. The portraitists disagree over whether the competing version should be circulated.',[
+ O('Publish a correction with both claims marked disputed (4 gold)',{gold:-4,council:4,prestige:3}),
+ O('Offer the exclusive version to a patron',{gold:8,council:-2},A(3,'The second patron has submitted a competing account to the printers.',{unrest:3})),
+ O('Seek a further independent account',{council:2,prestige:1})])),
+ ...P('echans',
+ T('figurehead-request','court','A request beyond the lottery’s terms','One of the figureheads wishes the administrative staff to enact a preference that would outlast the current yearly selection. The administrators are cautious about the delegated authority.',[
+ O('Refer the question to the enduring administration',{council:5,prestige:2}),
+ O('Permit the request only for the present term',{council:3,prestige:1}),
+ O('Promise continuing privilege despite the yearly selection',{prestige:4,unrest:4,council:-4})])),
+ ...P('presaka',
+ T('aged-consignment','trade','A consignment left too near a marked patch','A producer of Presaka’s aged goods reports that the shifting magical aging effect has affected a consignment more severely than intended. The researchers need a fresh marker.',[
+ O('Pay for a cautious inspection and new markings (6 gold)',{gold:-6,council:4},A(3,'A revised warning helps the producers avoid the affected patch.',{gold:5})),
+ O('Allow the safe portion of the consignment to be sold',{gold:5,council:1}),
+ O('Leave the old marker in place',{unrest:3,council:-2})])),
+ ...P('kren',
+ T('wurm-guide','trade','A quarried path gone quiet','A local guide reports a new disturbance along a path used near the Rock-Wurms. The travelers are asking which seasonal route remains safe.',[
+ O('Fund the local guides’ inspection (5 gold)',{gold:-5,council:4,prestige:2},A(3,'The guides have returned with an amended route.',{gold:4})),
+ O('Let the locals close the uncertain path',{council:3,unrest:-2}),
+ O('Keep the path available without new guidance',{gold:4,unrest:4,council:-2})]))
+];
+SPEC.push(
+ ...P('gandra',
+ T('spear-instruction','security','A new spearhead for the militia','The people of Gandra learn spearcraft alongside their ordinary trades. Instructors ask whether support should go toward new spearheads or the repair of family heirlooms.',[
+ O('Pay for repairs and instruction (7 gold)',{gold:-7,council:4,knights:2},A(4,'The local instructors have maintained the training in addition to ordinary work.',{prestige:2})),
+ O('Leave the heirlooms in the families’ care',{council:3,prestige:1}),
+ O('Concentrate supplies on the most prestigious formations',{prestige:4,knights:1,council:-2})]),
+ T('kraukr-compacts','diplomacy','The aid exchanged with Kraukr','Gandra’s longstanding treaty of mutual aid with Kraukr pairs military assistance with healing and support. The speakers seek clarification of an upcoming obligation rather than a new treaty.',[
+ O('Set aside supplies for the customary obligation (6 gold)',{gold:-6,council:4,prestige:2},A(4,'The speakers have recorded the fulfilment of the local preparations.',{prestige:2})),
+ O('Confirm the obligation and request an accounting',{council:3}),
+ O('Delay the preparations until the cost is clearer',{unrest:2,council:-2})]),
+ T('spear-company','trade','A request from the traveling spear companies','A company of Gandra’s spearmen has asked for assistance before accepting service elsewhere. Local instructors remind the court that militia obligations remain at home.',[
+ O('Reserve local duties before providing a contribution (5 gold)',{gold:-5,council:4,knights:1}),
+ O('Assist the company with a limited commission',{prestige:3,gold:3},A(4,'The company has sent a report of its preparations.',{council:2})),
+ O('Encourage outside service over local work',{gold:7,council:-2},A(4,'The instructors have requested support after losing some available personnel.',{unrest:3}))])),
+ ...P('verin',
+ T('guild-claim','court','A disputed guild claim','Two representatives of Verin’s competing thief guilds dispute the proceeds of a contest. The petitioner must demonstrate an irregularity under the city’s own rules, rather than merely alleging unfairness.',[
+ O('Hear the evidence of the alleged irregularity (4 gold)',{gold:-4,council:4,prestige:2}),
+ O('Allow a negotiated division of the disputed proceeds',{gold:4,council:2}),
+ O('Award the stronger guild its full claim',{gold:8,council:-4,unrest:4},A(4,'The other guild has produced a revived objection to the award.',{unrest:3}))]),
+ T('contest-rules','intrigue','A victory questioned in Verin','The result of a local contest has been challenged. Under the city’s customary rules, an allegation of cheating depends on demonstrating the method, not simply accusing the winner.',[
+ O('Hear witnesses without assuming an offence',{council:4,prestige:3}),
+ O('Arrange a neutral settlement (3 gold)',{gold:-3,council:3,unrest:-2}),
+ O('Treat the result as settled without further inquiry',{prestige:2,council:-3},A(3,'Another witness has brought a disputed account of the contest.',{unrest:3}))]),
+ T('money-guilds','trade','Which guild receives the fee?','A trader dealing with Verin’s constantly shifting guild interests says they have been asked to satisfy two separate claims to the same fee.',[
+ O('Require the guilds to agree a single written claim (4 gold)',{gold:-4,council:4,unrest:-2},A(4,'The documented arrangement has allowed the next transaction to proceed.',{gold:4})),
+ O('Accept a negotiated share for each claimant',{gold:5,council:2}),
+ O('Collect the larger immediate fee',{gold:9,unrest:3,council:-3})])),
+ ...P('isuquo',
+ T('meatwood-wares','trade','A question of meatwood wares','Artisans dealing in the meatior’s changed materials have brought samples of edible meatwood wares. Buyers disagree about whether the products should be priced as utensils or food.',[
+ O('Fund a careful demonstration (4 gold)',{gold:-4,council:3,prestige:3},A(3,'Visitors have placed further orders for the demonstrated wares.',{gold:6})),
+ O('Allow the artisans to negotiate their own categories',{council:3}),
+ O('Collect the higher levy on the disputed wares',{gold:8,council:-2,unrest:2})]),
+ T('produce-exchange','trade','The vegetable consignment','Isuquo’s producers are seeking the fruits, vegetables and wheat imported from outside the meatior’s influence. The traders have proposed differing terms for the next exchange.',[
+ O('Support a balanced exchange (5 gold)',{gold:-5,council:4},A(3,'The agreed exchange supplied fresh imports and released preserved goods for sale.',{gold:7})),
+ O('Allow the merchants to arrange a smaller exchange',{gold:4,council:1}),
+ O('Insist on more valuable imports before agreeing',{prestige:2,council:-2,unrest:2})])),
+ ...P('alati',
+ T('poetry-school','culture','Poetry beside the converging rivers','An Alati school of poetry and dream traditions has requested assistance for a public recital. The organizers disagree whether ritual or artistic skill should be emphasized.',[
+ O('Fund the recital without declaring a prophecy (6 gold)',{gold:-6,council:4,prestige:4},A(4,'The recital is remembered for its artistry without being taken as a certain omen.',{prestige:2})),
+ O('Leave the theme to the artists and practitioners',{prestige:3,council:2}),
+ O('Require a performance celebrating the present rule',{prestige:5,council:-2})]),
+ T('dream-wares','trade','The incense merchants’ proposal','Merchants handling incense and sleep-related goods in Alati have proposed an exchange. The dream practitioners want claims about the goods’ unusual effects stated carefully.',[
+ O('Pay for a careful description and demonstration (4 gold)',{gold:-4,council:4},A(3,'The verified description has helped a new exchange proceed.',{gold:6})),
+ O('Allow the customary merchants to negotiate independently',{gold:4,council:2}),
+ O('Advertise effects that have not been established',{gold:8,council:-3},A(4,'A dissatisfied buyer has disputed the advertised effects.',{unrest:4}))])),
+ ...P('cimorith',
+ T('shadow-spire','security','Access to the high spires','Visitors to Cimorith have asked to enter a high spire where trained belief in quasi-real shadow matters. Local practitioners insist that their guidance be respected.',[
+ O('Fund experienced guidance for the visitors (5 gold)',{gold:-5,council:4,prestige:2},A(3,'The trained guides report that the visit respected the established precautions.',{prestige:2})),
+ O('Restrict entry to those prepared for it',{council:3,unrest:-2}),
+ O('Leave the visitors to make their own arrangements',{unrest:3,council:-2})])),
+ ...P('dorothea',
+ T('brew-account','trade','The next brewing batch','Dorothea’s brewers have a batch of yeast prized for its resistance to anti-magic. They ask which portion should be reserved for local brewing and which exchanged with visitors.',[
+ O('Reserve part of the batch and fund the brewers (5 gold)',{gold:-5,council:4},A(3,'The reserved batch has helped keep brewing consistent.',{gold:6})),
+ O('Allow the surplus to be sold under the brewers’ supervision',{gold:7,council:1}),
+ O('Encourage a larger sale than the brewers recommend',{gold:11,council:-3},A(4,'The brewers request more support for the next batch.',{unrest:3}))])),
+ ...P('kutura',
+ T('hexmaster-choice','culture','The hexmasters’ responsibilities','The hexmasters of Kutura have been asked to review several prospective rites of Curse Slaying. Participants wish their choices respected while the community considers the obligations of adulthood.',[
+ O('Support the participants without weakening their chosen rites (6 gold)',{gold:-6,council:4,prestige:3}),
+ O('Leave the rite selection to the participants and hexmasters',{council:3,prestige:2}),
+ O('Try to steer the choices for political prestige',{prestige:5,council:-3},A(4,'The participants’ supporters have raised objections to outside interference.',{unrest:3}))])),
+ ...P('eversummer',
+ T('produce-scale','trade','A harvest that fills the hall','The temperate valley’s giant produce has brought a practical problem: storage and transport must be arranged without damaging the oversized harvest.',[
+ O('Fund specially arranged storage (7 gold)',{gold:-7,council:4},A(4,'The stored harvest has allowed the producers to fulfill later requests.',{gold:8})),
+ O('Exchange the portion easiest to transport',{gold:7,council:1}),
+ O('Leave the producers to find suitable storage',{council:-2,unrest:3})]))
+);
+SPEC.push(
+ ...P('fracal',
+ T('fracal-stool','culture','The stool nobody will sit on','The Spider fighting school and the Rhino Society have been invited to a tavern exhibition commemorating the Barstool Brawl. The host has set one exceptionally fine stool between their tables. Both clubs insist the other ought to sit first.',[
+ O('Commission a matching stool and seat both schools (5 gold)',{gold:-5,council:4,prestige:2},A(4,'The tavern now has two equally coveted stools and promises to keep them both.',{gold:3})),
+ O('Arrange a friendly, mutually agreed prestige match for the seat',{prestige:5,council:2}),
+ O('Leave the tavern to resolve its own seating arrangements',{gold:2,unrest:2},A(3,'The host asks again whether the schools will observe the same rules.',{council:-2}))]),
+ T('fracal-referee','court','The referee who cannot be impressed','A referee has disallowed a popular fighter’s winning blow. The disappointed patron insists that the crowd deserved a better ending; the referee insists that a fair victory cannot be awarded by applause.',[
+ O('Uphold the referee’s decision',{prestige:4,council:3}),
+ O('Sponsor a fresh, voluntary match before neutral referees (6 gold)',{gold:-6,council:4,prestige:2},A(3,'The rematch’s ruling was accepted by both schools.',{gold:4})),
+ O('Grant the patron’s request for a ceremonial trophy',{prestige:2,council:-3,unrest:2})]),
+ T('fracal-schools','security','Two schools, three new styles','A pair of rival schools have presented new styles of martial instruction. Their demonstrations have become so competitive that the instructors now disagree about whose pupils should train first in the shared courtyard.',[
+ O('Pay to enlarge the shared training grounds (8 gold)',{gold:-8,knights:3,council:3},A(4,'The schools have offered additional places to the host’s recruits.',{prestige:2})),
+ O('Sponsor a voluntary exhibition of the competing styles',{prestige:4,council:2}),
+ O('Let the wealthier school rent the courtyard',{gold:7,council:-2,unrest:2})]),
+ T('fracal-unroch','culture','An ode to the Tenacious Fool','A school proposes a dramatic tribute to Duke Unroch the Dim, celebrating his legendary stubbornness. Another school asks that the performance warn rulers against refusing good counsel rather than praise obstinacy.',[
+ O('Offer prizes for both interpretations (4 gold)',{gold:-4,prestige:3,council:3}),
+ O('Invite the schools to stage a satire of foolish rule',{prestige:4,council:1}),
+ O('Grant the more profitable performance exclusive use of the hall',{gold:7,council:-2},A(3,'The other troupe has responded with a pointed performance of its own.',{unrest:2}))]),
+ T('fracal-consent','intrigue','A signature that was not freely given','Following the destruction of the Black Chain, inspectors have received a report that a promoter is pressuring a fighter into agreeing to a bout. The fighter’s right to decline is at issue, and the report is not yet proven.',[
+ O('Fund an independent inquiry and suspend the disputed match (6 gold)',{gold:-6,council:5,unrest:-3},A(4,'The inquiry has given the officials a clearer account of the fighter’s consent.',{prestige:3})),
+ O('Require the promoter to demonstrate voluntary agreement',{council:3,prestige:1}),
+ O('Allow the match unless a formal complaint is made',{gold:5,council:-4,unrest:4},A(3,'More fighters have approached the officials about their treatment.',{unrest:3}))]),
+ T('fracal-patron','court','A fighter with two patrons','A promising fighter has accepted help from two noble patrons. Both now claim the credit for the fighter’s recent victories and refuse to share the prestige at the next exhibition.',[
+ O('Recognise the fighter and both patrons separately',{council:4,prestige:3}),
+ O('Fund a joint school exhibition (5 gold)',{gold:-5,council:5},A(3,'The patrons found a way to share the costs of the exhibition.',{gold:4})),
+ O('Favour the larger contribution',{gold:6,council:-3,unrest:2})]),
+ T('fracal-eligibility','court','A challenger’s missing tally','A tournament clerk has discovered a discrepancy in the victories claimed by a prospective challenger for the ducal title. The fighter insists the record is incomplete, while the referees ask that eligibility be checked fairly.',[
+ O('Pay independent referees to reconcile the records (4 gold)',{gold:-4,council:4,prestige:2},A(3,'The referees have settled which contests count toward eligibility.',{council:2})),
+ O('Require the challenger to submit further evidence',{prestige:2,council:2}),
+ O('Accept the popular claimant’s tally without checking',{prestige:4,council:-3,unrest:3})]),
+ T('fracal-sandwich','trade','The sandwich outside the ring','Vendors selling pig knuckle sandwiches outside a tournament have drawn an enormous crowd. One promoter wants all the stalls reserved for the sponsors; the vendors argue that hungry spectators are entitled to choose.',[
+ O('Keep the stalls open to independent vendors',{council:3,prestige:2}),
+ O('Provide additional space and clean water (4 gold)',{gold:-4,council:4},A(3,'The orderly market drew paying visitors to the next tournament.',{gold:7})),
+ O('Sell the market rights to one patron',{gold:9,council:-2,unrest:2})]),
+ T('fracal-kurgess','culture','The quickest runner’s petition','At a celebration of Kurgess, the runners petition to receive the same public recognition as the fighters. Several martial patrons object that their spectators came to see the bouts.',[
+ O('Offer prizes across both athletic disciplines (5 gold)',{gold:-5,prestige:4,council:4}),
+ O('Give the runners a separate public ceremony',{prestige:3,council:2}),
+ O('Reserve the prizes for the advertised bouts',{gold:3,council:-2})]),
+ T('fracal-contract','trade','The mercenaries’ return clause','A foreign patron has requested a company of Fracian fighters, but the proposed engagement leaves their return arrangements unsettled. The schools are eager for the pay; their referees want the agreement settled before anyone travels.',[
+ O('Require fair terms and a clear return arrangement',{prestige:3,council:4},A(4,'The company’s organizers have confirmed the terms with the patron.',{gold:5})),
+ O('Advance provisions for the volunteers (6 gold)',{gold:-6,council:3,knights:1},A(4,'The company has returned with pay to settle its accounts.',{gold:9})),
+ O('Accept payment before the details are agreed',{gold:10,council:-3},A(4,'The foreign patron’s obligations are still disputed.',{unrest:3}))]),
+ T('fracal-rules','culture','A victory by the letter of the rules','A tournament winner is preparing to collect the prize after an unconventional but apparently legal performance. Several schools demand a change to the rules before the next meeting.',[
+ O('Honour the result and convene referees for future rules (3 gold)',{gold:-3,council:4,prestige:3}),
+ O('Let the schools agree the next competition’s rules',{council:3,prestige:1}),
+ O('Offer compensation to the losing patron (5 gold)',{gold:-5,council:1,unrest:-1},A(3,'Other patrons now ask whether their own disputed results merit compensation.',{unrest:2}))]),
+ T('fracal-open-ring','security','A ring for the apprentices','Instructors have proposed an open exhibition for adult fighters who have only recently completed their training. Established schools fear that inexperienced contestants will mistake an exhibition for a prestige challenge.',[
+ O('Fund instruction and insist on mutually agreed bouts (6 gold)',{gold:-6,knights:2,council:4},A(4,'The instructors report that the new participants learned the rules and returned for training.',{prestige:2})),
+ O('Invite the experienced referees to supervise',{council:3,prestige:2}),
+ O('Collect an entrance fee from the sponsors',{gold:7,council:-2,unrest:2})])),
+ ...P('kutura',
+ T('kutura-small-rite','culture','The curse that seems too modest','A prospective adult has chosen an undramatic rite. Several ambitious neighbours mock the choice, though the hexmasters insist that overcoming even a modest curse fulfils the rite.',[
+ O('Recognise the rite without comparison',{council:4,prestige:2}),
+ O('Fund a public celebration of completed rites (4 gold)',{gold:-4,council:5},A(3,'Families have thanked the court for recognising their new adults.',{prestige:2})),
+ O('Reserve court recognition for unusually difficult rites',{prestige:4,council:-3,unrest:2})]),
+ T('kutura-sense','trade','The apprentice who cannot smell','A merchant has hired workers undertaking rites that limit one of their senses. An inspector has asked that duties be arranged around the limitations until the rites are completed.',[
+ O('Pay for additional assistance during the rites (5 gold)',{gold:-5,council:4,unrest:-2},A(3,'The workers’ completed obligations have been acknowledged without shortening their rites.',{gold:4})),
+ O('Ask the merchant and hexmasters to agree suitable duties',{council:3,prestige:1}),
+ O('Refuse to intervene in the merchant’s arrangements',{gold:3,unrest:3,council:-2})]),
+ T('kutura-adoption','court','A noble house without a worthy claimant','A household is discussing whether to welcome a proven curse-slayer whose achievements might justify adoption into the nobility. Its relatives argue over whether the house should publicly support the proposal.',[
+ O('Recognise the quest without prescribing the household’s decision',{prestige:4,council:3}),
+ O('Invite witnesses to recount the achievement (4 gold)',{gold:-4,council:4},A(3,'The witnesses’ account has allayed some doubts about the accomplishment.',{prestige:2})),
+ O('Press the household to settle on a convenient candidate',{prestige:4,council:-3,unrest:2})]),
+ T('kutura-benel','intrigue','A warning remembered from Benel','A hexmaster’s assistants have noticed changes in a proposed curse. The fate of Benel remains a warning against assuming that every rite will behave as expected; nothing yet proves that this one is dangerous.',[
+ O('Fund a cautious examination before the rite proceeds (7 gold)',{gold:-7,council:5,unrest:-3},A(4,'The examination has identified which uncertainties still need attention.',{prestige:3})),
+ O('Ask the hexmasters to postpone approval pending review',{council:4,prestige:1}),
+ O('Permit the rite to proceed on the existing assurances',{prestige:3,council:-3},A(3,'The assistants have brought their unanswered questions to another hearing.',{unrest:3}))]),
+ T('kutura-antimagic','security','A demonstration of resistance','A group of experienced curse-breakers has offered to demonstrate resistance to harmful magic for the host’s instructors. They want it made clear that the ability is not guaranteed merely by undertaking a rite.',[
+ O('Support supervised instruction for the host (7 gold)',{gold:-7,knights:3,council:3},A(4,'The instructors have incorporated what they learned into further training.',{prestige:2})),
+ O('Arrange a small demonstration for interested observers',{prestige:4,council:2}),
+ O('Sell admission to wealthy patrons',{gold:7,council:-2})]),
+ T('kutura-foreign-witch','diplomacy','The traveller whom the hexmasters distrust','An outside traveller who practises witchcraft requests permission to study local accounts of curse breaking. The hexmasters object strongly, despite outsiders sometimes remarking on similarities in the traditions.',[
+ O('Permit a supervised exchange of written accounts (4 gold)',{gold:-4,council:3,prestige:3},A(3,'The supervisors have concluded the exchange without admitting the visitor to private rites.',{prestige:2})),
+ O('Decline the request politely',{council:3,prestige:1}),
+ O('Accept a private donation for unrestricted access',{gold:8,council:-4,unrest:3})]),
+ T('kutura-quest','court','The price of an ambitious quest','A curse-slaying aspirant has assembled companions for a demanding undertaking. Their families ask the court to consider provisions, without promising that the journey will earn the aspirant a title.',[
+ O('Provide provisions without guaranteeing a reward (6 gold)',{gold:-6,council:4,prestige:2},A(4,'The companions have acknowledged the assistance in their preparations.',{prestige:2})),
+ O('Leave the preparations to the aspirant’s own supporters',{council:2,prestige:1}),
+ O('Offer a public reward before any proof of success',{prestige:5,council:-3,unrest:2})]),
+ T('kutura-charter','culture','The meaning of Thrice-Born','A storyteller celebrates Marwrath Thrice-Born’s extraordinary achievements. A listener objects that the tale makes ambitious young aspirants underestimate what they are choosing. The hexmasters seek a careful account.',[
+ O('Commission a telling that preserves both achievement and danger (4 gold)',{gold:-4,council:4,prestige:3}),
+ O('Let the storytellers give their competing accounts',{council:3,prestige:1}),
+ O('Reward the most sensational account',{prestige:4,council:-2},A(3,'The hexmasters have asked the court to correct several exaggerated claims.',{unrest:2}))])),
+ ...P('kren',
+ T('kren-poem','culture','One hundred titles and a rhyme','Two poets preparing recitations of the Almighty Rock-Wurm have discovered a title that one regards as ancient and the other as a very ingenious invention. The audience is delighted by the quarrel.',[
+ O('Ask the local elders to hear both recitations (3 gold)',{gold:-3,council:4,prestige:2}),
+ O('Award a separate prize for the most entertaining new verse',{prestige:4,council:2}),
+ O('Let a wealthy patron decide which poem is heard first',{gold:6,council:-2,unrest:2})]),
+ T('kren-alloy','trade','The oddly coloured metal','A metalworker has brought a curious sample recovered from material digested by a Rock-Wurm. Buyers ask for guarantees about an alloy whose properties the local smiths have not yet established.',[
+ O('Fund the smiths’ cautious examination (5 gold)',{gold:-5,council:4},A(4,'The smiths have given a more reliable account of what the material can be used for.',{gold:7})),
+ O('Sell only as an untested sample',{gold:5,council:2}),
+ O('Promise valuable properties without examination',{gold:9,council:-3},A(3,'The buyer has challenged the claims made about the metal.',{unrest:3}))]),
+ T('kren-shinies','culture','The mountain that ate the shinies','A traveller insists that the legend of the greedy dwarven ruler proves every glittering find belongs to the Almighty Rock-Wurm. The quarry workers regard this as an unusual interpretation of their own earnings.',[
+ O('Hear the quarry workers and keep the legend as a legend',{prestige:3,council:4}),
+ O('Arrange a voluntary offering from those who wish it',{council:3,prestige:2}),
+ O('Impose a contribution in the ruler’s name',{gold:8,council:-3,unrest:2})]),
+ T('kren-visitor','intrigue','A collector with an odd request','A visitor is asking whether Rock-Wurms can dispose of magical objects. The locals know the rumours and are reluctant to say whether the visitor’s proposed arrangement is wise.',[
+ O('Refuse access until the tribes have considered the request',{council:4,prestige:2}),
+ O('Arrange a discussion with experienced local guides (4 gold)',{gold:-4,council:4},A(3,'The guides have explained which requests they will not entertain.',{prestige:2})),
+ O('Accept an advance without a firm agreement',{gold:8,council:-3},A(3,'The visitor disputes the terms of the promised arrangement.',{unrest:3}))]),
+ T('kren-season','security','The caravan waits for the guides','A caravan has arrived earlier than expected, before the local guides have judged which routes are safe this season. The traders offer extra payment for haste.',[
+ O('Pay for fresh guidance before departure (5 gold)',{gold:-5,council:4,unrest:-2},A(3,'The guides have indicated a route that avoids the reported disturbance.',{gold:5})),
+ O('Keep the caravan waiting for the local assessment',{council:3,prestige:1}),
+ O('Accept the premium without arranging new guidance',{gold:9,council:-3,unrest:3})]),
+ T('kren-care','court','A sleeping Rock-Wurm’s visitors','Some of the local people propose their customary inspection of a hibernating Rock-Wurm. Merchants who have heard stories of treasure want to accompany them, while the experienced crews insist on their own judgment.',[
+ O('Support the customary inspection and exclude uninvited merchants (5 gold)',{gold:-5,council:4,prestige:2}),
+ O('Let the experienced crews make their own decision',{council:3,prestige:1}),
+ O('Sell places to the highest bidders',{gold:8,council:-4,unrest:3},A(3,'The crews have objected to the court interfering with their decisions.',{council:-2}))]),
+ T('kren-ore','trade','A quarried stone with an unusual marking','Quarry workers have set aside a piece of unusually marked rock. Travellers want it as a curiosity, while locals disagree over whether it should be removed from the mountain.',[
+ O('Ask local representatives to examine the find (3 gold)',{gold:-3,council:4,prestige:1}),
+ O('Leave it where the workers found it',{council:3,prestige:2}),
+ O('Offer it for sale to the travellers',{gold:6,council:-2,unrest:2})])),
+ ...P('snowmore',
+ T('snowmore-springs','economy','A queue beside the hot springs','The winter resort’s visitors have discovered that a particular hot spring is exceptionally pleasant at sunset. Hosts ask whether admission should depend on booking priority or the ability to pay.',[
+ O('Maintain access and improve the approach (6 gold)',{gold:-6,council:4},A(4,'Visitors have praised the improved arrangements and stayed longer.',{gold:8})),
+ O('Set agreed visiting hours for everyone',{council:3,prestige:2}),
+ O('Reserve the hour for the wealthiest guests',{gold:9,council:-2,unrest:2})]),
+ T('snowmore-romance','trade','A handsome knight, in three editions','Printers at the resort have produced competing editions of a particularly popular knightly romance. The readers insist on debating which likeness best suits the hero, while booksellers want an answer before ordering another run.',[
+ O('Support a public reading and allow competing editions (4 gold)',{gold:-4,council:4,prestige:2},A(3,'The readers’ debate has sold rather more books than anyone expected.',{gold:6})),
+ O('Leave the readers to choose for themselves',{council:3,prestige:1}),
+ O('Sell one bookseller the exclusive stall rights',{gold:8,council:-2,unrest:2})]),
+ T('snowmore-round','security','A knight too faithful to the book','A winter knight has proposed that a patrol follow the precise itinerary described in a favourite chivalric tale. The cold riders point out that the paths used by real visitors do not perfectly resemble the author’s route.',[
+ O('Support the cold riders’ practical route and a ceremonial ride (6 gold)',{gold:-6,council:4,knights:2},A(3,'The patrol has returned without leaving the visitor paths unattended.',{prestige:2})),
+ O('Ask the knights to reconcile the tale with their duties',{council:3,prestige:2}),
+ O('Permit the grand display on the advertised itinerary',{prestige:5,council:-2,unrest:2})]),
+ T('snowmore-gothic','culture','The appropriate amount of gloom','Guests at a gothic-themed gathering complain that one hall is too cheerful; other visitors complain that they cannot see the refreshments. The hosts request a decision before the next gathering.',[
+ O('Provide both a dramatic hall and a well-lit refreshment room (5 gold)',{gold:-5,council:4,prestige:3},A(3,'Visitors have enjoyed both rooms and the hosts report increased custom.',{gold:5})),
+ O('Ask the hosts to publish the character of each room',{council:3,prestige:1}),
+ O('Charge extra admission to the most fashionable hall',{gold:8,council:-2})]),
+ T('snowmore-rider','security','The cold rider and the misplaced luggage','A visitor has mislaid baggage on a snowy path and has asked the cold riders for help. A second visitor wants an elaborate escort merely for the pleasure of encountering them.',[
+ O('Fund a rider patrol along the busy visitor paths (5 gold)',{gold:-5,knights:1,council:4},A(3,'The riders have improved the arrangements for mislaid property.',{prestige:2})),
+ O('Prioritise genuine requests for assistance',{council:3,prestige:2}),
+ O('Offer decorative escorts at a premium',{gold:7,council:-2,unrest:2})]),
+ T('snowmore-trails','economy','A snow-covered signpost','Visitors following a picturesque trail have confused two similarly decorated signposts. The local hosts want the signs replaced without spoiling the woodland’s appearance.',[
+ O('Commission legible signs in the local style (4 gold)',{gold:-4,council:4},A(3,'The hosts report fewer bewildered travellers on the trail.',{gold:5})),
+ O('Arrange for the guides to explain the route at departure',{council:3,prestige:1}),
+ O('Leave the signs untouched for their beauty',{prestige:3,council:-2,unrest:2})]),
+ T('snowmore-elders','court','An invitation to the Elder Fey','Resort hosts hope that the Elder Fey will attend a formal gathering. Some suggest using the occasion to solicit approval for favoured officials; others insist on keeping the celebrations distinct from the selection of rulers.',[
+ O('Host the gathering without soliciting political commitments (6 gold)',{gold:-6,prestige:4,council:3}),
+ O('Send respectful invitations and leave attendance to the Elders',{council:3,prestige:2}),
+ O('Publicise the gathering as an endorsement before it occurs',{prestige:5,council:-3},A(4,'Several hosts have been asked to correct what their notices implied.',{unrest:3}))]),
+ T('snowmore-ink','trade','The romance that arrived in snow','A shipment of gothic novels has reached the resort with some pages dampened by the weather. The printers wish to replace the affected copies; the booksellers anticipate another busy week.',[
+ O('Subsidise replacements and dry storage (5 gold)',{gold:-5,council:4},A(4,'The booksellers report that the replacement copies found eager readers.',{gold:8})),
+ O('Sell the sound copies and return the others',{gold:4,council:3}),
+ O('Sell the damaged copies as weathered collector’s editions',{gold:8,council:-2},A(3,'Several readers have asked for the missing pages.',{unrest:2}))]))
+);
+
+SPEC.push(
+ ...P('ewica-the-gourmet-battlefield',
+ T('ewica-chef-bidding','court','A house without its chef','A celebrated chef has been courted by two noble households. The first fears losing its newly fashionable dinners; the second offers the chef an extravagant kitchen rather than an extravagant salary.',[
+ O('Sponsor a competition open to both households (6 gold)',{gold:-6,council:4,prestige:3},A(4,'New patrons have arrived for the competition, and the cooks have drawn a crowd.',{gold:6})),
+ O('Recognise the chef’s own choice publicly',{prestige:3,council:3}),
+ O('Accept a contribution from the wealthier patron',{gold:8,council:-3,unrest:2})]),
+ T('ewica-mithral','culture','The disputed verdict of the Mithral Chef','Judges at the Mithral Chef competition have reached different verdicts. One regards a traditional dish, perfectly prepared, as the victor; another praises a daring use of unfamiliar ingredients.',[
+ O('Invite the judges to explain both verdicts (4 gold)',{gold:-4,council:4,prestige:3}),
+ O('Award a separate distinction for the unusual preparation',{prestige:4,council:2}),
+ O('Back the verdict preferred by the principal sponsor',{gold:6,council:-3},A(3,'The disappointed culinary patrons have begun arguing over the next competition.',{unrest:3}))]),
+ T('ewica-spice','trade','A recipe that nobody may copy','A cook has offered an unusual preparation to the court, but a spice merchant has already promised customers that the recipe will be exclusive. The cook insists the merchant owns only the spices.',[
+ O('Negotiate separate payment for the recipe and ingredients (5 gold)',{gold:-5,council:4},A(4,'The cook and merchant have both received orders under the clarified agreement.',{gold:8})),
+ O('Let the cook retain the recipe and sell the spices',{council:3,prestige:2}),
+ O('Sell the claimed exclusive rights without resolving the dispute',{gold:9,council:-3},A(3,'The cook has asked the court to reconsider the sale.',{unrest:3}))])),
+ ...P('forest-of-eyes',
+ T('eyes-visitor','diplomacy','A visitor with only two eyes','A handful of visitors have been brought before local inhabitants by a guide who knows the paths. Some refuse to believe the strangers can understand what is being said because they have fewer than four eyes.',[
+ O('Arrange a supervised exchange of questions (4 gold)',{gold:-4,council:4,prestige:2},A(3,'Several witnesses concede that the visitors answered questions they could not have rehearsed.',{prestige:2})),
+ O('Ask the escort to explain the visitors’ claims privately',{council:3,prestige:1}),
+ O('Dismiss the visitors’ claims without a hearing',{council:1,unrest:2})]),
+ T('eyes-boundary','security','The path that returned to its beginning','A resident who believed they knew a route out of the Forest has returned to a familiar tree several hours after departing. The guide interprets this as an ordinary error; the resident insists the forest itself changed.',[
+ O('Ask experienced guides to compare the route (5 gold)',{gold:-5,council:4,unrest:-2},A(4,'The guides have agreed which signs to trust, without claiming that the boundary has been understood.',{prestige:3})),
+ O('Recommend that residents travel only with an experienced guide',{council:3,prestige:1}),
+ O('Let the residents test routes without further guidance',{unrest:3,council:-2})]),
+ T('eyes-growth','culture','Too many eyes for a portrait','A portrait-maker has been asked to update a likeness after an unexpected spontaneous eye appeared. Several patrons complain that a painted resemblance can become obsolete rather quickly in the Forest.',[
+ O('Commission a set of portraits showing their sitters at different times (4 gold)',{gold:-4,council:4,prestige:3}),
+ O('Allow sitters to request new likenesses when needed',{council:3,prestige:1}),
+ O('Sell the old likenesses as curiosities to those who ask',{gold:5,council:-2})])),
+ ...P('fulminia-the-lightning-peak',
+ T('fulminia-rods','economy','An uneven account of the lightning','Skycastle’s keepers report that consignments of bottled lightning have not met the promised tally. The custodians of the mountain want repairs to the collection equipment before a fresh promise is made to merchants.',[
+ O('Fund inspection and repairs (7 gold)',{gold:-7,council:4},A(4,'The keepers have resumed dependable consignments after the inspection.',{gold:10})),
+ O('Offer only the bottles currently available',{gold:5,council:2}),
+ O('Accept another advance before the collection is dependable',{gold:9,council:-3},A(3,'The merchants have returned for a decision on the missing consignment.',{unrest:3}))]),
+ T('fulminia-weather','court','A storm over the schedule','Cultivators request that the weather be kept favourable below Skycastle, while custodians insist the mountain’s almost perpetual storm must remain undisturbed. The planners have brought their competing needs to the court.',[
+ O('Fund additional consultations and weather work (6 gold)',{gold:-6,council:5,unrest:-2},A(4,'Cultivators report that preparations below the mountain can proceed more reliably.',{gold:5})),
+ O('Keep the storm’s existing boundaries and adjust work below',{council:3,prestige:2}),
+ O('Promise more favourable weather without arranging the work',{prestige:4,council:-3},A(3,'The cultivators have returned with losses and another request.',{unrest:3}))]),
+ T('fulminia-nests','security','The treasured nesting ground','Outsiders have asked to approach the Thunderbirds’ nesting ground. The mountain custodians invoke the Thunder accord and demand a clear separation between authorised visits and interference with the nests.',[
+ O('Provide more guardians for the approaches (6 gold)',{gold:-6,knights:2,council:4},A(3,'The custodians report that the visitors remained within agreed boundaries.',{prestige:2})),
+ O('Allow visits only to agreed observation points',{council:3,prestige:2}),
+ O('Collect a premium for more permissive access',{gold:8,council:-4,unrest:3})])),
+ ...P('haxadruk-the-wyrm-witches',
+ T('haxadruk-season','economy','A season claimed by two villages','Two settlements have requested help from the season witches. One expects relief from a harsh winter; the other is preparing for a scorching summer. Both petitioners insist that their need cannot wait.',[
+ O('Fund the witches to assist both settlements (8 gold)',{gold:-8,council:5,unrest:-3},A(4,'The settlements have reported that the work eased their preparations.',{gold:6})),
+ O('Let the witches prioritise the greater immediate need',{council:3,prestige:1}),
+ O('Accept payment for prioritising the richer petitioners',{gold:7,council:-3,unrest:3})]),
+ T('haxadruk-consort','court','The former consort’s invitation','A noble household has invited a former draconic consort to a private gathering. Other houses recall previous intrigues between former consorts and ambitious witches; no one has established an improper purpose for the meeting.',[
+ O('Permit the gathering and request a public explanation of its business',{council:4,prestige:2}),
+ O('Arrange a neutral reception for the households (5 gold)',{gold:-5,council:5},A(3,'The attendees have issued a common account of the gathering.',{prestige:2})),
+ O('Publicly imply that the meeting proves a plot',{prestige:4,council:-3,unrest:3})]),
+ T('haxadruk-baktis','trade','Provisions for the northern venture','A delegation organising supplies for the joint arctic venture with Baktis asks whether the costs should be shared according to contributions or expected returns. The witches recall how the treaty eased old tensions.',[
+ O('Provide the local portion and ask for a joint accounting (6 gold)',{gold:-6,council:4,prestige:2},A(4,'The delegates have presented an acceptable account of their preparations.',{gold:7})),
+ O('Require both sides to agree terms before dispatch',{council:3,prestige:1}),
+ O('Keep the supplies and request a larger advance',{gold:6,council:-3,unrest:2})])),
+ ...P('hygriva-the-sky-sanctuary',
+ T('hygriva-roost','court','The roost before the harvest','The Skylords have heard simultaneous requests for more aerial scouts and protection of the largest hippogriff roost. The tribes argue that the sacred mountain must not become an ordinary depot.',[
+ O('Support separate patrols and protect the roost (7 gold)',{gold:-7,knights:2,council:4},A(4,'The tribal scouts report that their patrols have caused less disturbance.',{prestige:2})),
+ O('Give the mountain’s custodians authority over access',{council:4,prestige:2}),
+ O('Rent additional access to the roost to visitors',{gold:8,council:-3,unrest:3})]),
+ T('hygriva-capital','trade','The message from the distant stronghold','Officials at the remote mountain capital have received requests from the foothills that have already been settled locally. The tribes ask that future aerial dispatches carry updated decisions rather than repeated petitions.',[
+ O('Pay for a regular scout dispatch (5 gold)',{gold:-5,council:4},A(3,'The latest messages reached the capital before the old petitions had to be heard again.',{prestige:2})),
+ O('Recognise the settlements’ local decisions',{council:3,prestige:2}),
+ O('Require every petition to be heard at the stronghold',{prestige:2,council:-3,unrest:2})]),
+ T('hygriva-flight','trade','The patron who wants a hippogriff','A foreign buyer requests a hippogriff from the famed Sky Fang roost. The local handlers insist that the buyer’s ability to care for the creature matters as much as the price.',[
+ O('Arrange a supervised assessment of the proposed keeper (5 gold)',{gold:-5,council:4},A(4,'The handlers have agreed which conditions must be met before any transfer.',{gold:5})),
+ O('Refuse the transfer until the handlers are satisfied',{council:4,prestige:2}),
+ O('Accept a reservation fee without the handlers’ approval',{gold:8,council:-3},A(3,'The buyer has asked the Skylords to explain the unresolved reservation.',{unrest:3}))])),
+ ...P('jaadira-the-heroes-rest',
+ T('jaadira-remembrance','culture','The hero who would rather be forgotten','A celebrated retiree has been offered a public commemorative ceremony. The caretakers say the guest would prefer quiet conversation with a few companions to another recital of famous deeds.',[
+ O('Arrange the small gathering requested by the guest (4 gold)',{gold:-4,council:4,prestige:2}),
+ O('Ask the guest whether a written account would be welcome',{council:3,prestige:1}),
+ O('Sell public seats for the grand ceremony',{gold:8,council:-3,unrest:2})]),
+ T('jaadira-wills','court','The unclaimed coat of a wandering hero','A guest preparing for their final days has asked the clergy to settle a small legacy. Two former companions disagree about whether the old travelling coat should belong to one of them or stay with its owner.',[
+ O('Hear the owner’s wishes and record them clearly',{council:5,prestige:2}),
+ O('Arrange a private reconciliation between the companions (4 gold)',{gold:-4,council:4},A(3,'The companions have agreed to respect the owner’s wishes.',{prestige:2})),
+ O('Allow the wealthier companion to make the arrangements',{gold:5,council:-3,unrest:2})]),
+ T('jaadira-soul-trader','intrigue','An offer the caretakers distrust','A visitor seeks unusually private access to a resident who once played a great role in the world’s affairs. The caretakers fear involvement by soul traders, but the visitor’s intentions are not established.',[
+ O('Arrange a discreet inquiry and protect the resident (6 gold)',{gold:-6,council:5,unrest:-3},A(4,'The caretakers have clarified the visitor’s request and kept the resident’s wishes central.',{prestige:3})),
+ O('Refuse access unless the resident and caretakers consent',{council:4,prestige:2}),
+ O('Accept a donation without clarifying the visit',{gold:8,council:-4,unrest:4})])),
+ ...P('jekash-the-unicorn-university',
+ T('jekash-prototype','intrigue','The prototype that was broken on purpose','A restoration scholar has reconstructed part of a deliberately destroyed object. Colleagues dispute whether further study is an academic obligation or a violation of the original maker’s wishes.',[
+ O('Secure the reconstruction and review its provenance (6 gold)',{gold:-6,council:4,prestige:2},A(4,'The scholars have distinguished what is known about the object from what remains conjecture.',{prestige:3})),
+ O('Suspend research until the maker’s intentions can be established',{council:3,prestige:2}),
+ O('Accept a patron’s payment for unrestricted study',{gold:9,council:-3,unrest:3})]),
+ T('jekash-dispatch','culture','A correction to the Unicorn Dispatch','The latest Unicorn Dispatch has carried an enthusiastic claim about a restoration technique. A second researcher politely challenges whether the published results establish the claimed improvement.',[
+ O('Fund a review and publish the correction (4 gold)',{gold:-4,council:5,prestige:2},A(3,'The corrected report has preserved both researchers’ contributions.',{prestige:2})),
+ O('Print the challenge beside the original report',{council:3,prestige:2}),
+ O('Let the patron of the first report suppress the challenge',{gold:6,council:-3,unrest:2})]),
+ T('jekash-healing','court','Two schools at the bedside','An arcane restorer and a divine healer disagree about who should oversee a difficult course of care. The faculty recall that cooperation between the two approaches helped the university earn its place.',[
+ O('Support a joint review and let the patient be heard (5 gold)',{gold:-5,council:5,unrest:-2},A(4,'The faculty report that agreed responsibilities have prevented further disputes.',{prestige:2})),
+ O('Ask the faculty to choose after examining the case',{council:3,prestige:1}),
+ O('Defer to the discipline with the larger patronage',{gold:6,council:-3,unrest:2})])),
+ ...P('myrfevung-the-coldiron-bog',
+ T('myrfevung-gift','court','The guest who left an exquisite pebble','A host offered food and shelter to a traveller in the bogs. The guest left a polished pebble in gratitude, insisting that it was of great significance. The host is uncertain whether the gift meets the local obligations of hospitality.',[
+ O('Ask the local experts on the accords to hear both parties (3 gold)',{gold:-3,council:4,prestige:2},A(3,'The parties have agreed on a gift whose significance both understand.',{prestige:2})),
+ O('Allow the host to accept the gift without a further claim',{council:3,prestige:1}),
+ O('Demand a payment without first hearing the guest’s account',{gold:6,council:-3,unrest:2})]),
+ T('myrfevung-border','security','The fence that faced the wrong bog','A newly placed boundary marker no longer seems to agree with the familiar paths. Locals warn that near the Fall Fey Court a stranger’s reading of the map need not establish the border.',[
+ O('Fund local guides to compare the old markers (5 gold)',{gold:-5,council:4,unrest:-2},A(4,'The guides have settled an agreed route without claiming to fix the shifting border.',{prestige:2})),
+ O('Leave decisions about passage to the local guides',{council:3,prestige:2}),
+ O('Collect dues according to the new marker',{gold:8,council:-3,unrest:3})]),
+ T('myrfevung-iron','trade','The unwelcome iron ornament','A smith has made an impressive coldiron ornament for a host receiving fey visitors. The host wants to observe the rules of hospitality, while the smith insists that coldiron has legitimate protective uses.',[
+ O('Commission a second ornament suited to the reception (4 gold)',{gold:-4,council:4,prestige:2},A(3,'The smith has received orders from hosts with both kinds of requirements.',{gold:6})),
+ O('Ask the hosts to declare the arrangement before visitors arrive',{council:3,prestige:1}),
+ O('Advertise the iron ornament as a surprise attraction',{prestige:4,council:-3,unrest:2})])),
+ ...P('nadavka-the-city-of-curses',
+ T('nadavka-donkey','court','The witness with long ears','A merchant dispute has been referred to the famous room where an outright lie briefly turns its speaker into a donkey. One party wants the transformation treated as proof of every accusation; the Cursebreakers warn that it proves less than that.',[
+ O('Hear the precise statement and corroborating evidence',{council:5,prestige:3}),
+ O('Refer the dispute to the ordinary merchants’ hearing',{council:3,prestige:1}),
+ O('Use the spectacle to attract paying spectators',{gold:8,council:-3,unrest:3})]),
+ T('nadavka-infernal','trade','The interpreter’s unfamiliar greeting','A language tutor has obtained permission to study the curse associated with the old mayoral residence. Foreign visitors believe this guarantees fluent interpretation of every obscure Infernal expression; the tutors ask that their promises be kept modest.',[
+ O('Fund independent checks of the interpreters’ work (5 gold)',{gold:-5,council:4},A(4,'The tutors have issued a more reliable account of which services they can provide.',{gold:7})),
+ O('Require interpreters to describe their competence accurately',{council:3,prestige:2}),
+ O('Sell advance appointments as if every request can be met',{gold:9,council:-3},A(3,'Several visitors have returned with disputed translation payments.',{unrest:3}))]),
+ T('nadavka-salt','economy','The salt consignment’s disputed origin','A merchant has offered high-grade salt with unclear provenance. The Salted Field’s overseers fear that customers will confuse legitimate consignments with produce whose curse remains dangerous.',[
+ O('Fund inspection and distinct markings (6 gold)',{gold:-6,council:5,unrest:-2},A(4,'The marked consignments have restored confidence among buyers.',{gold:9})),
+ O('Allow sale only after the overseers establish provenance',{council:3,prestige:2}),
+ O('Accept payment before the consignment has been verified',{gold:10,council:-4},A(3,'The purchasers have asked the merchant council to rectify their contracts.',{unrest:3}))])),
+ ...P('yudros-the-painted-wonder',
+ T('yudros-portrait','court','A portrait that should not resemble its subject too well','A painter has requested a commission for an unusually lifelike likeness of an administrator. The history of the Painter Cabal makes the sitter wary of promises involving a magically imitated person.',[
+ O('Commission an ordinary portrait and record the limits of the work (5 gold)',{gold:-5,council:4,prestige:3}),
+ O('Let the sitter decline the magical commission',{council:4,prestige:2}),
+ O('Back the patron who demands the most impressive result',{gold:7,council:-3,unrest:3})]),
+ T('yudros-creature','culture','A painted wonder under careful supervision','An artist proposes a demonstration of the old painting traditions. Other painters warn that the animated works of the former Cabal attracted enemies to Yudros, and ask that the display be carefully limited.',[
+ O('Sponsor a supervised display (6 gold)',{gold:-6,council:4,prestige:3},A(4,'The visitors have commissioned conventional works as well as praising the display.',{gold:7})),
+ O('Show the paintings without a demonstration of their magic',{council:3,prestige:2}),
+ O('Advertise an extravagant performance before arrangements are agreed',{gold:8,council:-3},A(3,'The artists have returned to settle what can responsibly be shown.',{unrest:3}))]),
+ T('yudros-dye','trade','Two masters of an impossible blue','Two artists have submitted similar samples of a rare-looking pigment, each insisting that theirs will produce the finer painting. The dye merchants want the court to settle whose claim they may advertise.',[
+ O('Fund independent comparison of the painted samples (4 gold)',{gold:-4,council:4},A(3,'The merchants received orders for both pigments under clearer descriptions.',{gold:7})),
+ O('Let the painters advertise their own work',{council:3,prestige:1}),
+ O('Endorse the larger merchant’s claim without comparison',{gold:7,council:-3,unrest:2})])),
+ ...P('zarde-the-long-goodbye',
+ T('zarde-greenhouse','economy','Summer in the wrong chamber','Botanists supervising the Vivisactum have reported conflicting requests for the same climate-controlled chamber. One crop requires a different season from the other; the Plutarchs disagree over which contract deserves priority.',[
+ O('Fund an adjustment to the available research chambers (7 gold)',{gold:-7,council:4},A(4,'The botanists have salvaged more of the scheduled deliveries than initially expected.',{gold:10})),
+ O('Prioritise the crop already occupying the chamber',{council:3,prestige:1}),
+ O('Accept the more profitable order without arranging space',{gold:9,council:-3},A(3,'The displaced growers have asked the Plutarchs to reconsider their contract.',{unrest:3}))]),
+ T('zarde-cake','culture','A cake for an awkward anniversary','Confectioners have proposed a grand commemorative cake for a holiday associated with Sabran’s victory. The memory of the Zardian Cake Massacre makes some invited guests feel less festive than the organizers expected.',[
+ O('Offer a different public celebration with openly supplied refreshments (5 gold)',{gold:-5,council:4,prestige:2}),
+ O('Allow guests to decline without public comment',{council:3,prestige:1}),
+ O('Turn the historical association into an expensive spectacle',{gold:8,council:-3,unrest:2})]),
+ T('zarde-sealed-section','intrigue','The door that the visitors cannot see','A group touring the Vivisactum asks about rumours of a concealed section. Their guide insists that no visitor has been promised access to private research, while the merchants believe the rumours make their tours more valuable.',[
+ O('Keep the tour within the documented plant collections',{council:4,prestige:2}),
+ O('Fund a public account of the approved research (4 gold)',{gold:-4,council:4},A(3,'The account has helped distinguish genuine botanical accomplishments from gossip.',{prestige:3})),
+ O('Sell speculative tours on the strength of the rumour',{gold:8,council:-3},A(3,'Visitors have demanded access that their purchases did not guarantee.',{unrest:3}))])),
+ ...P('darazoi-the-wytchwood',
+ T('darazoi-floating','court','Wytchtown has moved again','A delegation expecting to meet the travelling village of floating hag huts has arrived at its former stopping place. The covens’ representatives are irritated that their movements were assumed to follow a fixed calendar.',[
+ O('Send a guide to arrange the meeting at its current site (4 gold)',{gold:-4,council:4,prestige:2},A(3,'The delegates have reached their hosts without another misunderstanding.',{prestige:2})),
+ O('Ask the delegation to await the village’s own invitation',{council:3,prestige:1}),
+ O('Charge visitors for a schedule whose accuracy is uncertain',{gold:7,council:-3,unrest:2})]),
+ T('darazoi-wood','trade','The railing that will not stay down','A merchant purchasing cured Wytchwood asks the craftsmen to explain why an ordinary plan for a railing is unsuitable for the gravity-reversing timber. The craftsmen are tired of buyers treating it like commonplace lumber.',[
+ O('Fund a properly planned demonstration for buyers (5 gold)',{gold:-5,council:4},A(4,'Customers have submitted revised orders suited to the timber’s properties.',{gold:8})),
+ O('Sell the timber only with an agreed description of its properties',{gold:5,council:2}),
+ O('Accept ordinary construction orders without checking the requirements',{gold:9,council:-3},A(3,'A customer has asked the merchants to settle a disputed consignment.',{unrest:3}))]),
+ T('darazoi-hagconsul','court','A petition that will not wait thirteen years','Two local covens have brought a dispute to the authorities between meetings of the Hagconsul. Neither wants the other’s version to be accepted as a decision of the thirteen covens.',[
+ O('Arrange a limited hearing without asserting the Hagconsul’s authority (5 gold)',{gold:-5,council:4,prestige:2},A(3,'The parties have recorded which questions remain for the proper council.',{council:2})),
+ O('Leave the covens to agree an interim arrangement',{council:3,prestige:1}),
+ O('Publicly describe a private decision as the Hagconsul’s ruling',{prestige:4,council:-4,unrest:3})])),
+ ...P('kingdom-of-irith',
+ T('irith-ink','court','A statement the ink will not accept','A petitioner has written a claim using Irith’s truth-bound ink. The disputed sentence refuses to appear, yet the petitioner insists the intended statement was not dishonest. The scribes ask the court to distinguish certainty from sincerity.',[
+ O('Hear the precise claim and compare independent evidence',{council:5,prestige:3}),
+ O('Ask the petitioner to write only what can be established',{council:3,prestige:1}),
+ O('Make a public accusation on the basis of the missing sentence alone',{prestige:4,council:-3,unrest:3})]),
+ T('irith-keyword','trade','A contract with an unreadable clause','A foreign merchant presents a message written in ink whose text appears only under the agreed conditions. Their negotiating partner expected to read the message immediately and now questions whether the terms were understood.',[
+ O('Pay the scribes to verify the agreed access terms (4 gold)',{gold:-4,council:5},A(3,'Both firms have received a contract they can consult when required.',{gold:6})),
+ O('Require the terms to be accessible to both contracting parties',{council:3,prestige:2}),
+ O('Collect the disputed fee without establishing the parties’ understanding',{gold:8,council:-3},A(3,'The merchant has sought a further review of the agreement.',{unrest:3}))]),
+ T('irith-truthspell','court','A true sentence and a false impression','In a building said to lie under the Truthspell, a witness has given an account that another party argues is misleading despite containing no explicitly false statement. The Order of Compact has asked how the agreement should be interpreted.',[
+ O('Review the language and the relevant records with the Order (5 gold)',{gold:-5,council:4,prestige:3},A(4,'The parties have received an interpretation of the disputed terms.',{prestige:2})),
+ O('Let the court consider the parties’ meanings as well as their words',{council:4,prestige:2}),
+ O('Accept the most convenient literal reading without inquiry',{prestige:3,council:-3,unrest:2})])),
+ ...P('suganda-pest-cavalry',
+ T('suganda-locust','economy','The locust clan wants a separate store','Clan Candice has asked for a separate provision store for its mounts. Other clans argue that the difficult country’s supplies should first be shared among all of the riders and their households.',[
+ O('Provide separate stores without cutting the common allotment (7 gold)',{gold:-7,council:4,unrest:-2},A(4,'The clans report that better arrangements spared part of their common provisions.',{gold:5})),
+ O('Ask the clan representatives to agree allocations',{council:3,prestige:2}),
+ O('Grant priority to whichever clan offers the larger payment',{gold:7,council:-3,unrest:3})]),
+ T('suganda-termites','security','A route only the termite riders favour','Scouts from Clan Saacon dispute the preferred route of the Centipede riders of Clan Jergma through the mountainous caves. Each group insists its own mounts are better suited to the journey.',[
+ O('Fund a joint scouting expedition (5 gold)',{gold:-5,knights:2,council:4},A(3,'The scouts have agreed which routes each group can use most reliably.',{prestige:2})),
+ O('Allow each clan to advise on routes suited to its mounts',{council:4,prestige:2}),
+ O('Declare one clan’s route suitable for all without review',{prestige:3,council:-3,unrest:3})]),
+ T('suganda-rider','culture','The young rider’s unlikely choice','An adult rider seeking a place among the clans has shown a marked preference for the insects associated with a different clan. The handlers ask that suitability be judged before the matter becomes a question of family honour.',[
+ O('Support an assessment by handlers from both clans (4 gold)',{gold:-4,council:4,prestige:2}),
+ O('Ask the representatives to resolve the rider’s request together',{council:3,prestige:1}),
+ O('Treat the preference as a public insult to the rider’s family',{prestige:3,council:-3,unrest:3})])),
+ ...P('avalon-spring-fae-court',
+ T('avalon-boredom','culture','A contest even Gabriel has seen before','The organizers of a new game discover that their supposedly original contest strongly resembles one held recently. Several spectators cheerfully propose amendments until nobody can agree what the contest is actually for.',[
+ O('Offer prizes for both an original game and a faithful rematch (4 gold)',{gold:-4,council:4,prestige:3},A(3,'The rival versions have attracted spectators to both competitions.',{gold:6})),
+ O('Let the contestants vote on the rules before playing',{council:3,prestige:2}),
+ O('Sell exclusive rights to the sponsor with the loudest advertising',{gold:8,council:-2,unrest:2})]),
+ T('avalon-fashion','trade','An unfashionable garment from yesterday','A foreign merchant has arrived carrying fine clothes that were exceptionally fashionable when the order was placed. The spring court’s fashions have already shifted, and the tailor insists yesterday’s cut still deserves admiration.',[
+ O('Arrange a display celebrating the previous fashion (4 gold)',{gold:-4,council:3,prestige:2},A(3,'The display briefly revived interest in the garments.',{gold:7})),
+ O('Let the merchant sell the clothes under an accurate description',{gold:4,council:2}),
+ O('Collect the promised fees while announcing another new fashion',{gold:8,council:-3,unrest:2})]),
+ T('avalon-wager','court','Two winners of the same wager','A game of chance has produced a result that two competitors interpret as victory. Each has an audience insisting that its reading is the more entertaining one. The judges are asked whether a pleasing ending can substitute for an agreed result.',[
+ O('Recognise the agreed reading and offer a voluntary rematch (5 gold)',{gold:-5,council:4,prestige:3},A(3,'The rematch brought back the two audiences without reopening the disputed stakes.',{gold:5})),
+ O('Award a separate theatrical prize without changing the result',{prestige:4,council:2}),
+ O('Back the competitor whose supporters paid most for the spectacle',{gold:8,council:-3,unrest:3})]))
+);
+
+const GEN=[
+ T('accounts-review','economy','A season’s accounts',c=>c.speaker+' has found an unresolved entry in '+c.name+'’s recent treasury accounts. '+c.representatives+' want a decision before more obligations are undertaken.',[
+ O('Commission an additional accounting (4 gold)',{gold:-4,council:4,prestige:1},A(3,'The corrected accounts have prevented a disputed payment from being counted twice.',{gold:4})),
+ O('Approve the accounts as presently submitted',{council:1},A(3,'The unresolved payment has returned for review.',{unrest:2})),
+ O('Require the representatives to reconcile the entry',{council:2,prestige:1})]),
+ T('delegates','court','Two petitions, one decision',c=>c.speaker+' brings a request for support, while '+c.second+' argues that the same resources are needed elsewhere. '+c.representatives+' have asked the ruler to hear both accounts.',[
+ O('Hear both and authorize a modest shared allotment (5 gold)',{gold:-5,council:5,unrest:-2}),
+ O('Support the first proposal',{prestige:2,council:1},A(3,'The representatives of the second proposal have asked to be heard again.',{council:-2})),
+ O('Ask both parties to return with a common proposal',{council:3})]),
+ T('supply-delivery','economy','The delayed supplies',c=>'A delivery intended for '+c.name+'’s governing offices has arrived incomplete. The supplier says the missing portion will follow; those waiting for it ask for immediate assistance.',[
+ O('Purchase the missing supplies locally (7 gold)',{gold:-7,council:4},A(3,'The original supplier has completed the remaining delivery.',{gold:4})),
+ O('Make do with the portion already delivered',{council:1,unrest:1}),
+ O('Insist on a refund from the supplier',{gold:4,council:-2},A(4,'A delayed replacement request has brought more complaints.',{unrest:2}))]),
+ T('local-steward','court','The service appointment',c=>c.representatives+' are discussing who should take responsibility for a routine administrative duty. '+c.speaker+' recommends someone familiar with the work; another representative favors a new candidate.',[
+ O('Ask for evidence of competence before the appointment',{council:4,prestige:2}),
+ O('Authorize a short trial appointment',{council:2},A(4,'The trial appointment has been reviewed, and the staff have learned which duties need closer oversight.',{prestige:2})),
+ O('Leave the decision to one representative',{prestige:2,council:-3})]),
+ T('public-record','intrigue','An inconsistency in the public record',c=>c.speaker+' reports that two copies of a recent decision in '+c.name+' disagree. The officials responsible for the copies wish the discrepancy settled.',[
+ O('Publish a corrected account (3 gold)',{gold:-3,council:4,prestige:2}),
+ O('Retain both copies until witnesses are heard',{council:2}),
+ O('Let the more convenient copy stand',{prestige:2,council:-2},A(3,'The discarded copy has been produced in another hearing.',{unrest:3}))]),
+ T('public-contribution','economy','An unexpected contribution',c=>'A group of residents of '+c.name+' has offered a contribution if it can be put toward a public need rather than absorbed into ordinary expenditure.',[
+ O('Accept and match a small portion from the treasury (3 gold)',{gold:-3,council:5,prestige:3},A(4,'The contributors have acknowledged the visible use of their gift.',{prestige:2})),
+ O('Accept the contribution for the general treasury',{gold:6,council:1},A(3,'The contributors ask what need their gift ultimately served.',{unrest:2})),
+ O('Leave the collection under the residents’ oversight',{council:3,prestige:1})]),
+ T('maintenance','economy','A roof, a wall and a repair bill',c=>'The maintenance overseers have prepared competing estimates for a building used by '+c.name+'’s administration. Delay would leave the occupants with worsening conditions.',[
+ O('Pay for the full repair (8 gold)',{gold:-8,council:4,unrest:-3},A(4,'The completed repair has reduced the need for emergency work.',{gold:4})),
+ O('Pay for the most urgent portion (4 gold)',{gold:-4,council:2}),
+ O('Postpone it to protect the treasury',{council:-3,unrest:3},A(3,'The maintenance overseers report further deterioration.',{unrest:3}))]),
+ T('officer-dispute','court','A disagreement over responsibilities',c=>c.speaker+' believes an undertaking should fall to '+c.second+'; the latter disputes the arrangement. The members of '+c.name+'’s governing office ask for a clearer allocation of duties.',[
+ O('Settle the allocation in consultation',{council:4,unrest:-2}),
+ O('Assign a temporary division of duties',{prestige:2,council:2},A(3,'The temporary division has clarified which tasks were being duplicated.',{council:1})),
+ O('Leave the matter for the parties to work out',{unrest:2,council:-2})]),
+ T('reserve-request','economy','The reserve request',c=>'Representatives of '+c.name+' ask whether funds should be set aside for unexpected local needs. The treasurer is concerned about the impact on immediate obligations.',[
+ O('Set aside a modest sum (6 gold)',{gold:-6,council:3,unrest:-2},A(4,'The reserve has covered an unexpected payment.',{gold:5,council:1})),
+ O('Keep funds available in the treasury',{council:1}),
+ O('Promise relief without setting aside funds',{prestige:3,council:-2},A(4,'A new claimant reminds the governing office of its promise.',{unrest:3}))]),
+ T('unexpected-price','trade','The higher price of a familiar necessity',c=>'Buyers in '+c.name+' report a rise in the cost of supplies. Some expect the price to fall again quickly; others ask the governing office for help.',[
+ O('Provide temporary relief to those most affected (7 gold)',{gold:-7,council:4,unrest:-3}),
+ O('Require the suppliers to publicize their recent prices',{council:3,prestige:1}),
+ O('Leave prices to settle without intervention',{gold:2,council:-2,unrest:2})]),
+ T('public-hearing','court','An unusually crowded hearing',c=>'More people than expected have arrived for '+c.name+'’s next hearing. The officials cannot give everyone an immediate answer without organizing the requests.',[
+ O('Set aside time for orderly separate hearings',{council:4,unrest:-3}),
+ O('Provide temporary help for the waiting petitioners (4 gold)',{gold:-4,council:4,prestige:1}),
+ O('Hear only the requests brought by representatives',{prestige:2,council:-3,unrest:2})]),
+ T('disputed-obligation','court','An obligation made two seasons ago',c=>'A petitioner reminds '+c.name+'’s representatives of an undertaking which some consider satisfied and others believe remains outstanding. The written account is incomplete.',[
+ O('Fund a review of the undertaking (3 gold)',{gold:-3,council:4},A(3,'The reviewed obligations were clarified and the petitioner accepted the record.',{prestige:2})),
+ O('Recognize the part both parties agree upon',{council:2,unrest:-1}),
+ O('Reject the petition as settled',{prestige:2,council:-2},A(3,'The petitioner has asked a different representative to hear the matter.',{unrest:2}))]),
+ T('service-recognition','culture','Recognition for quiet service',c=>c.speaker+' has proposed recognition for a person who has repeatedly carried out uncelebrated local work in '+c.name+'. Other members prefer to reward more visible accomplishments.',[
+ O('Recognize the service publicly (3 gold)',{gold:-3,council:3,prestige:3},A(4,'The recognition has encouraged another group to nominate dependable workers.',{council:2})),
+ O('Give modest recognition privately',{council:3}),
+ O('Reserve honors for more conspicuous achievements',{prestige:2,council:-2})]),
+ T('reserve-pressure','economy','A lean season',c=>'The current balance of '+c.name+'’s treasury has led to requests for temporary restraint. Several obligations will still need to be met regardless of the smaller reserve.',[
+ O('Agree a short, clearly stated reduction in expenses',{gold:5,council:2}),
+ O('Maintain essential services and review other appropriations',{council:3,unrest:-1}),
+ O('Demand additional contributions immediately',{gold:9,council:-4,unrest:4},A(3,'Several contributors objected to the unexpected assessment.',{unrest:3}))],c=>c.gold<38),
+ T('confidence','court','The representatives demand reassurance',c=>'Recent grievances in '+c.name+' have made the next meeting unusually tense. '+c.speaker+' argues that an explanation will matter more if it is backed by a visible commitment.',[
+ O('Approve a concrete relief payment (9 gold)',{gold:-9,council:6,unrest:-6}),
+ O('Hear the grievances and record them for review',{council:4,unrest:-3}),
+ O('Refuse to reopen the existing decisions',{prestige:3,council:-4,unrest:4})],c=>c.unrest>=22),
+ T('good-standing','culture','A public mark of confidence',c=>'Recent decisions in '+c.name+' have been well received. The representatives seek a modest way to recognize the cooperation without treating it as a promise of future privileges.',[
+ O('Host a public acknowledgement (5 gold)',{gold:-5,council:3,prestige:5},A(4,'The occasion was remembered favourably by several of the participating groups.',{council:2})),
+ O('Publish a simple statement of thanks',{prestige:3,council:2}),
+ O('Reserve recognition for another occasion',{council:1})],c=>c.legitimacy>=63),
+ T('exchange-order','trade',c=>'A trade agreement concerning '+c.commodity,c=>'A prospective buyer proposes an exchange involving '+c.commodity+' in '+c.name+'. The interested parties want clarity over the payment and terms.',[
+ O('Require a written payment agreement (3 gold)',{gold:-3,council:3},A(3,'The buyer has met the agreed payment terms.',{gold:9})),
+ O('Take a smaller advance for the next consignment',{gold:6,council:1}),
+ O('Demand a more profitable price without settling the terms',{gold:9,council:-2},A(3,'The buyer has requested that the disputed portion be reconsidered.',{unrest:2}))],c=>!!c.commodity),
+ T('export-quality','trade',c=>'A complaint concerning '+c.commodity,c=>'An account of a recent exchange involving '+c.commodity+' has drawn complaints about whether its terms were met. The parties ask how much responsibility they should bear for the dispute.',[
+ O('Fund an independent examination (5 gold)',{gold:-5,council:4,prestige:2},A(4,'The examination has clarified which parts of the agreement were fulfilled.',{gold:5})),
+ O('Offer a limited settlement (3 gold)',{gold:-3,council:3}),
+ O('Retain the payment without examination',{gold:5,prestige:-2,council:-2})],c=>!!c.commodity),
+ T('market-arrangement','trade','Room for competing sellers',c=>'Those involved in trade in '+c.name+' disagree over the use of a shared selling space. A temporary arrangement could avoid a larger dispute over fees and access.',[
+ O('Fund a neutral arrangement (5 gold)',{gold:-5,council:4,unrest:-2},A(4,'The new arrangement has allowed trade to continue with fewer complaints.',{gold:5})),
+ O('Collect a short-term fee for the space',{gold:6,council:-1}),
+ O('Ask the sellers to agree terms amongst themselves',{council:2})],c=>c.has('mercantile')||c.has('corporate')||c.has('craft')),
+ T('crop-outlook','trade','The harvest estimate',c=>'Producers in '+c.name+' have revised their estimate of the coming crop. The representatives disagree whether the available reserves should be committed before the harvest.',[
+ O('Set aside a small reserve for the producers (6 gold)',{gold:-6,council:3},A(4,'The harvest estimate proved cautious, and part of the reserve has been released.',{gold:6})),
+ O('Allow the producers to manage the reserve independently',{council:2}),
+ O('Demand an early contribution from the harvesters',{gold:8,unrest:4,council:-2})],c=>c.has('agrarian')),
+ T('workshop-tools','trade','The equipment requisition',c=>'Workshops in '+c.name+' have asked for help replacing worn equipment. Several competing suppliers offer different assurances about the durability of their materials and tools.',[
+ O('Fund the necessary replacements (8 gold)',{gold:-8,council:4},A(4,'The replacement equipment has helped resolve the production delays.',{gold:7})),
+ O('Fund the most urgent tools (4 gold)',{gold:-4,council:2}),
+ O('Tell the workshops to fund the replacements themselves',{gold:3,council:-3,unrest:2})],c=>c.has('industrial')||c.has('craft')),
+ T('port-watch','security','The waterside reports',c=>'Recent reports from the maritime workers of '+c.name+' have prompted a request for clearer arrangements for approaching vessels and outgoing cargo.',[
+ O('Provide a temporary watch and assistance (6 gold)',{gold:-6,council:4,prestige:2},A(3,'The improved arrangements helped keep the expected cargo moving.',{gold:5})),
+ O('Authorize a supervised local procedure',{council:3}),
+ O('Make no additional provision this season',{unrest:2,council:-2})],c=>c.has('maritime')),
+ T('study-support','culture','A request for scholarly materials',c=>'Practitioners in '+c.name+' have located records useful to their work. They ask the governing office to sponsor careful examination rather than making an extraordinary claim about their contents.',[
+ O('Sponsor the examination (7 gold)',{gold:-7,council:4,prestige:3},A(4,'The practitioners have submitted a limited, carefully qualified finding.',{prestige:3})),
+ O('Allow them to pursue the examination independently',{council:3,prestige:1}),
+ O('Redirect the requested funds elsewhere',{council:-2,prestige:1})],c=>c.has('arcane')||c.gov==='arcane'),
+ T('religious-request','culture','A question of observance',c=>'Representatives of an established local observance in '+c.name+' seek support for their preparations. Other officials ask whether the expense should instead assist the people attending.',[
+ O('Provide a modest contribution (6 gold)',{gold:-6,council:4,prestige:3}),
+ O('Help with provision for the attendees (4 gold)',{gold:-4,council:4,unrest:-1}),
+ O('Leave the arrangements with the customary custodians',{council:2})],c=>c.has('devout')||c.gov==='clerical'),
+ T('office-selection','court','The next appointment to office',c=>c.representatives+' have asked to discuss how the next routine office-holder in '+c.name+' should be selected. The matter concerns administrative responsibility, not an automatic hereditary claim.',[
+ O('Invite the representatives to consider qualified candidates',{council:4,prestige:2}),
+ O('Request written recommendations first (3 gold)',{gold:-3,council:3},A(3,'The recommendations have brought a further candidate to the attention of the governing body.',{council:2})),
+ O('Leave the matter with the present office-holder for now',{council:1})],c=>['elected','civic','council','arcane','merchant','military','lottery','regency','tribal','clerical','gerontocracy','unknown'].includes(c.gov)),
+ T('clan-sharing','court','A responsibility between households',c=>'Representatives of constituent groups in '+c.name+' disagree over the allocation of a common responsibility. Each seeks recognition of what its members have already contributed.',[
+ O('Hear the representatives separately before a joint decision',{council:5,unrest:-2}),
+ O('Provide a modest common contribution (4 gold)',{gold:-4,council:4}),
+ O('Give one group priority without settling the others’ claims',{prestige:2,council:-4,unrest:3})],c=>c.has('tribal')||c.gov==='tribal'),
+ T('family-deeds','court','A question of household obligations',c=>'Members familiar with the ruling household of '+c.name+' wish a family obligation settled before further arrangements are made. They disagree over which present claimant should carry it.',[
+ O('Have the household responsibilities recorded fairly',{council:4,prestige:2}),
+ O('Fund a limited shared provision (5 gold)',{gold:-5,council:3}),
+ O('Leave the obligation to the family’s private deliberations',{council:1})],c=>['hereditary','appointed'].includes(c.gov)),
+ T('force-supplies','security','The defenders’ supplies',c=>'The defenders of '+c.name+' have requested that a modest part of the supplies be reserved for their duties. The governing representatives are concerned about the treasury’s other commitments.',[
+ O('Authorize the reserved supplies (8 gold)',{gold:-8,knights:2,council:3}),
+ O('Provide only the most urgent portion (4 gold)',{gold:-4,council:2}),
+ O('Leave the request until a fuller accounting',{council:-2,unrest:2},A(3,'The defenders have submitted a further request after waiting for the decision.',{unrest:2}))],c=>c.knights>=25&&(c.has('militant')||c.has('defensive')||c.has('expansionist')||c.has('mercenary')||c.gov==='military')),
+ T('envoy-exchange','diplomacy',c=>'An account from '+c.contactName,c=>c.speaker+' has received a message from '+c.contactName+' requesting clarification of a recent exchange. Both offices have reason to avoid turning a small dispute into a larger quarrel.',[
+ O('Send a courteous clarification (4 gold)',{gold:-4,relation:4,council:2}),
+ O('Respond through the established representative',{relation:2,prestige:1}),
+ O('Let the other office make the first concession',{prestige:2,relation:-3})],c=>!!c.contact)
+];
+const pick=(a,n)=>a.length?a[n%a.length]:null;
+function ledger(w,id){
+ w.localLife=w.localLife||{};return w.localLife[id]||(w.localLife[id]={version:1,serial:0,seen:{},recent:[],history:[],pending:[],lastTick:null});
+}
+function regionName(defs,id){return defs[id]?.name||id||'the neighbouring court'}
+function commodity(c){
+ const v=String(c?.export||'').split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=54&&!/^(none|unknown|undefined|n\/a|unclear|not recorded|see |\?)/i.test(x)&&!/[?]/.test(x));
+ // In these realms, use a documented tangible export rather than awkward singular or people-as-goods wording.
+ if(/^new-aluzare/.test(c?.id||''))return 'elemental-infused equipment';
+ if(c?.stalemateGroup==='grand-stalemate')return 'artisanal weaponry';
+ const x=v[0];return x?({weapon:'weapons',armor:'armour',armour:'armour'})[x.toLowerCase()]||x.slice(0,1).toLowerCase()+x.slice(1):null;
+}
+function govProfile(a,c,G){
+ if(G?.profile)return G.profile(c).cat;
+ if(a?.governance?.kind)return a.governance.kind;
+ const g=String(c?.government||'').toLowerCase();
+ if(/monarch|kingdom|duchy|barony|empire/.test(g))return 'hereditary';
+ if(/council|republic|confeder/.test(g))return 'council';
+ if(/cler|theocra|abbacy/.test(g))return 'clerical';
+ if(/clan|trib/.test(g))return 'tribal';
+ return 'unknown';
+}
+function context(s,w,home,defs,api={}){
+ const a=w.actors?.[home]||{},c=defs[home]||{},r=ledger(w,home),gov=govProfile(a,c,api.G),n=hash(home+'|'+s.turn+'|'+r.serial);
+ const peers=(a.council||[]).filter(p=>p&&p.alive!==false&&p.name);
+ const first=pick(peers,n),other=pick(peers.filter(p=>p.id!==first?.id),n>>>6);
+ const contact=pick(Object.keys(s.realms||{}).filter(id=>id!==home&&s.realms[id].known&&w.actors?.[id]?.active),n>>>4);
+ const rivals=c.stalemateGroup==='grand-stalemate'?Object.keys(defs).filter(id=>id!==home&&defs[id].stalemateGroup==='grand-stalemate'&&w.actors?.[id]?.active):[];
+ const rival=pick(rivals,n>>>2);
+ const names={hereditary:'the representatives of the ruling house',appointed:'the court’s representatives',elected:'the electors',civic:'the assembly representatives',council:'the council’s members',merchant:'the commercial representatives',clerical:'the religious administrators',military:'the senior officers',arcane:'the scholars and administrators',tribal:'the clan representatives',contest:'the representatives of the local offices',gerontocracy:'the elders',lottery:'the administrators',regency:'the regency officials',supernatural:'the attendants and representatives',unknown:'the local representatives'};
+ const has=k=>Object.entries(a.profile||{}).some(([_,v])=>Array.isArray(v)&&v.includes(k));
+ return {home,name:c.name||home,gov,commodity:commodity(c),representatives:(names[gov]||'the representatives'),speaker:first?.name||'A representative',second:other?.name||'another official',
+  contact,rival,contactName:regionName(defs,contact),rivalName:regionName(defs,rival),has,gold:s.gold||0,knights:s.knights||0,legitimacy:a.legitimacy??50,unrest:a.unrest||0,war:!!api.warFor?.(w,home),turn:s.turn,serial:r.serial,last:r.history.at(-1)};
+}
+const txt=(x,c)=>typeof x==='function'?x(c):x;
+function isSpecific(card,c){
+ return card.prefix==='stalemate'?!!c.rival:c.home.startsWith(card.prefix);
+}
+function eligible(s,w,home,defs,api={}){
+ const c=context(s,w,home,defs,api);
+ return [...SPEC.filter(t=>isSpecific(t,c)),...GEN].filter(t=>!t.cond||t.cond(c));
+}
+function make(s,w,home,defs,api={}){
+ const r=ledger(w,home),c=context(s,w,home,defs,api),all=eligible(s,w,home,defs,api);
+ if(!all.length)throw new Error('No local life events'); // universal cards guarantee a pool.
+ const recent=new Set(r.recent.slice(-7).map(x=>x.id));
+ let candidates=all.filter(t=>!recent.has(t.id));
+ if(!candidates.length)candidates=all.filter(t=>r.seen[t.id]?.turn!==s.turn-1);
+ if(!candidates.length)candidates=all;
+ const rand=typeof api.rand==='function'?api.rand:()=>hash(home+'|'+s.turn+'|'+r.serial+'|pick')/4294967296;
+ const scores=candidates.map(t=>{
+  const seen=r.seen[t.id]||{count:0,turn:-99};
+  const categoryPenalty=r.recent.at(-1)?.cat===t.cat?.toString()?1.3:0;
+  const recency=Math.max(0,10-(s.turn-seen.turn))*.4;
+  const diversity=seen.count?Math.min(6,seen.count*2.1):0;
+  return [t,Math.max(.12,(t.specific?5.4:2.3)+(t.cond?1.4:0)-categoryPenalty-recency-diversity)];
+ });
+ let draw=rand()*scores.reduce((a,x)=>a+x[1],0),t=scores.at(-1)[0];
+ for(const x of scores){draw-=x[1];if(draw<=0){t=x[0];break}}
+ const serial=++r.serial,prev=r.seen[t.id],target=t.prefix==='stalemate'?c.rival:t.id==='envoy-exchange'||t.id==='language-treaty'?c.contact:null;
+ r.seen[t.id]={...(prev||{}),count:(prev?.count||0)+1,turn:s.turn};r.recent.push({id:t.id,cat:t.cat,turn:s.turn});if(r.recent.length>12)r.recent.shift();
+ let text=txt(t.text,c);text=text.slice(0,1).toUpperCase()+text.slice(1);
+ // Recurring matters retain their own choice history, not a reset generic tale.
+ if(prev?.count){
+  const past=prev.lastChoice||r.history.slice().reverse().find(x=>x.id===t.id);
+  if(past)text+=' The last time the question arose, the decision was to '+past.choice.replace(/ \(\d+ gold\)$/,'').replace(/^./,x=>x.toLowerCase()).replace(/\.$/,'')+'.';
+  if(past&&prev.lastConsequence?.serial===past.serial)text+=' The subsequent report: '+prev.lastConsequence.text;
+ }
+ const effects=t.opts.map((o,i)=>{
+  const effect={...o,after:o.after?{...o.after,effects:{...o.after.effects}}:null};
+  if(t.id==='delegates'&&i===1){
+   effect.label='Support '+c.speaker+'’s proposal';
+   if(effect.after)effect.after.text=c.second+' has asked for the other proposal to be heard again.';
+  }
+  if(t.id==='officer-dispute'){
+   if(i===0)effect.label='Hear '+c.speaker+' and '+c.second+' before assigning duties';
+   if(i===2)effect.label='Let '+c.speaker+' and '+c.second+' work it out';
+  }
+  return effect;
+ });
+ const title=txt(t.title,c);
+ const art={economy:'market',court:'council',trade:'market',intrigue:'intrigue',culture:'feast',security:'roads',diplomacy:'diplomacy'}[t.cat]||'council';
+ return {title,text,choices:effects.map(e=>({label:e.label,cost:e.gold<0?-e.gold:undefined,apply:()=>{}})),art,axMoment:{type:'local-life',id:t.id,serial,target,home,effects,sourceSpecific:!!t.specific}};
+}
+function effects(s,w,id,e,target,api={}){
+ const a=w.actors?.[id];if(!a)return;
+ s.gold=Math.max(0,(s.gold||0)+(e.gold||0));s.prestige=Math.max(0,(s.prestige||0)+(e.prestige||0));s.knights=Math.max(0,(s.knights||0)+(e.knights||0));
+ if(e.council)(s.orders||[]).forEach(o=>o.favour=clamp(o.favour+e.council));
+ if(e.unrest)a.unrest=clamp(a.unrest+e.unrest);
+ if(e.relation&&target&&s.realms?.[target]&&w.actors?.[target]?.active){s.realms[target].known=true;s.realms[target].rel=clamp(s.realms[target].rel+e.relation)}
+ if(e.relation&&!target&&e.council===undefined)(s.orders||[]).forEach(o=>o.favour=clamp(o.favour+Math.trunc(e.relation/2)));
+ if(id==='chamma-land-of-the-white-death'&&(e.hoard||e.wrath)){
+  const h=api.hoard?api.hoard(a):(a.hoard||(a.hoard={reserve:300,wrath:18,last:-99,history:[]}));
+  h.reserve=Math.max(0,h.reserve+(e.hoard||0));h.wrath=clamp(h.wrath+(e.wrath||0));
+  h.history=h.history||[];h.history.push({turn:s.turn,detail:'The caretakers’ seasonal decision adjusted the hoard accounts.'});if(h.history.length>8)h.history.shift();
+ }
+}
+function resolve(s,w,home,ev,i,api={}){
+ const x=ev?.axMoment,e=x?.effects?.[i],r=ledger(w,home);
+ if(x?.type!=='local-life'||x.home!==home||!e||e.gold<0&&s.gold<-e.gold)return {ok:false,why:'The decision is not available.'};
+ if(r.history.some(y=>y.serial===x.serial))return {ok:false,why:'The decision has already been recorded.'};
+ effects(s,w,home,e,x.target,api);
+ const recorded={serial:x.serial,id:x.id,turn:s.turn,choice:e.label,title:ev.title};
+ r.history.push(recorded);if(r.history.length>48)r.history.shift();
+ if(r.seen[x.id])r.seen[x.id].lastChoice={serial:x.serial,turn:s.turn,choice:e.label};
+ if(e.after)r.pending.push({serial:x.serial,id:x.id,due:s.turn+e.after.delay,text:e.after.text,effects:e.after.effects,target:x.target,done:false});
+ api.log?.(e.label+'.');if(e.after)api.log?.('The representatives will return to the matter in a later season.');
+ api.record?.(w,s.turn,home,'local affair',x.target,ev.title+': '+e.label+'.',false);
+ return {ok:true,choice:e.label};
+}
+function tick(s,w,home,turn,api={}){
+ const r=ledger(w,home);if(r.lastTick===turn)return [];r.lastTick=turn;
+ const done=[];
+ for(const p of r.pending)if(!p.done&&p.due<=turn){
+  p.done=true;effects(s,w,home,p.effects,p.target,api);done.push(p.text);api.log?.(p.text);
+  if(r.seen[p.id])r.seen[p.id].lastConsequence={serial:p.serial,turn,text:p.text};
+  api.record?.(w,turn,home,'local consequence',p.target,p.text,false);
+ }
+ r.pending=r.pending.filter(p=>!p.done||turn-p.due<12);if(r.pending.length>32)r.pending=r.pending.slice(-32);
+ return done;
+}
+return {SPEC,GEN,ledger,context,eligible,make,resolve,tick,commodity};
+});
