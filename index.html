@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Axran Court: Kulvarian Bastion</title>
+<title>Banners of Axran</title>
 <style>
   :root { --purple:#4c2a6b; --purple2:#6b3f91; --ink:#1d1624; --paper:#f6f1e8; --card:#fffdf8; --line:#d9cfc0; --gold:#8a6232; --good:#2f6b3a; --bad:#8a2f2f; --muted:#5c5348; }
   * { box-sizing: border-box; }
@@ -1046,10 +1046,102 @@ nav.tabs button.on, nav.tabs button.on:hover {
   header.hero .heroin > .stats { justify-self: stretch; }
 }
 </style>
+<style id="v10-menus">
+/* ---------- v10 menus: title screen, new-reign realm choice, in-game menu ---------- */
+#menu10 { position: fixed; inset: 0; z-index: 60; overflow: auto; -webkit-overflow-scrolling: touch;
+  background-color: #2a1510;
+  background-image: radial-gradient(ellipse at 50% 30%, rgba(122,70,30,.45), rgba(20,8,6,.92) 75%), var(--menu10-bg, none);
+  background-size: auto, cover; background-position: center;
+  color: #f3e3bd; font-family: Georgia, "Times New Roman", serif; }
+#menu10[hidden] { display: none; }
+#menu10 .m10wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 28px 16px; }
+#menu10 .m10panel { position: relative; width: 100%; max-width: 440px; padding: 30px 30px 26px;
+  background-color: #f1e4c8;
+  background-image: radial-gradient(ellipse at 30% 10%, rgba(255,250,230,.7), transparent 60%), radial-gradient(ellipse at 90% 95%, rgba(140,95,40,.18), transparent 60%);
+  color: #2a1c12; border: 3px solid #7d5728; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #ecd48a, 0 0 0 3px #efe0bb, 0 0 0 5px #5a1622, 0 0 0 6px #c9a24a, 0 18px 44px rgba(0,0,0,.65); }
+#menu10 .m10panel::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; pointer-events: none;
+  border: 1px solid rgba(138,98,50,.6);
+  background:
+    var(--v9-corner-tl) left top / 44px 44px no-repeat,
+    var(--v9-corner-tr) right top / 44px 44px no-repeat,
+    var(--v9-corner-bl) left bottom / 44px 44px no-repeat,
+    var(--v9-corner-br) right bottom / 44px 44px no-repeat; }
+#menu10 .m10panel.wide { max-width: 980px; }
+#menu10 .m10title { font-family: "IM Fell English SC", "Cinzel", Georgia, serif; color: #9b2c2c; text-align: center; font-size: 2.3rem; letter-spacing: .06em; margin: 4px 0 0; font-weight: normal; line-height: 1.1; text-shadow: 0 1px 0 rgba(255,250,230,.8); }
+#menu10 .m10rule { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; color: #8a6232; }
+#menu10 .m10rule::before, #menu10 .m10rule::after { content: ""; flex: 1; border-top: 1px solid #a8844a; border-bottom: 1px solid rgba(201,162,74,.6); height: 2px; }
+#menu10 .m10rule i { width: 9px; height: 9px; transform: rotate(45deg); background: #9b2c2c; box-shadow: 0 0 0 2px #f1e4c8, 0 0 0 3px #c9a24a; }
+#menu10 h2.m10h { font-family: "IM Fell English SC", "Cinzel", Georgia, serif; color: #8e2626; text-align: center; font-weight: normal; font-size: 1.5rem; margin: 2px 0 4px; letter-spacing: .04em; }
+#menu10 .m10sub { text-align: center; color: #5a4630; font-style: italic; margin: 0 0 12px; }
+#menu10 .m10list { display: grid; gap: 8px; position: relative; }
+#menu10 button.m10btn { display: block; width: 100%; text-align: center; font-family: "IM Fell English SC", "Cinzel", Georgia, serif; font-size: 1.18rem; letter-spacing: .05em;
+  color: #3a2418; padding: 11px 14px; min-height: 46px; border-radius: 2px; border: 1px solid #a8844a;
+  background: linear-gradient(180deg, #fdf6e2, #f0dfb8); box-shadow: inset 0 0 0 1px rgba(255,250,230,.8), 0 2px 0 #c9ae78; }
+#menu10 button.m10btn:hover:not(:disabled) { background: linear-gradient(180deg, #fff9e8, #f8ebc9); border-color: #8e2a3a; }
+#menu10 button.m10btn.primary { color: #f6e6bf; border-color: #c9a24a; background: linear-gradient(#5a1622, #3a0e16); box-shadow: inset 0 0 0 1px rgba(236,212,138,.6), 0 2px 0 #2a0a10; }
+#menu10 button.m10btn:disabled { opacity: .55; cursor: default; }
+#menu10 button.m10btn .m10soon { display: inline-block; margin-left: 8px; font-family: Georgia, serif; font-style: italic; font-size: .82rem; letter-spacing: 0; color: #7a5a22; border: 1px solid #b9975a; border-radius: 10px; padding: 0 8px; background: rgba(251,245,231,.7); }
+#menu10 button.m10btn.primary .m10soon { color: #ecd48a; }
+#menu10 .m10sep { border: 0; border-top: 1px solid #c9a86a; margin: 12px 0 10px; }
+#menu10 .m10note { text-align: center; color: #5a4630; font-size: .9rem; margin: 12px 0 0; }
+#menu10 .m10msg { text-align: center; color: #2f5d3a; margin: 10px 0 0; min-height: 1.2em; }
+#menu10 .m10row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+#menu10 .m10row button.m10btn { width: auto; min-width: 150px; }
+
+/* new reign: realm choice */
+#menu10 .m10choose { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; position: relative; }
+#menu10 .m10filters { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-bottom: 8px; }
+#menu10 .m10realms { max-height: 56vh; overflow: auto; border: 1px solid #a8844a; background: rgba(255,250,235,.45); padding: 4px; }
+#menu10 .m10grp { font-family: "IM Fell English SC", "Cinzel", Georgia, serif; color: #7a5a22; font-size: .95rem; padding: 6px 6px 2px; letter-spacing: .04em; }
+#menu10 button.m10realm { display: block; width: 100%; text-align: left; background: transparent; color: #2a1c12; border: 1px solid transparent; border-bottom: 1px solid rgba(168,132,74,.35); border-radius: 2px; padding: 7px 9px; min-height: 40px; }
+#menu10 button.m10realm b { font-weight: normal; color: #5a1622; }
+#menu10 button.m10realm small { display: block; color: #5a4630; font-size: .82rem; }
+#menu10 button.m10realm.on { background: linear-gradient(#3d2340, #2c1a30); border-color: #c9a24a; box-shadow: inset 0 0 0 1px #c9a24a; }
+#menu10 button.m10realm.on b, #menu10 button.m10realm.on small { color: #f3e3bd; }
+#menu10 button.m10realm.noruler b::after { content: " · no ruler"; color: #7a5a22; font-style: italic; font-size: .85rem; }
+#menu10 .m10detail { border: 1px solid #a8844a; background: linear-gradient(180deg, #f9f0da, #f1e3c2); padding: 12px; }
+#menu10 .m10detail h3 { font-family: "IM Fell English SC", "Cinzel", Georgia, serif; color: #8e2626; font-weight: normal; font-size: 1.35rem; margin: 0 0 6px; }
+#menu10 .m10detail .formalport10 { float: right; width: 110px; height: 146px; margin: 0 0 8px 10px; background-size: cover; background-position: center top; border: 3px solid #8a6232; box-shadow: 0 0 0 1px #e8c878; }
+#menu10 .m10kv { display: grid; grid-template-columns: 100px 1fr; gap: 2px 8px; font-size: .93rem; margin: 6px 0; }
+#menu10 .m10kv div:nth-child(odd) { color: #5a4630; }
+#menu10 .m10lore { font-size: .9rem; max-height: 22vh; overflow: auto; white-space: pre-line; border-top: 1px solid rgba(168,132,74,.4); padding-top: 6px; margin-top: 6px; }
+#menu10 .m10startbar { position: relative; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+#menu10 .m10startbar button.m10btn { width: auto; min-width: 160px; }
+
+/* saved reigns */
+#menu10 .m10save { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid #a8844a; background: linear-gradient(180deg, #f9f0da, #f1e3c2); padding: 8px 10px; }
+#menu10 .m10save .m10si b { font-weight: normal; color: #5a1622; font-size: 1.05rem; }
+#menu10 .m10save .m10si small { display: block; color: #5a4630; }
+#menu10 .m10save .m10sb { display: flex; gap: 6px; flex: 0 0 auto; }
+#menu10 .m10save button { min-height: 36px; padding: 6px 10px; font-size: .92rem; }
+#menu10 .m10empty { text-align: center; color: #5a4630; font-style: italic; padding: 10px; }
+
+/* in-game menu button in the tab bar */
+nav.tabs button.menu10btn { margin-left: auto; border: 1px solid #a8844a; color: #5a1622; background: rgba(251,245,231,.6); font-family: "IM Fell English SC", "Cinzel", Georgia, serif; letter-spacing: .05em; }
+
+@media (max-width: 760px) {
+  #menu10 .m10wrap { padding: 16px 12px; align-items: flex-start; }
+  #menu10 .m10panel { padding: 24px 18px 20px; }
+  #menu10 .m10title { font-size: 1.9rem; }
+  #menu10 .m10choose { grid-template-columns: 1fr; }
+  #menu10 .m10realms { max-height: 38vh; }
+  #menu10 .m10lore { max-height: 18vh; }
+  #menu10 .m10startbar button.m10btn { flex: 1 1 140px; }
+  #menu10 .m10save { flex-direction: column; align-items: stretch; }
+}
+
+/* phone: keep Back and Begin reign in reach while choosing a realm */
+@media (max-width: 760px) {
+  #menu10 .m10startbar { position: sticky; bottom: 0; z-index: 3; margin: 10px -18px -20px; padding: 10px 18px 14px;
+    background: linear-gradient(180deg, rgba(241,228,200,.92), #f1e4c8 35%); border-top: 1px solid #c9a86a; }
+  #menu10 .m10panel.wide .m10msg:empty { display: none; }
+}
+</style>
 </head>
 <body>
 <header>
-  <h1>Axran Court: Kulvarian Bastion</h1>
+  <h1>Banners of Axran</h1>
   <p id="rulerLine"></p>
   <div class="stats" id="stats"></div>
 </header>
@@ -1731,7 +1823,7 @@ function eventHtml() {
   const ev = S.event;
   return '<section class="card event"><h2>' + esc(ev.title) + '</h2><p>' + esc(ev.text) + '</p>'
     + ev.choices.map((c, i) => '<button class="choice" data-choice="' + i + '">' + esc(c.label) + '</button>').join("")
-    + (ev.source ? '<p class="note">Source: ' + esc(ev.source) + '</p>' : "") + '</section>';
+    + '</section>';
 }
 
 function viewCourt() {
@@ -1873,7 +1965,7 @@ function realmCard(c, open) {
       + (c.orderNotes ? '<h3>Order notes</h3><p class="lore">' + esc(c.orderNotes) + '</p>' : "")
       + (c.houses ? '<h3>Houses</h3><p class="lore">' + esc(c.houses) + '</p>' : "")
       + '<h3>Succession</h3><p>' + esc(c.succession.label) + '. <span class="note">' + esc(c.succession.desc) + '</span></p>'
-      + (r && r.lastChange ? '<p class="note">Last change of ruler in this game: ' + esc(r.lastChange) + '.</p>' : "")
+      + (r && r.lastChange ? '<p class="note">Last change of ruler: ' + esc(r.lastChange) + '.</p>' : "")
       + (r ? '<div class="btnrow"><button class="small" data-envoy="' + c.id + '" ' + (!canAct() || S.gold < RULES.envoyCost ? "disabled" : "") + '>Send an envoy (' + RULES.envoyCost + ' gold)</button></div>' : "")
     + '</div></details>';
 }
@@ -1891,7 +1983,7 @@ function viewRealms() {
     + '<div class="filters">'
       + '<input type="search" id="realmSearch" placeholder="Search name, ruler, capital, rivalry..." value="' + esc(ui.realmSearch) + '">'
       + '<select id="realmGroup"><option value="">All contributors</option>' + groups.map(g => '<option ' + (ui.realmGroup === g ? "selected" : "") + '>' + esc(g) + '</option>').join("") + '</select>'
-      + '<select id="realmFilter">' + [["","All realms"],["rivals","With named rivals"],["lore","Succession described in notes"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.realmFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
+      + '<select id="realmFilter">' + [["","All realms"],["rivals","With named rivals"],["lore","Succession described in the realm lore"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.realmFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
     + '</div>'
     + '<p class="note">' + list.length + ' shown. Taken from the Country List for Axran. Tap a realm to read it.</p>'
     + (list.map(c => realmCard(c, !!ui.openRealms[c.id] || list.length === 1)).join("") || "<p class='note'>No realms match.</p>")
@@ -4299,7 +4391,7 @@ renderHeader = function() {
   if (h && !h.classList.contains("hero")) {
     h.classList.add("hero");
     const h1 = h.querySelector("h1");
-    h1.textContent = "Axran Court";
+    h1.textContent = "Banners of Axran";
     const sub = document.createElement("div");
     sub.className = "sub";
     sub.textContent = "Kulvarian Bastion";
@@ -4479,7 +4571,9 @@ load = function() {
   } catch (e) { return false; }
 };
 
+const hadSave10 = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();
 if (!load()) newGame();
+if (!hadSave10) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 render();
 </script>
 <script id="v9-visual-pass-js">
@@ -4526,6 +4620,807 @@ render();
   var prev = render;
   render = function () { prev.apply(this, arguments); joinSeat9(); };
   joinSeat9();
+})();
+</script>
+<script id="v10-menus-js">
+/* =====================================================================
+   v10: title screen, new-reign realm choice, in-game menu, saved reigns
+   ===================================================================== */
+(function () {
+  const SLOTS_KEY = "axran-court-slots-v1";
+  const HOME = () => (S && S.home && BY_ID[S.home]) ? S.home : KUL;
+  const foreign = () => HOME() !== KUL;
+  const homeC = () => BY_ID[HOME()];
+  const homeName = () => shortName(homeC());
+  const seatName = () => { const c = homeC(); return (c.capital && !/^none$/i.test(c.capital)) ? c.capital : c.name; };
+
+  /* ---------------- who can hold a throne ---------------- */
+  function throneHolder10(c) {
+    let r = String(c.ruler || "").trim();
+    if (!r) {
+      if (/lottery/i.test((c.succession && c.succession.label) || "")) return "The figurehead nobles drawn by lot";
+      return null;
+    }
+    if (/^(none|unknown|contested|scattered|no set ruler)\b/i.test(r)) return null;
+    if (/^formerly\.?$/i.test(r)) return null;
+    const m = r.match(/current leader is ([^.]+)\.?$/i);
+    if (m) r = m[1].trim();
+    return r;
+  }
+
+  /* ---------------- source notes and spelling in what the player sees ---------------- */
+  function griemat10(t) { return String(t).replace(/Greimat/g, "Griemat"); }
+  function cleanRulerText10(t) {
+    if (typeof t !== "string" || !t) return t;
+    let r = t.split("\n")[0];
+    r = r.replace(/\s*\(all rulers take on this name\)/gi, "")
+         .replace(/\s*\(secured the Kobold vote\)/gi, "")
+         .replace(/\s*\(\*\s*The First Council\)/gi, "")
+         .replace(/\s*\[(Elf|Shabti|Human|Orc)\]/g, " ($1)");
+    return griemat10(r.replace(/[ \t]{2,}/g, " ").trim());
+  }
+  function cleanLoreText10(t) {
+    if (typeof t !== "string" || !t) return t;
+    let r = t;
+    r = r.replace(/^\s*\*\[Possibly[^\]]*\]\s*\n?/gm, "");
+    r = r.replace(/\s*\(note-[^)]*\)/gi, "");
+    r = r.replace(/\s*\(You ever play[^)]*\)/gi, "");
+    r = r.replace(/\s*\[could be named\]/gi, "");
+    r = r.replace(/\s*\(inherited name\)/gi, "");
+    r = r.replace(/(\S)\s+\*(?=[A-Z])/g, "$1 ");
+    r = r.replace(/\s*\[ex:[^\]]*\]/gi, "");
+    r = r.replace(/\[(\d+)\]/g, "$1");
+    r = r.replace(/\s*\[gnome\]/gi, "");
+    r = r.replace(/\[nephew\?\]/gi, "nephew");
+    r = r.replace(/\[attempted\]/gi, "attempted");
+    r = r.replace(/\*\(/g, "(").replace(/^\s*\*\s?/gm, "");
+    r = r.replace(/\(\*/g, "(").replace(/\*\)/g, ")");
+    r = r.replace(/^The notes (?:say|list) (?:the government as|the ruler is) /i, m => m.replace(/^The notes (?:say|list) /i, "").replace(/^./, ch => ch.toUpperCase()));
+    r = r.replace(/^the government as /i, "The government is ").replace(/^The government as /i, "The government is ");
+    return griemat10(r);
+  }
+  const RULER_NOTE_RE = /\(all rulers take on this name\)|\(secured the Kobold vote\)|\(\*\s*The First Council\)|is whoever can remember the most titles|\n/i;
+  function cleanSavedState10(st) {
+    if (!st || typeof st !== "object") return;
+    const fixRuler = o => { if (o && typeof o.ruler === "string" && (RULER_NOTE_RE.test(o.ruler) || /Greimat/.test(o.ruler))) o.ruler = cleanRulerText10(o.ruler); };
+    if (st.ruler && typeof st.ruler.name === "string") st.ruler.name = cleanRulerText10(st.ruler.name);
+    if (Array.isArray(st.reigns)) st.reigns.forEach(x => { if (x && typeof x.name === "string") x.name = cleanRulerText10(x.name); });
+    if (st.realms) Object.keys(st.realms).forEach(id => fixRuler(st.realms[id]));
+    // text kept inside a save (chronicle lines, a pending event) may carry old spellings or notes
+    const walk = (o, depth) => {
+      if (!o || typeof o !== "object" || depth > 6) return;
+      for (const k of Object.keys(o)) {
+        const v = o[k];
+        if (typeof v === "string") {
+          if (/Greimat|\(all rulers take on this name\)|\(secured the Kobold vote\)|\(\*The First Council\)|\(\*of Many Faces\)/.test(v))
+            o[k] = griemat10(v.replace(/\s*\(all rulers take on this name\)/gi, "").replace(/\s*\(secured the Kobold vote\)/gi, "").replace(/\s*\(\*\s*The First Council\)/gi, "").replace(/\(\*of Many Faces\)/g, "of Many Faces"));
+        } else if (v && typeof v === "object") walk(v, depth + 1);
+      }
+    };
+    walk(st, 0);
+  }
+  (function cleanCountryData10() {
+    COUNTRIES.forEach(c => {
+      Object.keys(c).forEach(k => {
+        if (k === "id" || typeof c[k] !== "string") return;
+        if (k === "ruler") c[k] = cleanRulerText10(c[k]);
+        else if (k === "name") c[k] = griemat10(c[k].replace(/\(\*of Many Faces\)/, "of Many Faces"));
+        else c[k] = cleanLoreText10(c[k]);
+        if (/^\s*(TBD|N\/A|\?\?\?)/i.test(c[k]) && k !== "ruler") c[k] = "";
+      });
+      if (c.succession && typeof c.succession.desc === "string") c.succession.desc = cleanLoreText10(c.succession.desc);
+    });
+    try {
+      if (typeof NPC_DATA !== "undefined" && NPC_DATA.namesrc) Object.keys(NPC_DATA.namesrc).forEach(id => {
+        NPC_DATA.namesrc[id] = NPC_DATA.namesrc[id].map(w => typeof w === "string" ? griemat10(w) : w);
+      });
+    } catch (e) {}
+    document.querySelectorAll("svg text, svg tspan").forEach(t => { if (/Greimat/.test(t.textContent)) t.textContent = griemat10(t.textContent); });
+    document.querySelectorAll("[title],[aria-label]").forEach(el => {
+      ["title", "aria-label"].forEach(a => { const v = el.getAttribute(a); if (v && /Greimat/.test(v)) el.setAttribute(a, griemat10(v)); });
+    });
+  })();
+
+  /* ---------------- saved reigns ---------------- */
+  function readSlots10() { try { const a = JSON.parse(localStorage.getItem(SLOTS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function writeSlots10(a) { try { localStorage.setItem(SLOTS_KEY, JSON.stringify(a)); } catch (e) {} }
+  function readAuto10() {
+    try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); return (s && s.realms) ? s : null; } catch (e) { return null; }
+  }
+  function realmOfSave10(s) { return (s && s.home && BY_ID[s.home]) ? s.home : KUL; }
+  const _saveMenu10 = save;
+  save = function () {
+    if (S && S.home && S.home !== KUL && S.realms) delete S.realms[S.home];
+    return _saveMenu10.apply(this, arguments);
+  };
+  function saveSummary10(s) {
+    const c = BY_ID[realmOfSave10(s)];
+    return { realm: c.name, ruler: (s.ruler && s.ruler.name) || "", date: SEASONS[s.season || 0] + ", Year " + (s.year || 1) };
+  }
+  function fmtWhen10(t) { try { return new Date(t).toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  function keepCurrent10(label) {
+    if (!S) return;
+    const slots = readSlots10();
+    const data = JSON.parse(JSON.stringify(S)); data.rng = rngState;
+    slots.unshift({ id: "s" + Date.now() + Math.floor(Math.random() * 1000), name: label, savedAt: Date.now(), auto: true, data });
+    const autos = slots.filter(x => x.auto), manual = slots.filter(x => !x.auto);
+    writeSlots10(manual.concat(autos.slice(0, 3)).sort((a, b) => b.savedAt - a.savedAt));
+  }
+  function validSave10(s) { return s && typeof s === "object" && s.realms && typeof s.realms === "object" && s.ruler; }
+  function adoptSave10(s) {
+    S = s; rngState = s.rng || 3;
+    try { cleanSavedState10(S); } catch (e) { console.warn(e); }
+    const h = HOME();
+    COUNTRIES.forEach(c => { if (c.id !== h && !S.realms[c.id]) S.realms[c.id] = { rel: 50, ally: false, rival: false, pact: null, known: false, ruler: c.id === KUL ? "Knight King Matilda the Radiant" : c.ruler, reigns: 0, gen: 0 }; });
+    if (h !== KUL) delete S.realms[h];
+    ensureV3();
+    repairPendingEvent10();
+    save();
+  }
+
+  /* older saves store a pending event without its choice effects; rebuild them from the event itself */
+  function eventGenerators10() {
+    const fns = [];
+    try { if (typeof EV4 !== "undefined") EV4.forEach(e => fns.push(e.fn)); } catch (e) {}
+    try { if (typeof NEW_EVENTS !== "undefined") NEW_EVENTS.forEach(p => fns.push(p[1])); } catch (e) {}
+    [typeof evOrderHead !== "undefined" ? evOrderHead : null, typeof evRunawayDaughter !== "undefined" ? evRunawayDaughter : null,
+     typeof evCrumona !== "undefined" ? evCrumona : null, typeof evStalemate !== "undefined" ? evStalemate : null,
+     typeof evIngeralia !== "undefined" ? evIngeralia : null, typeof evResentment !== "undefined" ? evResentment : null,
+     typeof evHorses !== "undefined" ? evHorses : null, typeof evAssassinWhisper !== "undefined" ? evAssassinWhisper : null,
+     typeof evKnightLandholders !== "undefined" ? evKnightLandholders : null, typeof evMinorOrders !== "undefined" ? evMinorOrders : null,
+     typeof evForeignRumour !== "undefined" ? evForeignRumour : null, typeof evRivalRealm !== "undefined" ? evRivalRealm : null,
+     typeof evAllyRequest !== "undefined" ? evAllyRequest : null, typeof evHeirTalk !== "undefined" ? evHeirTalk : null,
+     typeof evSuccessionAbroad !== "undefined" ? evSuccessionAbroad : null, typeof evRoads !== "undefined" ? evRoads : null,
+     typeof evOutsideThreat !== "undefined" ? evOutsideThreat : null, realmRumourEvent10, homeLoreEvent10].forEach(f => { if (typeof f === "function") fns.push(f); });
+    return fns;
+  }
+  function repairPendingEvent10() {
+    if (!S || !S.event || !Array.isArray(S.event.choices)) return;
+    if (S.event.choices.every(c => typeof c.apply === "function")) return;
+    const want = S.event;
+    const labels = want.choices.map(c => c.label).join("|");
+    const snapshot = JSON.stringify(S), savedRng = rngState;
+    let found = null, loose = null;
+    const consider = ev => {
+      if (!ev || !Array.isArray(ev.choices) || ev.title !== want.title) return;
+      if (!ev.choices.every(c => typeof c.apply === "function")) return;
+      if (ev.choices.map(c => c.label).join("|") === labels) { if (!found) found = ev; }
+      else if (ev.choices.length === want.choices.length && !loose) loose = ev;
+    };
+    const fns = eventGenerators10();
+    try {
+      for (let round = 0; round < 12 && !found; round++) {
+        for (const f of fns) { let ev = null; try { ev = f(); } catch (e) { ev = null; } consider(ev); if (found) break; }
+      }
+    } finally {
+      S = JSON.parse(snapshot); rngState = savedRng;
+    }
+    const src = found || loose;
+    S.event.choices.forEach((c, i) => {
+      if (typeof c.apply === "function") return;
+      const m = src && (src.choices.find(x => x.label === c.label) || src.choices[i]);
+      c.apply = (m && typeof m.apply === "function") ? m.apply : function () { log("The matter of \u201c" + want.title + "\u201d was settled."); };
+    });
+    if (src && src.rumourKey && !S.event.rumourKey) S.event.rumourKey = src.rumourKey;
+    save();
+  }
+
+  /* ---------------- starting in another realm ---------------- */
+  function rivalsOf10(a, b) {
+    const A = BY_ID[a], B = BY_ID[b];
+    return (A.rivals || []).includes(b) || (B.rivals || []).includes(a);
+  }
+  function friendlyOf10(a, b) {
+    const A = BY_ID[a], B = BY_ID[b];
+    return (A.friendly || []).includes(b) || (B.friendly || []).includes(a);
+  }
+  const _newGameForMenu10 = newGame;
+  newGame = function (homeId) {
+    homeId = homeId && BY_ID[homeId] ? homeId : KUL;
+    _newGameForMenu10();
+    if (homeId === KUL) { S.home = KUL; save(); return; }
+    const c = BY_ID[homeId];
+    const realms = {};
+    COUNTRIES.forEach((x, i) => {
+      if (x.id === homeId) return;
+      const rival = rivalsOf10(homeId, x.id);
+      let rel = 45 + Math.floor(mulberry(i * 31 + 5)() * 11);
+      if (rival) rel = 35;
+      if (friendlyOf10(homeId, x.id)) rel = 60;
+      realms[x.id] = { rel, ally: false, rival, pact: null, known: rival || friendlyOf10(homeId, x.id),
+        ruler: x.id === KUL ? "Knight King Matilda the Radiant" : x.ruler, reigns: 0, gen: 0, lastChange: null };
+    });
+    S.realms = realms;
+    S.home = homeId;
+    const who = throneHolder10(c) || c.ruler || "The ruler";
+    S.ruler = { name: who, age: RULES.startAge, since: 1, order: null };
+    S.reigns = [{ name: who, from: 1, to: null, how: "Starting ruler" }];
+    S.house = { betrothal: null, spouse: null, children: [], marriages: 0, siblings: [] };
+    S.candidates = []; S.backing = null;
+    S.log = [];
+    ensureV3();
+    S.house.siblings = [];
+    log(who + " holds court in " + seatName() + ". The court of " + c.name + " is assembled.");
+    save();
+  };
+
+  /* load: keep realms consistent with the saved home realm */
+  const _loadMenu10 = load;
+  load = function () {
+    const ok = _loadMenu10();
+    if (ok && S) {
+      const h = HOME();
+      if (h !== KUL) {
+        delete S.realms[h];
+        if (!S.realms[KUL]) S.realms[KUL] = { rel: 50, ally: false, rival: false, pact: null, known: false, ruler: "Knight King Matilda the Radiant", reigns: 0, gen: 0 };
+      }
+    }
+    if (ok && S) { try { cleanSavedState10(S); } catch (e) { console.warn(e); } }
+    return ok;
+  };
+
+  /* names and homes of court people follow the home realm */
+  const _countryName10 = countryName;
+  countryName = function (id) { return _countryName10(id || HOME()); };
+  const _genPerson10 = genPerson;
+  genPerson = function (age, extra) {
+    extra = extra || {};
+    if (foreign() && !extra.from) extra = Object.assign({}, extra, { from: HOME() });
+    return _genPerson10(age, extra);
+  };
+
+  /* ---------------- foreign realms: diplomacy perspective ---------------- */
+  realmCard = (function (prev) {
+    return function (c, open) {
+      if (!foreign()) return prev(c, open);
+      const h = HOME();
+      if (c.id === h) {
+        const dummy = { rel: 50, ally: false, rival: false, pact: null, known: true, ruler: S.ruler.name };
+        const had = Object.prototype.hasOwnProperty.call(S.realms, h);
+        const old = S.realms[h];
+        S.realms[h] = dummy;
+        let html;
+        try { html = prev(c, open); } finally { if (had) S.realms[h] = old; else delete S.realms[h]; }
+        html = html.replace(/<span class="tag[^"]*">[^<]*<\/span>\s*(<span class="tag[^"]*">[^<]*<\/span>\s*)*(?=<\/h4>)/, "");
+        html = html.replace("</h4>", '<span class="tag pact">your realm</span></h4>');
+        html = html.replace(/<div class="btnrow"><button class="small" data-envoy="[^"]+"[^>]*>[^<]*<\/button><\/div>/, "");
+        return html;
+      }
+      if (c.id === KUL) {
+        const kc = Object.assign({}, c, { id: "__kul_as_foreign__" });
+        S.realms["__kul_as_foreign__"] = S.realms[KUL] || { rel: 50, known: false };
+        let html;
+        try { html = prev(kc, open); } finally { delete S.realms["__kul_as_foreign__"]; }
+        html = html.replace(/data-rid="__kul_as_foreign__"/, 'data-rid="' + KUL + '"').split("__kul_as_foreign__").join(KUL);
+        html = html.replace('<span class="tag pact">your realm</span>', realmTags(KUL));
+        if (!/data-envoy=/.test(html)) html = html.replace(/<\/div><\/details>$/, '<div class="btnrow"><button class="small" data-envoy="' + KUL + '" ' + (!canAct() || S.gold < RULES.envoyCost ? "disabled" : "") + '>Send an envoy (' + RULES.envoyCost + ' gold)</button></div></div></details>');
+        return html;
+      }
+      return prev(c, open);
+    };
+  })(realmCard);
+
+  function withHomeDummy10(fn) {
+    if (!foreign()) return fn();
+    const h = HOME();
+    const had = Object.prototype.hasOwnProperty.call(S.realms, h);
+    if (!had) S.realms[h] = { rel: 50, ally: false, rival: false, pact: null, known: true, ruler: S.ruler.name };
+    try { return fn(); } finally { if (!had) delete S.realms[h]; }
+  }
+  const _viewDiplomacy10 = viewDiplomacy;
+  viewDiplomacy = function () {
+    if (!foreign()) return _viewDiplomacy10();
+    const q = ui.dipSearch.toLowerCase();
+    let list = COUNTRIES.filter(c => c.id !== HOME());
+    if (ui.dipFilter === "known") list = list.filter(c => realm(c.id).known);
+    else if (ui.dipFilter === "allies") list = list.filter(c => realm(c.id).ally);
+    else if (ui.dipFilter === "rivals") list = list.filter(c => realm(c.id).rival);
+    else if (ui.dipFilter === "ties") list = list.filter(c => realm(c.id).pact);
+    if (q) list = list.filter(c => (c.name + " " + c.ruler + " " + (realm(c.id).ruler || "")).toLowerCase().includes(q));
+    list.sort((a, b) => (realm(b.id).known - realm(a.id).known) || realm(b.id).rel - realm(a.id).rel || a.name.localeCompare(b.name));
+    const dis = !canAct() ? "disabled" : "";
+    return eventHtml()
+    + (S.offers.length ? '<section class="card banner"><h2>Offers from other realms</h2>' + offersHtml() + '</section>' : "")
+    + '<section class="card"><h2>Diplomacy</h2>'
+    + '<div class="filters">'
+    + '<input type="search" id="dipSearch" placeholder="Search realms or rulers" value="' + esc(ui.dipSearch) + '">'
+    + '<select id="dipFilter">' + [["known","Known realms"],["all","All realms"],["allies","Allies"],["rivals","Rivals"],["ties","Marriage ties"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.dipFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
+    + '<span class="note" style="align-self:center">' + list.length + ' shown</span>'
+    + '</div>'
+    + '<p class="note">Known realms are those tied to ' + esc(homeName()) + ', plus any you contact. Relations run 0 to 100. Sending an envoy costs ' + RULES.envoyCost + ' gold and one action. Alliances are likely once relations are warm; betrothals need relations of ' + RULES.pactThreshold + ' or more and no rivalry.</p>'
+    + (list.map(c => { const r = realm(c.id); const who = c.id === KUL ? (r.ruler || "Knight King Matilda the Radiant") : (r.ruler || "ruler not recorded"); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(who) + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
+        + '<div class="bar"><i style="width:' + r.rel + '%"></i></div></span>'
+      + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
+        + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
+        + (r.ally ? '<button class="small secondary" data-break="' + c.id + '" ' + dis + '>End alliance</button>' : '<button class="small secondary" data-ally="' + c.id + '" ' + dis + '>Ally</button>')
+        + (!S.house.betrothal && !S.house.spouse && r.pact !== "betrothed" && r.pact !== "married" ? '<button class="small secondary" data-betroth="' + c.id + '" ' + dis + '>Betrothal</button>' : "")
+        + '<button class="small secondary" data-openrealm="' + c.id + '">Notes</button>'
+      + '</div></span></div>'; }).join("") || "<p class='note'>No realms match.</p>")
+    + '</section>';
+  };
+  ["viewMap", "viewIntrigue", "viewHouse", "viewRoads", "viewCourt", "viewCouncil", "viewRealms"].forEach(name => {
+    try { const f = eval(name); if (typeof f === "function") { const w = function () { return withHomeDummy10(() => f.apply(this, arguments)); }; eval(name + " = w"); } } catch (e) {}
+  });
+
+  /* ---------------- foreign realms: succession ---------------- */
+  const _startElection10 = startElection;
+  startElection = function (reason) {
+    if (!foreign()) return _startElection10(reason);
+    if (/stepped down|abdica/i.test(reason || "")) return;
+    if (/reached .* council elects/i.test(reason || "")) return;
+    succeedForeign10(reason);
+  };
+  function succeedForeign10(reason) {
+    const c = homeC();
+    const label = (c.succession && c.succession.label) || "Heir";
+    const kids = (S.house.children || []).filter(k => !k.marriedAway).sort((a, b) => personAge(b) - personAge(a));
+    const old = S.ruler.name;
+    S.reigns[S.reigns.length - 1].to = S.year;
+    let heir, how;
+    if (/lottery/i.test(label)) { heir = "The figurehead nobles drawn by lot"; how = "Drawn by lot for the year"; }
+    else if (kids.length && personAge(kids[0]) >= 16) { heir = kids[0].name; how = "Heir of " + old; }
+    else if (kids.length) { heir = kids[0].name; how = "Heir of " + old + ", a child, with the court as regent"; }
+    else { heir = countryName(HOME()); how = /elect|contest|trial|chosen/i.test(label) ? "Chosen as successor (" + label.toLowerCase() + ")" : "Successor of " + old; }
+    S.ruler = { name: heir, age: kids.length && heir === kids[0].name ? Math.max(1, personAge(kids[0])) : 30 + ri(15), since: S.year, order: null };
+    ensurePerson(S.ruler);
+    S.reigns.push({ name: heir, from: S.year, to: null, how });
+    if (kids.length && heir === kids[0].name) S.house.children = S.house.children.filter(k => k !== kids[0]);
+    S.house.spouse = null; S.house.betrothal = null;
+    S.election = null;
+    log(reason + ". " + heir + " succeeds to the throne of " + c.name + ".");
+    save(); render();
+  }
+  const _yearEnd10 = yearEnd;
+  yearEnd = function () {
+    const res = _yearEnd10();
+    if (foreign() && typeof res === "string" && /council elects/.test(res)) return false;
+    return res;
+  };
+
+  const _foreignSuccession10 = foreignSuccession;
+  foreignSuccession = function () {
+    if (!foreign()) return _foreignSuccession10();
+    const h = HOME();
+    const had = Object.prototype.hasOwnProperty.call(S.realms, h);
+    if (!had) S.realms[h] = { rel: 50, ally: false, rival: false, pact: null, known: true, ruler: S.ruler.name, reigns: 0, gen: 0 };
+    const logLen = S.log.length;
+    try { _foreignSuccession10(); } finally {
+      if (!had) {
+        // discard any change of ruler rolled for the player's own realm; the player's succession is handled separately
+        delete S.realms[h];
+      }
+    }
+    if (!had) {
+      const hn = homeName();
+      const added = S.log.length - logLen;
+      if (added > 0) S.log = S.log.filter((x, i) => i >= added || !(x.m.indexOf(hn) === 0 || /cool|succession|heir|ruler/i.test(x.m) && x.m.indexOf(hn) >= 0));
+    }
+  };
+
+  /* ---------------- foreign realms: events of the Bastion court stay home ---------------- */
+  const BASTION_WORDS = /bastion|kulvarian|varian citadel|order of the|orders\b|knight king|matilda|council of orders|outrider|sabran's chosen/i;
+  function eventBlob10(ev) { return ev ? [ev.title, ev.text].concat((ev.choices || []).map(c => c.label)).join(" ") : ""; }
+  function realmRumourEvent10() {
+    const pool = COUNTRIES.filter(c => c.id !== HOME() && S.realms[c.id] && (c.rumour || c.notes) && !S.usedRumours.includes(c.id));
+    if (!pool.length) return null;
+    const c = pick(pool); const r = S.realms[c.id];
+    const txt = (c.rumour && c.rumour.length > 20 ? c.rumour : String(c.notes || "")).replace(/\n/g, " ");
+    const cut = txt.length > 420 ? txt.slice(0, 417).replace(/\s+\S*$/, "") + "…" : txt;
+    return E("News from " + shortName(c), "Travellers from " + c.name + " tell the court: " + cut, [
+      ch("Send an envoy to learn more (8 gold)", () => { S.gold -= 8; r.known = true; r.rel = clamp(r.rel + 5); log("An envoy went to " + c.name + " to learn more."); }, 8),
+      ch("Note it in the court records", () => { r.known = true; log("The news from " + c.name + " was noted. The realm is now listed among known realms."); }),
+      ch("Pay it no mind", () => { log("The news from " + c.name + " was ignored."); })
+    ], null, c.id);
+  }
+  function homeLoreEvent10() {
+    const c = homeC();
+    const bits = [c.notes, c.history, c.culture].filter(Boolean).map(s => String(s).replace(/\n/g, " ").trim());
+    const txt = bits.length ? bits[ri(bits.length)] : "";
+    const cut = txt.length > 380 ? txt.slice(0, 377).replace(/\s+\S*$/, "") + "…" : txt;
+    return E("At the court of " + homeName(), (cut ? "The court of " + seatName() + " turns to the affairs of the realm. " + cut : "The court of " + seatName() + " meets to hear petitions from across " + c.name + "."), [
+      ch("Hear the petitioners", () => { S.prestige = clamp(S.prestige + 1, 0, 9999); log("The petitioners of " + homeName() + " were heard at court."); }),
+      ch("Hold a feast for the court (12 gold)", () => { if (S.gold >= 12) { S.gold -= 12; S.prestige = clamp(S.prestige + 3, 0, 9999); log("A feast was held at " + seatName() + "."); } else log("There was not enough gold for a feast."); })
+    ]);
+  }
+  const _makeEvent10 = makeEvent;
+  makeEvent = function () {
+    if (!foreign()) return _makeEvent10();
+    for (let i = 0; i < 30; i++) {
+      let ev = null;
+      try { ev = _makeEvent10(); } catch (e) { ev = null; }
+      if (ev && !BASTION_WORDS.test(eventBlob10(ev)) && !(ev.source && /bastion|kulvarian/i.test(ev.source))) return ev;
+    }
+    return realmRumourEvent10() || homeLoreEvent10();
+  };
+
+  /* ---------------- foreign realms: wording of the court ---------------- */
+    function reword10(t) {
+    if (!foreign() || !t) return t;
+    const hn = homeName(), seat = seatName();
+    return t
+      .replace(/Knight King Matilda the Radiant holds court in Varian Citadel\. The council of orders is assembled\./g, "")
+      .replace(/\bVarian Citadel\b/g, seat)
+      .replace(/\bBastion Outriders\b/g, "outriders")
+      .replace(/\bthe Bastion's\b/g, hn + "'s")
+      .replace(/\bThe Bastion's\b/g, hn + "'s")
+      .replace(/\bthe Bastion\b/g, hn)
+      .replace(/\bThe Bastion\b/g, hn)
+      .replace(/\bKulvarian knights\b/g, "knights of " + hn)
+      .replace(/\bA Kulvarian knight\b/g, "A knight of " + hn)
+      .replace(/\bKulvarian party\b/g, "party from " + hn)
+      .replace(/\bMarshal of the Orders\b/g, "Marshal")
+      .replace(/The orders and your allies enjoyed it\./g, "The court and your allies enjoyed it.")
+      .replace(/, and the Order of the Dragon enjoyed the boasting\./g, ".")
+      .replace(/Every order leaves a little more content\./g, "The court leaves a little more content.");
+  }
+  const _log10 = log;
+  log = function (msg) { return _log10(foreign() ? reword10(msg) : msg); };
+
+  function fixForeignDom10() {
+    if (!foreign()) return;
+    const hn = homeName();
+    const sub = document.querySelector("header .sub");
+    if (sub) sub.textContent = homeC().name;
+    const rl = document.getElementById("rulerLine");
+    if (rl) {
+      rl.textContent = S.ruler.name + " · " + seatName() + " · age " + S.ruler.age + " · " + dateLabel();
+    }
+    document.querySelectorAll("#stats .stat").forEach(st => { const s = st.querySelector("span"); if (s && s.textContent === "Council favour") s.textContent = "Court favour"; });
+    const port = document.querySelector("header .portrait");
+    if (port) {
+      const k = rulerKey5(homeC());
+      const still = k && S.ruler.name && S.ruler.name.indexOf(k[1]) >= 0;
+      if (still && RULERS5[k[0]]) port.style.backgroundImage = "url(" + RULERS5[k[0]] + ")";
+      else port.style.backgroundImage = "url(" + (SQ[portraitKey5(Object.assign({}, S.ruler, { knight: false }))] || ART.council) + ")";
+      port.title = S.ruler.name;
+    }
+    // council tab: the realm's own government and succession
+    if (ui.tab === "council") {
+      const m = document.getElementById("main");
+      const c = homeC();
+      const banner = m.querySelector(".tabart");
+      if (banner) { const sp = banner.querySelector("span"); if (sp) sp.textContent = "The court and the succession"; }
+      const ev = m.querySelector("section.card.event");
+      const keepEvent = ev ? ev.outerHTML : "";
+      const st = c.succession || {};
+      m.innerHTML = (banner ? banner.outerHTML : "") + keepEvent
+        + '<section class="card"><h2>Government</h2><p>' + esc(c.government || "The government of " + c.name + ".") + '</p>'
+        + (c.notes ? '<p class="lore">' + esc(c.notes) + '</p>' : "") + '</section>'
+        + '<section class="card"><h2>Succession</h2><p><b>' + esc(st.label || "Heir") + '.</b> ' + esc(st.desc || "") + '</p>'
+        + '<p>Current ruler: <b>' + esc(S.ruler.name) + '</b>, age ' + S.ruler.age + '.</p>'
+        + '<h3>Reigns so far</h3>' + S.reigns.map(r => '<div class="row"><span>' + esc(r.name) + '<br><span class="note">' + esc(r.how) + '</span></span><span>Year ' + r.from + (r.to ? " to " + r.to : " onward") + '</span></div>').join("")
+        + '</section>';
+    }
+    // diplomacy must not list the player's own realm
+    const h = HOME();
+    document.querySelectorAll('main [data-envoy="' + h + '"], main [data-ally="' + h + '"], main [data-betroth="' + h + '"]').forEach(b => { const row = b.closest('.row'); if (row) row.remove(); });
+    document.querySelectorAll('main select[data-target-for] option[value="' + h + '"]').forEach(o => o.remove());
+    if (ui.tab === "diplomacy") {
+      const note = [...document.querySelectorAll('main .filters .note')].find(n => /shown/.test(n.textContent));
+      if (note) { const n = document.querySelectorAll('main [data-openrealm]').length; note.textContent = n + ' shown'; }
+    }
+    const tabBtn = document.querySelector('nav.tabs button[data-tab="council"]');
+    if (tabBtn) tabBtn.textContent = "Court & Succession";
+    // wording across the page
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+      if (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.tagName)) return;
+      if (n.parentNode && n.parentNode.closest && n.parentNode.closest("#menu10")) return;
+      const v = n.nodeValue;
+      if (n.parentNode && n.parentNode.closest && n.parentNode.closest('details.realm')) return;
+      if (!/Bastion|Varian|Outrider|Council favour|Orders?\b|knight company|council of orders|citadel/i.test(v)) return;
+      let t = reword10(v)
+        .replace(/Every order's favour rises a little\./g, "The court's favour rises a little.")
+        .replace(/More knights; Dragoons and Shield approve\./g, "More knights ready for the realm.")
+        .replace(/Prestige rises; the Dragon approves\./g, "Prestige rises.")
+        .replace(/Orders and allies approve\./g, "The court and allies approve.")
+        .replace(/Outriders patrol; safety rises/g, "Patrols ride out; safety rises")
+        .replace(/Known realms are those tied to the [^.]*?, plus any you contact\./g, "Known realms are those tied to " + hn + ", plus any you contact.")
+        .replace(/Family customs of the Bastion/g, "")
+        .replace(/Quiet a rumour that hurts the Bastion\./g, "")
+        .replace(/\bThe orders drilled\./g, "The knights drilled.")
+        .replace(/\bEnvoy-Captain of the Outriders\b/g, "Envoy-Captain")
+        .replace(/, or about a council order\./g, ", or about a member of the court.")
+        .replace(/\bthe citadel\b/g, "the castle")
+        .replace(/\bThe citadel\b/g, "The castle")
+        .replace(/\bcitadel\b/g, "castle");
+      if (t !== v) n.nodeValue = t;
+    });
+    document.querySelectorAll('main .scheme').forEach(sc => { const b = sc.querySelector('b'); if (b && /Sway a council order/.test(b.textContent)) sc.remove(); });
+    document.querySelectorAll('main optgroup[label="Council orders"]').forEach(o => o.remove());
+    // hide Bastion-only customs and knighting into the orders
+    document.querySelectorAll("main section.card").forEach(card => {
+      const h = card.querySelector("h2");
+      if (h && /Family customs of/.test(h.textContent)) card.remove();
+    });
+    document.querySelectorAll("main [data-knight], main [data-order-for], main [data-stand]").forEach(el => el.remove());
+    document.querySelectorAll("main p.note").forEach(p => { if (/elected monarchy: the council of orders/.test(p.textContent)) p.remove(); });
+    document.querySelectorAll("main .tabart span").forEach(sp => { if (/roads of the Bastion/i.test(sp.textContent)) sp.textContent = "The roads of " + hn; });
+    // court actions
+    if (ui.tab === "court") {
+      const hc = document.querySelector('main [data-act="holdCouncil"]');
+      if (hc) hc.childNodes[0].nodeValue = "Hold court";
+      const sh = document.querySelector('main [data-act="sellHorses"]');
+      const exp = String(homeC().export || "").split(/[,\n]/)[0].trim();
+      if (sh && !/horse/i.test(exp)) { sh.childNodes[0].nodeValue = "Sell goods"; }
+      const dk = document.querySelector('main [data-act="drill"] small');
+      if (dk) dk.textContent = "15 gold. More troops ready for the realm.";
+      const tt = document.querySelector('main [data-act="tournament"] small');
+      if (tt) tt.textContent = "10 gold. Prestige rises.";
+    }
+  }
+  const _houseSummary10 = houseSummary;
+  houseSummary = function () {
+    let h = _houseSummary10();
+    if (!foreign()) return h;
+    const c = homeC();
+    const st = c.succession || {};
+    return h.replace(/<p class="note">The Bastion is an elected monarchy:[\s\S]*?<\/p>/, '<p class="note">Succession in ' + esc(shortName(c)) + ': ' + esc(st.label || "Heir") + '. ' + esc(st.desc || "") + ' Marriage ties are with a realm\'s ruling house.</p>');
+  };
+
+  const _personLine10 = personLine;
+  personLine = function (p) {
+    let line = _personLine10(p);
+    if (foreign() && p === S.ruler) {
+      const k = rulerKey5(homeC());
+      const still = k && S.ruler.name && S.ruler.name.indexOf(k[1]) >= 0;
+      const src = still && RULERS5[k[0]] ? RULERS5[k[0]] : (SQ[portraitKey5(Object.assign({}, p, { knight: false }))] || ART.council);
+      line = line.replace(/background-image:url\([^)]*\)/, "background-image:url(" + src + ")");
+    }
+    return line;
+  };
+
+  /* =====================================================================
+     Menus
+     ===================================================================== */
+  let menuEl = null;
+  let screen = null; // null = playing
+  let menuFrom = "main";
+  let chosen10 = KUL;
+  let pickSearch = "", pickGroup = "";
+  let msg10 = "";
+
+  function ensureMenuEl() {
+    if (menuEl) return menuEl;
+    menuEl = document.createElement("div");
+    menuEl.id = "menu10";
+    menuEl.hidden = true;
+    document.body.appendChild(menuEl);
+    try { if (typeof ART !== "undefined" && ART.banner) menuEl.style.setProperty("--menu10-bg", "url(" + ART.banner + ")"); } catch (e) {}
+    menuEl.addEventListener("click", onMenuClick10);
+    menuEl.addEventListener("input", e => {
+      if (e.target.id === "m10search") { pickSearch = e.target.value; renderRealmList10(); }
+    });
+    menuEl.addEventListener("change", e => {
+      if (e.target.id === "m10group") { pickGroup = e.target.value; renderRealmList10(); }
+    });
+    return menuEl;
+  }
+  function showMenu10(which, from) {
+    ensureMenuEl();
+    screen = which;
+    if (from) menuFrom = from;
+    msg10 = "";
+    menuEl.hidden = false;
+    document.body.classList.add("menu10open");
+    drawMenu10();
+    menuEl.scrollTop = 0;
+  }
+  function hideMenu10() {
+    if (!menuEl) return;
+    screen = null;
+    menuEl.hidden = true;
+    document.body.classList.remove("menu10open");
+  }
+  const soon = ' <span class="m10soon">Coming soon</span>';
+  function titleBlock10() {
+    return '<h1 class="m10title">Banners of Axran</h1><div class="m10rule"><i></i></div>';
+  }
+  function drawMenu10() {
+    let inner = "";
+    if (screen === "main") inner = mainMenuHtml10();
+    else if (screen === "new") inner = newGameHtml10();
+    else if (screen === "load") inner = loadHtml10();
+    else if (screen === "pause") inner = pauseHtml10();
+    else if (screen === "switch") inner = newGameHtml10(true);
+    menuEl.innerHTML = '<div class="m10wrap">' + inner + '</div>';
+    if (screen === "new" || screen === "switch") renderRealmList10();
+  }
+  function mainMenuHtml10() {
+    const has = !!readAuto10() || readSlots10().length > 0;
+    return '<div class="m10panel">' + titleBlock10()
+      + '<div class="m10list">'
+      + '<button class="m10btn primary" data-m10="continue" ' + (readAuto10() ? "" : "disabled") + '>Continue</button>'
+      + '<button class="m10btn" data-m10="new">New Game</button>'
+      + '<button class="m10btn" data-m10="load" data-from="main" ' + (has ? "" : "disabled") + '>Load Game</button>'
+      + '<hr class="m10sep">'
+      + '<button class="m10btn" disabled aria-disabled="true">Multiplayer' + soon + '</button>'
+      + '<button class="m10btn" disabled aria-disabled="true">Host Game' + soon + '</button>'
+      + '<button class="m10btn" disabled aria-disabled="true">Join Game' + soon + '</button>'
+      + '</div><p class="m10msg">' + esc(msg10) + '</p></div>';
+  }
+  function pauseHtml10() {
+    const sm = saveSummary10(S);
+    return '<div class="m10panel">'
+      + '<h2 class="m10h">' + esc(sm.realm) + '</h2><p class="m10sub">' + esc(sm.ruler) + ' · ' + esc(sm.date) + '</p>'
+      + '<div class="m10list">'
+      + '<button class="m10btn primary" data-m10="resume">Resume</button>'
+      + '<button class="m10btn" data-m10="save">Save Game</button>'
+      + '<button class="m10btn" data-m10="load" data-from="pause">Load Game</button>'
+      + '<button class="m10btn" disabled aria-disabled="true">Open for Multiplayer' + soon + '</button>'
+      + '<button class="m10btn" data-m10="switch">Switch Character</button>'
+      + '<hr class="m10sep">'
+      + '<button class="m10btn" data-m10="tomain">Main Menu</button>'
+      + '</div><p class="m10msg">' + esc(msg10) + '</p></div>';
+  }
+  function loadHtml10() {
+    const auto = readAuto10();
+    const slots = readSlots10();
+    let rows = "";
+    if (auto) {
+      const s = saveSummary10(auto);
+      rows += '<div class="m10save"><div class="m10si"><b>Latest reign · ' + esc(s.realm) + '</b><small>' + esc(s.ruler) + ' · ' + esc(s.date) + '</small></div>'
+        + '<div class="m10sb"><button data-m10="loadauto">Load</button></div></div>';
+    }
+    slots.forEach(sl => {
+      const s = saveSummary10(sl.data || {});
+      rows += '<div class="m10save"><div class="m10si"><b>' + esc(sl.name || s.realm) + '</b><small>' + esc(s.realm) + ' · ' + esc(s.ruler) + ' · ' + esc(s.date) + (sl.savedAt ? " · " + esc(fmtWhen10(sl.savedAt)) : "") + '</small></div>'
+        + '<div class="m10sb"><button data-m10="loadslot" data-id="' + esc(sl.id) + '">Load</button><button class="secondary" data-m10="delslot" data-id="' + esc(sl.id) + '">Delete</button></div></div>';
+    });
+    if (!rows) rows = '<p class="m10empty">No saved reigns yet.</p>';
+    return '<div class="m10panel wide"><h2 class="m10h">Load Game</h2><div class="m10rule"><i></i></div>'
+      + '<div class="m10list">' + rows + '</div>'
+      + '<div class="m10row"><button class="m10btn" data-m10="back">Back</button></div>'
+      + '<p class="m10msg">' + esc(msg10) + '</p></div>';
+  }
+  function newGameHtml10(switching) {
+    const groups = [...new Set(COUNTRIES.map(c => c.group))];
+    return '<div class="m10panel wide"><h2 class="m10h">' + (switching ? "Switch Character" : "New Game") + '</h2><div class="m10rule"><i></i></div>'
+      + '<p class="m10sub">' + (switching ? "Choose the realm whose ruler you will play. The current reign is kept among the saved reigns." : "Choose the realm whose ruler you will play.") + '</p>'
+      + '<div class="m10choose"><div>'
+      + '<div class="m10filters"><input type="search" id="m10search" placeholder="Search realms or rulers" value="' + esc(pickSearch) + '">'
+      + '<select id="m10group"><option value="">All regions</option>' + groups.map(g => '<option ' + (pickGroup === g ? "selected" : "") + '>' + esc(g) + '</option>').join("") + '</select></div>'
+      + '<div class="m10realms" id="m10realms"></div></div>'
+      + '<div class="m10detail" id="m10detail"></div></div>'
+      + '<div class="m10startbar"><button class="m10btn" data-m10="back">' + (switching ? "Back" : "Back") + '</button><button class="m10btn primary" data-m10="start" id="m10start">Begin reign</button></div>'
+      + '<p class="m10msg">' + esc(msg10) + '</p></div>';
+  }
+  function realmListHtml10() {
+    const q = pickSearch.toLowerCase();
+    let list = COUNTRIES.slice();
+    if (pickGroup) list = list.filter(c => c.group === pickGroup);
+    if (q) list = list.filter(c => (c.name + " " + (c.ruler || "") + " " + (c.capital || "")).toLowerCase().includes(q));
+    const groups = [...new Set(list.map(c => c.group))];
+    let html = "";
+    groups.forEach(g => {
+      html += '<div class="m10grp">' + esc(g) + '</div>';
+      const cs = list.filter(c => c.group === g).sort((a, b) => (a.id === KUL ? -1 : b.id === KUL ? 1 : a.name.localeCompare(b.name)));
+      cs.forEach(c => {
+        const who = throneHolder10(c);
+        html += '<button class="m10realm' + (c.id === chosen10 ? " on" : "") + (who ? "" : " noruler") + '" data-m10="pick" data-id="' + c.id + '"><b>' + esc(c.name) + '</b><small>' + esc(who || "") + (who && c.capital ? " · " : "") + esc(c.capital && !/^none$/i.test(c.capital) ? c.capital : "") + '</small></button>';
+      });
+    });
+    return html || '<p class="m10empty">No realms match.</p>';
+  }
+  function detailHtml10() {
+    const c = BY_ID[chosen10];
+    const who = throneHolder10(c);
+    const k = rulerKey5(c);
+    let port = "";
+    if (c.id === KUL) port = '<span class="formalport10" style="background-image:url(' + ART.portrait + ')"></span>';
+    else if (k && RULERS5[k[0]]) port = '<span class="formalport10" style="background-image:url(' + RULERS5[k[0]] + ')"></span>';
+    const kv = [["Ruler", who || "No ruler"], ["Capital", c.capital && !/^none$/i.test(c.capital) ? c.capital : ""], ["Government", c.government && !/^none$/i.test(c.government) ? c.government : ""], ["Peoples", c.species], ["Succession", c.succession ? c.succession.label : ""]].filter(x => x[1]);
+    const lore = String(c.notes || c.history || "").trim();
+    return port + '<h3>' + esc(c.name) + '</h3>'
+      + (c.id === KUL ? '<p class="note" style="margin:0">The customary start.</p>' : "")
+      + '<div class="m10kv">' + kv.map(([a, b]) => '<div>' + a + '</div><div>' + esc(b) + '</div>').join("") + '</div>'
+      + (lore ? '<div class="m10lore">' + esc(lore.length > 700 ? lore.slice(0, 697).replace(/\s+\S*$/, "") + "…" : lore) + '</div>' : "")
+      + (!who ? '<p class="note" style="margin-top:8px">No ruler holds this land, so there is no throne to take here.</p>' : "");
+  }
+  function renderRealmList10() {
+    const l = document.getElementById("m10realms"), d = document.getElementById("m10detail");
+    if (l) l.innerHTML = realmListHtml10();
+    if (d) d.innerHTML = detailHtml10();
+    const st = document.getElementById("m10start");
+    if (st) st.disabled = !throneHolder10(BY_ID[chosen10]);
+  }
+
+  function beginReign10(id) {
+    if (!throneHolder10(BY_ID[id])) return;
+    if (S && screenAtStart10 === false) keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()]));
+    newGame(id);
+    ui.tab = "court";
+    hideMenu10();
+    screenAtStart10 = false;
+    render();
+    window.scrollTo({ top: 0 });
+  }
+  let screenAtStart10 = true;
+
+  function onMenuClick10(e) {
+    const b = e.target.closest("[data-m10]");
+    if (!b || b.disabled) return;
+    const a = b.dataset.m10;
+    if (a === "continue") { const s = readAuto10(); if (!s) return; if (screenAtStart10 || !S) { adoptSave10(s); } hideMenu10(); render(); return; }
+    if (a === "new") { chosen10 = KUL; pickSearch = ""; pickGroup = ""; showMenu10("new", "main"); return; }
+    if (a === "load") { showMenu10("load", b.dataset.from || screen); return; }
+    if (a === "back") { showMenu10(screen === "load" ? menuFrom : (screen === "switch" ? "pause" : "main")); return; }
+    if (a === "resume") { hideMenu10(); return; }
+    if (a === "save") {
+      save();
+      const sm = saveSummary10(S);
+      const slots = readSlots10();
+      slots.unshift({ id: "s" + Date.now(), name: sm.realm + " · " + sm.date, savedAt: Date.now(), auto: false, data: JSON.parse(JSON.stringify(S)) });
+      writeSlots10(slots);
+      msg10 = "Reign saved.";
+      drawMenu10();
+      return;
+    }
+    if (a === "switch") { chosen10 = HOME(); pickSearch = ""; pickGroup = ""; showMenu10("switch", "pause"); return; }
+    if (a === "tomain") { save(); screenAtStart10 = true; showMenu10("main"); return; }
+    if (a === "pick") { chosen10 = b.dataset.id; renderRealmList10(); const d = document.getElementById("m10detail"); if (d && window.innerWidth <= 760 && screen) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+    if (a === "start") { beginReign10(chosen10); return; }
+    if (a === "loadauto") { const s = readAuto10(); if (!validSave10(s)) return; if (!screenAtStart10 && S) keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()])); adoptSave10(s); screenAtStart10 = false; hideMenu10(); render(); return; }
+    if (a === "loadslot") {
+      const sl = readSlots10().find(x => x.id === b.dataset.id);
+      if (!sl || !validSave10(sl.data)) return;
+      if (!screenAtStart10 && S) keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()]));
+      adoptSave10(JSON.parse(JSON.stringify(sl.data))); screenAtStart10 = false; hideMenu10(); render(); return;
+    }
+    if (a === "delslot") { writeSlots10(readSlots10().filter(x => x.id !== b.dataset.id)); drawMenu10(); return; }
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (screen === null) { if (S) showMenu10("pause"); }
+    else if (screen === "pause") hideMenu10();
+    else if (screen === "load") showMenu10(menuFrom);
+    else if (screen === "new") showMenu10("main");
+    else if (screen === "switch") showMenu10("pause");
+  });
+
+  /* menu button in the tab bar, and header / wording fixes after each render */
+  const _renderMenu10 = render;
+  render = function () {
+    _renderMenu10.apply(this, arguments);
+    const tabs = document.getElementById("tabs");
+    if (tabs && !tabs.querySelector(".menu10btn")) {
+      const b = document.createElement("button");
+      b.className = "menu10btn";
+      b.type = "button";
+      b.textContent = "Menu";
+      b.onclick = () => showMenu10("pause");
+      tabs.appendChild(b);
+    }
+    try { fixForeignDom10(); } catch (e) { console.warn(e); }
+  };
+
+  /* chronicle: starting a new game returns to the realm choice */
+  const _doAct10 = doAct;
+  doAct = function (a) {
+    if (a === "newGame") { chosen10 = HOME(); showMenu10("new", "main"); return; }
+    return _doAct10(a);
+  };
+
+  const _renderNotes10 = render;
+  render = function () {
+    const out = _renderNotes10.apply(this, arguments);
+    try {
+      document.querySelectorAll("svg text, svg tspan").forEach(t => { if (/Greimat/.test(t.textContent)) t.textContent = griemat10(t.textContent); });
+      document.querySelectorAll("#menu10 *, main *").forEach(el => {
+        if (el.children.length === 0 && el.childNodes.length === 1 && el.firstChild.nodeType === 3 && /Greimat/.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = griemat10(el.firstChild.nodeValue);
+      });
+    } catch (e) {}
+    return out;
+  };
+
+  /* boot: the game opens on the title screen */
+  try { if (S) cleanSavedState10(S); } catch (e) { console.warn(e); }
+  try { repairPendingEvent10(); } catch (e) { console.warn(e); }
+  render();
+  showMenu10("main");
 })();
 </script>
 </body>
