@@ -24,12 +24,12 @@ Take up the court of Kulvarian Bastion under Knight King Matilda the Radiant, an
 
 <p align="center"><em>And when the subscription comes, Europa Universalis is next.</em></p>
 
-<table>
-  <tr>
-    <td align="center" width="30%"><img src="assets/matilda.jpg" alt="Knight King Matilda the Radiant"><br><em>Matilda the Radiant</em></td>
-    <td align="center" width="35%"><img src="assets/feast.jpg" alt="A feast in the hall of Kulvarian Bastion"><br><em>The Feast Hall</em></td>
-    <td align="center" width="35%"><img src="assets/map.jpg" alt="Map of Axran and its many realms"><br><em>The Fractured Empire</em></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/matilda.jpg" alt="Knight King Matilda the Radiant" width="30%">&nbsp;
+  <img src="assets/feast.jpg" alt="A feast in the hall of Kulvarian Bastion" width="33%">&nbsp;
+  <img src="assets/map.jpg" alt="Map of Axran and its many realms" width="33%">
+</p>
+
+<p align="center"><em>Matilda the Radiant &nbsp;·&nbsp; The Feast Hall &nbsp;·&nbsp; The Fractured Empire</em></p>
 
 <p align="center">With love, from the table ❄️</p>
