@@ -240,6 +240,14 @@ function explainRoadActions(main){
   const b=document.createElement('button');b.className='small secondary';b.type='button';b.textContent=warden?'Review Road Warden: '+warden.name:'Appoint a Road Warden';b.onclick=()=>{ui.tab='intrigue';render();const pos=[...document.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='Court positions');if(pos){const tab=document.querySelector('[data-ax-section-open="'+pos.dataset.axSection+'"]');tab?.click();if(pos.classList.contains('ax-card-collapsed'))pos.querySelector('.ax-card-collapse')?.click();pos.querySelector('[data-appoint=roads]')?.scrollIntoView({block:'center',behavior:'instant'})}};help.after(b);
  }
 }
+function organizeSocieties(main){
+ const body=main?.querySelector('.ax-society-catalogue>.body');if(!body)return;
+ const rows=[...body.querySelectorAll(':scope>.row')];if(!rows.length)return;
+ const controls=document.createElement('div');controls.className='ax-society-controls';const search=document.createElement('input');search.type='search';search.placeholder='Find an institution, realm or purpose';search.setAttribute('aria-label','Search public institutions');controls.append(search);
+ const nav=document.createElement('div');nav.className='ax-society-pages';let page=0;const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');prev.className=next.className='small secondary';prev.textContent='Previous';next.textContent='Next';nav.append(prev,count,next);body.prepend(controls);body.append(nav);
+ const draw=()=>{const q=search.value.trim().toLowerCase(),matches=rows.filter(x=>x.textContent.toLowerCase().includes(q)),max=Math.max(0,Math.ceil(matches.length/8)-1);page=Math.min(max,page);for(const x of rows)x.hidden=!matches.slice(page*8,page*8+8).includes(x);prev.disabled=page===0;next.disabled=page===max;count.textContent=matches.length?'Page '+(page+1)+' of '+(max+1)+' · '+matches.length+' institutions':'No matching public institutions.'};
+ search.oninput=()=>{page=0;draw()};prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};draw();
+}
 function collapsibleInformation(main){
  if(!main||!['court','council','house','roads','intrigue','diplomacy','world','chronicle'].includes(ui.tab))return;
  ui.collapsedSections=ui.collapsedSections||{};const home=S.home||KUL;
@@ -268,7 +276,7 @@ const previous=render;render=function(){
  if(typeof ui!=='undefined'&&['world','house','intrigue'].includes(ui.tab)){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
- explainRoadActions(document.getElementById('main'));
+ explainRoadActions(document.getElementById('main'));organizeSocieties(document.getElementById('main'));
  collapsibleInformation(document.getElementById('main'));
  }
  return result;

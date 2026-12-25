@@ -9,7 +9,7 @@
 const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const clamp=(n,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Math.round(n||0)));
 const key=(a,b)=>[a,b].sort().join('|');
-const LOCAL_RECOGNITION={"kraukr-the-herbalist-healers":{"symposium":1},"jekash-the-unicorn-university":{"symposium":2},"fulwood":{"symposium":2},"kingdom-of-irith-the-hosts-of-history":{"symposium":1},"ewica-the-gourmet-battlefield":{"festival":2,"tournament":1},"fracal-the-pugnacious-dukedom":{"tournament":2},"kutura-the-curse-slayers":{"tournament":1},"xadal-the-beloved-augury":{"symposium":1},"verelin-the-sorcerer-city":{"symposium":2},"saskyar-freeholds-the-monster-hunters":{"hunt":2},"avalon-spring-fae-court":{"tournament":2,"festival":1},"jaadira-the-heroes-rest":{"festival":1},"snowmore-winter-fae-court":{"festival":1,"tournament":1}};
+const LOCAL_RECOGNITION={"kraukr-the-herbalist-healers":{"symposium":1},"jekash-the-unicorn-university":{"symposium":2},"fulwood":{"symposium":2},"kingdom-of-irith-the-hosts-of-history":{"symposium":1},"ewica-the-gourmet-battlefield":{"festival":2,"tournament":1},"fracal-the-pugnacious-dukedom":{"tournament":2},"kutura-the-curse-slayers":{"tournament":1},"xadal-the-beloved-augury":{"symposium":1},"verelin-the-sorcerer-city":{"symposium":2},"saskyar-freeholds-the-monster-hunters":{"hunt":2},"avalon-spring-fae-court":{"tournament":2,"festival":1},"jaadira-the-heroes-rest":{"festival":1},"snowmore-winter-fae-court":{"festival":1,"tournament":1},"jorvurr-the-phoenix-academy":{"symposium":2},"dianor-city-of-songs":{"festival":2},"maxral-the-derby-state":{"tournament":2},"subperro-the-doglands":{"tournament":1}};
 const ACT={
  festival:{title:'Host a feast',cost:12,cooldown:2,skill:'diplomacy',desc:'Build confidence, court fellowship and ties with allies. A quarrel may spoil the gathering.'},
  tournament:{title:'Host a tournament',cost:10,cooldown:2,skill:'martial',desc:'Earn prestige and loyalty through public contests. A mishap may tarnish the occasion.'},
@@ -81,6 +81,7 @@ function quote(w,id,kind,dest,mode,defs,providers,api,turn=w.turn){
  const winter=(turn%4===0),e=tie(w,id,dest);
  q.risk=Math.max(.025,Math.min(.46,.04+d/18500+(winter?.05:0)+Math.max(0,(b.unrest||0)-35)/350+Math.max(0,50-(e?.rel??50))/350+(trait(a,'Bold')?.025:0)-(trait(a,'Cautious')?.03:0)-(guard?.11:0)));
  const law=Road?.passage(w,id,dest,true);if(law?.blocked){q.why='Imperial roads at one endpoint are deliberately barred.';return q}if(law){q.cost+=law.cost;q.duration+=law.delay;q.risk=Math.min(.55,q.risk+law.risk);}
+ const supported=[id,dest].some(x=>['rahad-rohad','sehlen-fortress-of-the-dragon','tuvia-the-unified-chivalric-order-of-the-pegasus'].includes(x)&&(w.actors[x]?.roadLaw?.condition??60)>=45);q.roadEscort=supported&&!law?.closure&&!law?.march?.02:0;if(q.roadEscort)q.risk=Math.max(.025,q.risk-q.roadEscort);
  if(a.gold<q.cost){q.why='Not enough gold for the round trip.';return q}
  q.ok=true;return q;
 }
@@ -274,7 +275,7 @@ function activityHtml(w,id,defs,providers,api,selected={},canAct=true,turn=w.tur
  else trip='<label>Journey <select id="ax-activity-kind">'+TRAVEL.map(k=>'<option value="'+k+'"'+(k===kind?' selected':'')+'>'+e(ACT[k].title)+'</option>').join('')+'</select></label>'+
  '<label>Destination <select id="ax-activity-destination">'+targets.map(t=>'<option value="'+e(t)+'"'+(t===dest?' selected':'')+'>'+e(titleOf(api,defs,t))+'</option>').join('')+'</select></label>'+
  '<label>Retinue <select id="ax-activity-mode"><option value="ordinary"'+(mode==='ordinary'?' selected':'')+'>Ordinary</option><option value="guarded"'+(mode==='guarded'?' selected':'')+'>Guarded (+6 gold, safer)</option></select></label>'+
- '<p>'+e(ACT[kind].desc)+' '+(q.duration?e(q.band+' · '+q.duration+' season(s) per leg · about '+Math.round(q.risk*100)+'% disruption risk per leg. Round trip: '+q.cost+' gold.'):'')+'</p>'+
+ '<p>'+e(ACT[kind].desc)+' '+(q.duration?e(q.band+' · '+q.duration+' season(s) per leg · about '+Math.round(q.risk*100)+'% disruption risk per leg.'+(q.roadEscort?' Local road or relay support reduces journey risk.':'')+' Round trip: '+q.cost+' gold.'):'')+'</p>'+
  '<button data-ax-activity-travel="1"'+(!canAct||!q.ok?' disabled':'')+'>Depart</button>'+(!q.ok?'<p class="note">'+e(q.why)+'</p>':'')+'<p class="note">Choose a journey, destination and retinue, then review the travel time, risk and cost before Depart. Guarded travel costs more but reduces risk. Wars or deteriorating relations can interrupt a tour.</p>';
  const history=x.history.slice(-5).reverse().map(h=>'<p class="note">Season '+h.turn+' · '+e(h.detail)+'</p>').join('');
  return '<section class="card"><h2>Activities and journeys</h2><p class="note">Choose a local undertaking or a journey. Each uses one seasonal action and the quoted gold. Local activities resolve here; travel occupies the ruler for the quoted seasons while the council administers the realm.</p>'+local+'<h3>Travel abroad</h3>'+trip+(history?'<h3>Recent activities</h3>'+history:'')+'</section>';
