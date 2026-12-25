@@ -681,20 +681,20 @@ function eventHtml() {
 function viewCourt() {
   const dis = !canAct() ? "disabled" : "";
   const acts = [
-    ["Hold council", "Every order's favour rises a little.", "holdCouncil"],
-    ["Drill the knights", "15 gold. More knights; Dragoons and Shield approve.", "drill"],
-    ["Host a tournament", "10 gold. Prestige rises; the Dragon approves.", "tournament"],
+    ["Hold council", "Spend one action to raise favour with every governing representative.", "holdCouncil"],
+    ["Drill the knights", "15 gold and one action increase the forces available to your court.", "drill"],
+    ["Host a tournament", "Host a tournament for martial experience and prestige. See Activities and journeys for its current cost.", "tournament"],
     ["Sell horses", "Gain 18 gold.", "sellHorses"],
-    ["Hold a feast", "12 gold. Orders and allies approve.", "feast"]
+    ["Hold a feast", "Hold a festival to support the court and its standing. See Activities and journeys for its current cost.", "feast"]
   ];
   return eventHtml()
   + '<section class="card"><h2>This season: ' + dateLabel() + '</h2>'
   + '<p>' + (S.event ? "Resolve the season's event to continue." : S.election ? "The council is electing a new monarch." : "Actions left: " + S.actionsLeft + ".") + ' Council favour averages ' + councilUnity() + '.</p>'
   + '<div class="actions">'
   + acts.map(([l, d, f]) => '<button data-act="' + f + '" ' + dis + '>' + l + '<small>' + d + '</small></button>').join("")
-  + '<button class="secondary" data-act="endSeason" ' + (S.event || S.election ? "disabled" : "") + '>End the season<small>Move on, even if actions remain. An event follows.</small></button>'
+  + '<button class="secondary" data-act="endSeason" ' + (S.event || S.election ? "disabled" : "") + '>End the season<small>Advance the calendar, resolve seasonal income and upkeep, and let foreign courts act.</small></button>'
   + '</div>'
-  + '<p class="note">Three actions each season. Progress saves automatically in this browser.</p>'
+  + '<p class="note">Most decisions use one seasonal action. End the season to collect income, pay upkeep and advance the other courts. Unused actions help your ruler recover. The game saves automatically in this browser.</p>'
   + '</section>'
   + (S.offers.length ? '<section class="card banner"><h2>Offers waiting</h2>' + offersHtml() + '</section>' : "")
   + '<section class="card"><h2>The ruling house</h2>' + houseSummary() + '</section>'
@@ -726,7 +726,7 @@ function viewCouncil() {
   + S.orders.map(o => '<div class="row"><span><b>' + esc(o.name) + '</b>' + "" + (o.name === "Order of Law" ? ' <span class="tag">answers to the high council</span>' : "") + '<br><span class="note">' + esc(o.motto ? "“" + o.motto + "” · " : "") + esc(o.desc) + '</span>'
       + '<div class="bar"><i style="width:' + o.favour + '%"></i></div></span>'
       + '<span style="text-align:right">' + o.favour + '<br>' + (o.name !== "Order of Law" ? '<button class="small secondary" data-patron="' + esc(o.name) + '" ' + (dis || S.gold < 10 ? "disabled" : "") + '>Patronise (10g)</button>' : "") + '</span></div>').join("")
-  + '<p class="note">The original five formed over Sabran\'s campaign. The Order of Law is recruited from all orders and settles disputes between them. Favour is a game score.</p>'
+  + '<p class="note">The council elects the Knight King. Favour measures political support; weak support endangers the reign and strong support helps a candidate. Use Patronise to strengthen a chosen order or Hold council to improve support across the council. The Order of Law mediates disputes and answers to the high council.</p>'
   + '</section>'
   + '<section class="card"><h2>Succession</h2>'
   + '<p>Kulvarian Bastion is an elected monarchy with a council of representatives of the different knightly orders. When the monarch dies or reaches a certain age, the council elects a new monarch.</p>'
@@ -735,7 +735,7 @@ function viewCouncil() {
   + ranked.map(({ c, s }, i) => '<div class="row"><span>' + (i === 0 ? "★ " : "") + '<b>' + esc(c.name) + '</b><br><span class="note">' + esc(c.order) + (S.backing === c.order ? " · favoured by the crown" : "") + (c.backing ? " · promoted " + c.backing + " time" + (c.backing > 1 ? "s" : "") : "") + '</span>'
       + '<div class="bar"><i style="width:' + Math.min(100, s) + '%"></i></div></span>'
       + '<span style="text-align:right">Support ' + s + '<br><span class="btnrow"><button class="small" data-back="' + esc(c.order) + '" ' + (dis || S.backing === c.order ? "disabled" : "") + '>Favour</button><button class="small secondary" data-promote="' + esc(c.order) + '" ' + (dis || S.gold < 6 ? "disabled" : "") + '>Promote (6g)</button></span></span></div>').join("")
-  + '<p class="note">Candidates are champions put forward by the orders, not heirs. Support combines the order\'s favour, your favour, and promotion.</p>'
+  + '<p class="note">Candidates represent the knightly orders, not hereditary heirs. Support reflects order favour, the crown’s endorsement and promotions. Use Favour or Promote before the next election; the council then judges the candidates.</p>'
   + '<h3>Reigns so far</h3>'
   + S.reigns.map(r => '<div class="row"><span>' + esc(r.name) + '<br><span class="note">' + esc(r.how) + '</span></span><span>Year ' + r.from + (r.to ? " to " + r.to : " onward") + '</span></div>').join("")
   + '<div class="btnrow"><button class="secondary small" data-act="abdicate" ' + (S.election ? "disabled" : "") + '>Have the monarch step down and call an election</button></div>'
@@ -781,7 +781,7 @@ function viewDiplomacy() {
   + '<select id="dipFilter">' + [["known","Known realms"],["all","All realms"],["allies","Allies"],["rivals","Rivals"],["ties","Marriage ties"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.dipFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
   + '<span class="note" style="align-self:center">' + list.length + ' shown</span>'
   + '</div>'
-  + '<p class="note">Known realms are those tied to the Bastion, plus any you contact. Relations run 0 to 100. Sending an envoy costs ' + RULES.envoyCost + ' gold and one action. Alliances are likely once relations are warm; betrothals need relations of ' + RULES.pactThreshold + ' or more and no rivalry.</p>'
+  + '<p class="note">Your known realms include established contacts and courts you have approached. Relations run from 0 to 100. Use Envoy to establish contact and improve relations for ' + RULES.envoyCost + ' gold and one action. Select Ally when relations are warm; acceptance also depends on prestige. Betrothal requires relations of ' + RULES.pactThreshold + ' or more, no rivalry and an unmarried ruler; complete the wedding under House.</p>'
   + (list.map(c => { const r = realm(c.id); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(r.ruler || "ruler not recorded") + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
         + '<div class="bar"><i style="width:' + r.rel + '%"></i></div></span>'
       + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
@@ -854,8 +854,8 @@ function viewMap() {
   const groups = [...new Set(COUNTRIES.map(c => c.group))];
   return '<section class="card">'
     + '<h2>Map of the Fractured Empire</h2>'
-    + '<div class="mapbox" id="mapbox"><div><b>The map will go here</b><br><span class="note" style="color:inherit">When you provide the map of Axran, it can be placed in this panel. Until then the game is fully playable from the lists, and no borders or positions are guessed.</span></div></div>'
-    + '<p class="note">There is no map yet, so realms are listed by contributor, not by location. ★ marks an ally.</p>'
+    + '<div class="mapbox" id="mapbox"><div><b>Political map</b><br><span class="note" style="color:inherit">When you provide the map of Axran, it can be placed in this panel. Until then the game is fully playable from the lists, and no borders or positions are guessed.</span></div></div>'
+    + '<p class="note">Browse the realm list or open Map to locate its territory. A star marks an ally.</p>'
   + '</section>'
   + groups.map(g => '<section class="card"><h3>' + esc(g) + ' (' + COUNTRIES.filter(c => c.group === g).length + ')</h3><div class="chips">'
     + COUNTRIES.filter(c => c.group === g).map(c => '<button data-goto="' + c.id + '">' + esc(c.name) + (c.id !== KUL && realm(c.id).ally ? " ★" : "") + '</button>').join("")
@@ -870,7 +870,7 @@ function viewChronicle() {
   return '<section class="card"><h2>Chronicle</h2><div id="log">' + logHtml() + '</div></section>'
   + '<section class="card"><h2>Game options</h2>'
     + '<div class="btnrow"><button class="secondary" data-act="exportSave">Copy save text</button><button class="secondary" data-act="newGame">Start a new game</button></div>'
-    + '<p class="note">The game saves automatically in this browser. Starting a new game erases the current save.</p>'
+    + '<p class="note">The game keeps the latest autosave in this browser. Open Game menu to save a named reign, download a portable file, start another campaign or load a previous one.</p>'
     + '<textarea id="saveText" style="width:100%;height:80px;margin-top:6px" placeholder="Save text appears here; paste a save and press Load"></textarea>'
     + '<div class="btnrow"><button class="secondary small" data-act="importSave">Load pasted save</button></div>'
   + '</section>'
@@ -976,10 +976,10 @@ function personLine(p) {
 
 /* ---------- state ---------- */
 const POSITIONS = [
-  ["marshal", "Marshal of the Orders", "Leads the Bastion's knights. Martial skill helps drills and disputes."],
-  ["envoy", "Envoy-Captain of the Outriders", "Leads envoys and escorts abroad, as the Bastion Outriders escort visiting nobles and diplomats. Diplomacy helps."],
-  ["steward", "Steward of the Treasury", "Looks after gold, horses and upkeep. Stewardship helps income."],
-  ["raven", "Whisper-Master", "Keeps the court's ears open, in the manner of the Raven scouts. Intrigue helps schemes."],
+  ["marshal", "Marshal of the Orders", "Commands your forces. High martial skill improves drills and shows of force in border disputes."],
+  ["envoy", "Envoy-Captain of the Outriders", "Conducts diplomatic missions. High diplomacy improves envoys and negotiations over border disputes."],
+  ["steward", "Steward of the Treasury", "Manages the treasury. High stewardship improves income."],
+  ["raven", "Whisper-Master", "Oversees the court’s intelligence network. High intrigue improves the chance of successful schemes."],
   ["roads", "Road Warden", "Sees to the upkeep and safety of the Bastion's roads. Stewardship helps the roads."]
 ];
 
@@ -1141,11 +1141,11 @@ function settleTollDispute() {
 
 /* ---------- intrigue ---------- */
 const SCHEMES = {
-  secrets: { name: "Gather secrets", seasons: 2, base: 0.55, desc: "Whisper-work to collect compromising knowledge. Success gives secrets." },
+  secrets: { name: "Gather secrets", seasons: 2, base: 0.55, desc: "Collect compromising knowledge. A successful inquiry grants secrets for later court schemes." },
   sway: { name: "Sway a council order", seasons: 2, base: 0.5, desc: "Quiet persuasion of one order's council representative. Needs 1 secret, or works at lower odds." },
-  spread: { name: "Spread a rumour", seasons: 2, base: 0.55, desc: "Loose a rumour about another realm's court to weaken its standing with others, or about a council order." },
-  suppress: { name: "Suppress a rumour", seasons: 1, base: 0.6, desc: "Quiet a rumour that hurts the Bastion." },
-  uncover: { name: "Uncover a plot", seasons: 2, base: 0.5, desc: "Look for schemers at court. Lowers suspicion and can expose a plot." },
+  spread: { name: "Spread a rumour", seasons: 2, base: 0.55, desc: "Spread a rumour about another court to lower its relations with you, or about a council representative to reduce their favour." },
+  suppress: { name: "Suppress a rumour", seasons: 1, base: 0.6, desc: "Suppress damaging gossip. Success raises prestige and reduces suspicion." },
+  uncover: { name: "Uncover a plot", seasons: 2, base: 0.5, desc: "Investigate threats at your court; success reduces suspicion and may produce a secret." },
   assassins: { name: "Look into the whispered knight-assassins", seasons: 3, base: 0.35, desc: "A discreet inquiry into the taboo whispers. It can only ever turn up rumours." }
 };
 function schemeChance(sc) {
@@ -1800,7 +1800,7 @@ function viewMap() {
     + '<span class="note">Drag to pan. Scroll, pinch or use + and − to zoom.</span>'
     + '</div>'
     + '<div class="mapframe"><div class="mapview" id="mapview"><img id="mapimg" src="' + MAP_SRC_V3 + '" width="' + MAP_W_V3 + '" height="' + MAP_H_V3 + '" alt="Political map of Axran with realm labels" draggable="false"></div></div>'
-    + '<p class="note">The World Map page from the campaign\'s Roll20 archive: the political map with its own labels. Drag to look around.</p>'
+    + '<p class="note">The map shows the current political geography. Drag to pan, zoom to inspect a region, and select a territory to open its realm record.</p>'
   + '</section>'
   + groups.map(g => '<section class="card"><h3>' + esc(g) + ' (' + COUNTRIES.filter(c => c.group === g).length + ')</h3><div class="chips">'
     + COUNTRIES.filter(c => c.group === g).map(c => '<button data-goto="' + c.id + '">' + esc(c.name) + (c.id !== KUL && realm(c.id).ally ? " ★" : "") + '</button>').join("")
@@ -1915,7 +1915,7 @@ function viewRoads() {
   return h;
 }
 function disputesHtml() {
-  if (!S.disputes.length) return '<section class="card"><h2>Border disputes</h2><p class="note">No border disputes right now. Disputes can arise with rivals or realms on poor terms.</p></section>';
+  if (!S.disputes.length) return '<section class="card"><h2>Border disputes</h2><p class="note">No border disputes are open. Rivalry and poor relations can lead to disputes; use Diplomacy to improve relations or review alliances.</p></section>';
   const dis = disAttr();
   return '<section class="card"><h2>Border disputes</h2>' + S.disputes.map((d, i) => '<div class="scheme"><b>' + esc(BY_ID[d.realm].name) + '</b> <span class="note">season ' + (d.seasons + 1) + ' of the dispute</span>'
     + '<div class="btnrow"><button class="small" data-dispute="' + i + ':negotiate" ' + dis + '>Negotiate (8g)</button>'
@@ -1941,7 +1941,7 @@ function viewIntrigue() {
     + '<div class="mini"><b>' + S.suspicion + '</b><span>Suspicion</span></div>'
     + '<div class="mini"><b>' + skill(S.ruler, "intrigue") + '</b><span>Monarch\'s intrigue</span></div>'
     + '</div>'
-    + '<p class="note">Schemes take seasons, can succeed or fail, and can be discovered. The court can run two at once. Starting a scheme uses one action.</p>'
+    + '<p class="note">Court schemes take one action to begin and resolve after the listed seasons. Two can run at once; exposure raises suspicion and costs prestige or favour. Compare the shown chances, then select Begin beside a scheme. A Whisper-Master with strong intrigue improves your odds.</p>'
     + (S.schemes.length ? '<h4 class="sub">Underway</h4>' + S.schemes.map((sc, i) => '<div class="scheme"><b>' + esc(SCHEMES[sc.kind].name) + '</b>' + (sc.target ? " · " + esc(schemeTargetName(sc)) : "")
         + '<br><span class="note">' + sc.left + ' season' + (sc.left === 1 ? "" : "s") + ' left · chance of success about ' + pct(schemeChance(sc)) + ' · chance of discovery each season about ' + pct(discoverChance(sc)) + '</span>'
         + '<div class="btnrow"><button class="small secondary" data-cancel-scheme="' + i + '">Call off</button></div></div>').join("") : "")
@@ -1956,7 +1956,7 @@ function viewIntrigue() {
 function positionsHtml() {
   const dis = disAttr();
   const cands = positionCandidates();
-  return '<section class="card"><h2>Court positions</h2>'
+  return '<section class="card"><h2>Court positions</h2><p class="note">Office holders contribute their skills to specific court duties. Choose an eligible adult or a new courtier beside an office and select Appoint; replacing or dismissing a holder costs one action. Invite a courtier for 4 gold and one action to expand the pool.</p>'
     + POSITIONS.map(([k, name, desc]) => {
       const p = S.positions[k];
       return '<div class="row"><span><b>' + esc(name) + '</b><br><span class="note">' + esc(desc) + '</span>'
@@ -1989,7 +1989,7 @@ function memberCard(p, kind, i) {
   if (p.marriedAway) tags.push("married into " + shortName(BY_ID[p.marriedAway]));
   let h = '<div class="scheme">' + personLine(p) + '<br><span class="note">Age ' + age + (kind === "sibling" ? " · sibling of the house" : kind === "ward" ? " · ward" + (p.from ? " from " + esc(shortName(BY_ID[p.from])) : "") : " · child of the house") + '</span>'
     + (tags.length ? ' ' + tags.map(t => '<span class="pill">' + esc(t) + '</span>').join("") : "");
-  if (!adult) h += '<br><span class="note">Not yet of age ('+axPoliticalAge(p)+').</span>';
+  if (!adult) h += '<br><span class="note">Not yet eligible for marriage or office (adult age '+axPoliticalAge(p)+').</span>';
   else if (!p.marriedAway) {
     h += '<div class="btnrow">';
     if (!p.knight) h += '<select class="inline" data-order-for="' + kind + ':' + i + '">' + orders.map(o => '<option>' + esc(o) + '</option>').join("") + '</select><button class="small" data-knight="' + kind + ':' + i + '" ' + dis + '>Place with an order</button>';
@@ -2002,13 +2002,13 @@ function memberCard(p, kind, i) {
 }
 function houseV3Html() {
   const h = S.house;
-  let out = '<section class="card"><h2>The ruling house</h2>';
+  let out = '<section class="card"><h2>The ruling house</h2><p class="note">Adults can hold court offices and marry into other ruling families. Ancestry determines adulthood. To arrange a marriage, select a known court beside an eligible family member; good relations matter. Review the succession law in Council before choosing an heir.</p>';
   out += '<p>' + personLine(S.ruler) + '</p>';
   if (h.spouse && h.spouse.name) out += '<p>Spouse: ' + personLine(h.spouse) + (h.spouse.realm && BY_ID[h.spouse.realm] ? ' <span class="note">of ' + esc(shortName(BY_ID[h.spouse.realm])) + '</span>' : "") + '</p>';
   out += '<h4 class="sub">Children</h4>' + (h.children.length ? h.children.map((p, i) => memberCard(p, "child", i)).join("") : '<p class="note">No children yet.</p>');
   const sibs = h.siblings || [];
   const nKids = h.children.length;
-  out += '<h4 class="sub">Siblings of the monarch</h4>' + (sibs.length ? sibs.map((p, i) => memberCard(p, "sibling", nKids + i)).join("") : '<p class="note">No siblings recorded for this monarch.</p>');
+  out += '<h4 class="sub">Siblings of the monarch</h4>' + (sibs.length ? sibs.map((p, i) => memberCard(p, "sibling", nKids + i)).join("") : '<p class="note">No siblings are recorded for this ruler.</p>');
   if(h.kin?.length)out += '<h4 class="sub">Other recorded dynastic kin</h4>'+h.kin.map(p=>'<p>'+personLine(p)+' <span class="note">'+esc(p.role||"Collateral kin")+'</span></p>').join("");
   out += '<h4 class="sub">Wards</h4>' + (S.wards.length ? S.wards.map((p, i) => memberCard(p, "ward", i)).join("") : '<p class="note">No wards at court.</p>');
   out += '<div class="btnrow"><button class="small secondary" data-ward="1" ' + (disAttr() || (S.gold < 5 || S.wards.length >= 3 ? " disabled" : "")) + '>Take a ward (5 gold)</button></div>';

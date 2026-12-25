@@ -217,61 +217,103 @@ function appointHeir(w,id,pid,defs,ageProfile){
  if(!p)return {ok:false,why:'Choose an eligible adult of this court.'};
  a.house.appointed=p.id;a.house.heir=p.id;return {ok:true,detail:p.name+' was formally designated as successor.'};
 }
+/* Existing ambitions, split between present-reign work and generational projects. */
 const GOALS={
- continuity:{name:'Preserve the lineage',text:'Have the reigning lineage retain the throne through a lawful succession.',reward:12},
- marriage:{name:'Strengthen family ties',text:'Establish a new marriage with a real person of a foreign ruling house.',reward:8},
- claim:{name:'Expand the family’s rights',text:'Secure a new blood claim abroad, or acquire a foreign title by inheritance.',reward:10},
- estates:{name:'Build the family’s estate',text:'Raise the realm’s developed holdings by two levels while the lineage rules.',reward:8}
+ wealth:{name:'Build a solvent treasury',text:'Increase the actual treasury by 30 gold and clear arrears.',reward:7,scope:'reign'},
+ learning:{name:'Cultivate personal mastery',text:'Gain two actual ruler skill levels through practice and learning.',reward:7,scope:'reign'},
+ alliance:{name:'Forge a lasting alliance',text:'Secure a new formal alliance not held when this ambition began.',reward:8,scope:'reign'},
+ roads:{name:'Keep the roads open',text:'Maintain an open road network in good condition for four consecutive seasons.',reward:7,scope:'reign'},
+ estates:{name:'Develop the realm',text:'Add two levels to actual realm holdings.',reward:8,scope:'reign'},
+ mines:{name:'Develop the mineral district',text:'Add one level to the documented mineral district.',reward:7,scope:'reign'},
+ continuity:{name:'Preserve the lineage',text:'Have the reigning lineage retain the throne through a lawful succession.',reward:12,scope:'generation'},
+ marriage:{name:'Strengthen family ties',text:'Establish a new marriage with a real person of a foreign ruling house.',reward:8,scope:'generation'},
+ claim:{name:'Expand family rights',text:'Secure a new blood claim abroad, or acquire a foreign title by inheritance.',reward:10,scope:'generation'}
 };
 const holdingTotal=a=>Object.values(a.holdings||{}).reduce((n,v)=>n+(Number(v)||0),0);
+const skillsTotal=a=>['diplomacy','martial','stewardship','intrigue'].reduce((n,k)=>n+(Number(a.ruler?.skills?.[k])||4),0);
+const alliesFor=(w,a)=>Object.values(w.ties||{}).filter(e=>e.ally&&(e.a===a.id||e.b===a.id)).map(e=>e.a===a.id?e.b:e.a).filter(id=>w.actors[id]?.active).sort();
+const getRoadAmbition=()=>typeof module==='object'&&module.exports?require('./road-law.js'):globalThis.AxranRoadLaw;
+function roadCondition(a){return Math.max(0,Math.min(100,Number(a.roadLaw?.condition??60)));}
+function roadEligible(w,a,defs){const RoadAmbition=getRoadAmbition();if(!RoadAmbition)return false;return RoadAmbition.quote(w,a.id,'repair',null,defs,{},w.turn).why!=='No active Axran court.';}
 function tiesFor(w,a){
  const ids=new Set(),people=[a.ruler,...ownedKin(a)].filter(alive);
- // Actual partners, not mere diplomatic pact status.
  for(const p of people){const d=p.partner&&findPerson(w,p.partner);if(d&&d.actor.id!==a.id&&alive(d.person))ids.add(p.id+'>'+d.person.id);}
  return [...ids];
 }
+function goalCompleted(a,k){const g=GOALS[k];return a.dynasty.completed.some(x=>x.kind===k&&(g.scope==='generation'?x.lineage===a.dynasty.lineage:x.ruler?x.ruler===a.ruler.id:x.lineage===a.dynasty.lineage));}
+function eligibility(w,a,k,defs,ageProfile){
+ if(!a?.active||!a.ruler||!GOALS[k])return 'No active realm.';
+ const c=defs[a.id]||{},g=G?.profile(c),ap=ageProfile?.(a.ruler.ancestry),l=law(c),fixed=!!(a.ruler.ageless||ap?.noNaturalDeath||g?.fixed),family=G?.familyAllowed(a,c)??['hereditary','appointed'].includes(l);
+ if(k==='wealth')return '';
+ if(k==='learning'&&skillsTotal(a)>46)return 'The ruler is already close to mastery in every skill.';
+ if(k==='alliance'&&!Object.values(w.actors).some(b=>b.active&&b.id!==a.id&&!alliesFor(w,a).includes(b.id)))return 'No eligible unallied court remains.';
+ if(k==='roads'&&!roadEligible(w,a,defs))return 'Imperial road law does not govern this realm.';
+ if(k==='estates'&&holdingTotal(a)>=(20+(a.holdings?.mine!=null?3:0))-1)return 'No room for two additional holding levels.';
+ if(k==='mines'&&(a.holdings?.mine==null||a.holdings.mine>=3))return 'Requires an undeveloped documented mineral district.';
+ if(k==='continuity'&&(fixed||!['hereditary','appointed'].includes(l)))return fixed?'This ruler has no ordinary succession horizon.':'This office does not pass by lineage.';
+ if(k==='claim'&&(l!=='hereditary'||fixed))return 'Requires a hereditary lineage capable of transmitting claims.';
+ if(k==='marriage'&&(!family||(fixed&&!ownedKin(a).length)))return 'This office or household has no eligible family project.';
+ return '';
+}
 function autoAmbition(w,a,defs){
  if(!a.ruler||a.dynasty.ambition)return;
- const eligible=Object.keys(GOALS).filter(k=>!a.dynasty.completed.some(x=>x.lineage===a.dynasty.lineage&&x.kind===k));
- if(!eligible.length)return;
- const traits=a.ruler.traits||[];
- const prefs=traits.includes('Ambitious')?['claim','continuity','estates','marriage']:traits.includes('Gregarious')?['marriage','continuity','estates','claim']:traits.includes('Diligent')?['estates','continuity','marriage','claim']:['continuity','marriage','estates','claim'];
- chooseAmbition(w,a.id,prefs.find(k=>eligible.includes(k)),defs,w.turn);
+ const traits=a.ruler.traits||[],g=G?.profile(defs[a.id]||{}),prefs=traits.includes('Ambitious')?['alliance','estates','wealth','learning','roads','mines','claim','continuity','marriage']:traits.includes('Gregarious')?['alliance','learning','wealth','estates','roads','mines','marriage','continuity','claim']:traits.includes('Diligent')?['estates','mines','learning','roads','wealth','alliance','continuity','marriage','claim']:g?.cat==='merchant'?['wealth','alliance','estates','mines','learning','roads','marriage','continuity','claim']:['wealth','estates','roads','learning','alliance','mines','continuity','marriage','claim'];
+ const k=prefs.find(k=>!goalCompleted(a,k)&&!eligibility(w,a,k,defs));if(k)chooseAmbition(w,a.id,k,defs,w.turn);
 }
-function chooseAmbition(w,id,kind,defs,turn=w.turn){
- const a=w.actors[id],d=a?.dynasty;if(!a?.active||!d||!GOALS[kind])return {ok:false,why:'No valid dynastic project.'};
- if(d.ambition?.kind===kind)return {ok:false,why:'That dynastic project is already underway.'};
- if(d.completed.some(x=>x.lineage===d.lineage&&x.kind===kind))return {ok:false,why:'This lineage has already achieved that ambition.'};
- d.ambition={kind,lineage:d.lineage,started:turn,baseline:{reigns:a.reigns||0,ties:tiesFor(w,a),claims:claimTargets(w,a.id,defs),holdings:holdingTotal(a),inheritances:d.history.filter(x=>/Inherited /.test(x.how)).length}};
- return {ok:true,detail:GOALS[kind].name+' became the ruling family’s ambition.'};
+function chooseAmbition(w,id,kind,defs,turn=w.turn,ageProfile){
+ const a=w.actors[id],d=a?.dynasty;if(!a?.active||!d||!GOALS[kind])return {ok:false,why:'No valid ambition.'};
+ if(d.ambition?.kind===kind)return {ok:false,why:'That ambition is already underway.'};
+ const blocked=eligibility(w,a,kind,defs,ageProfile);if(blocked)return {ok:false,why:blocked};
+ if(goalCompleted(a,kind))return {ok:false,why:'This ambition was already achieved within its applicable reign or lineage.'};
+ const scope=GOALS[kind].scope;
+ d.ambition={kind,scope,lineage:d.lineage,ruler:a.ruler.id,started:turn,baseline:{reigns:a.reigns||0,ties:tiesFor(w,a),claims:claimTargets(w,a.id,defs),holdings:holdingTotal(a),inheritances:d.history.filter(x=>/Inherited /.test(x.how)).length,gold:a.gold||0,skills:skillsTotal(a),allies:alliesFor(w,a),road:roadCondition(a),mine:a.holdings?.mine||0},roadStreak:0,lastObservation:turn};
+ return {ok:true,detail:GOALS[kind].name+' became the '+(scope==='generation'?'lineage':'present reign')+' ambition.'};
 }
+function migrateAmbition(a){const x=a.dynasty?.ambition;if(!x||!GOALS[x.kind])return x;if(!x.scope){x.scope=GOALS[x.kind].scope;x.ruler=a.ruler.id;x.lastObservation=x.started||0;}return x;}
 function progress(w,a,defs){
- const x=a.dynasty?.ambition;if(!x||!GOALS[x.kind])return {done:false,text:'No dynastic ambition selected.'};
- const base=x.baseline||{},same=x.lineage===a.dynasty.lineage;
- if(!same)return {done:false,text:'A different family now occupies the throne.'};
- if(x.kind==='continuity')return {done:(a.reigns||0)>(base.reigns||0),text:law(defs[a.id])==='hereditary'?'Await a lawful succession within this lineage.':'Secure a lawful election or designation within this lineage.'};
- if(x.kind==='marriage'){const n=tiesFor(w,a).filter(k=>!(base.ties||[]).includes(k)).length;return {done:n>=1,text:n+'/1 new foreign family marriage'};}
- if(x.kind==='claim'){const n=claimTargets(w,a.id,defs).filter(k=>!(base.claims||[]).includes(k)&&claimBasis(w,a.id,k,defs)?.startsWith('Inherited blood')).length;const entered= a.dynasty.history.filter(h=>/Inherited /.test(h.how)).length>(base.inheritances||0);return {done:n>0||entered,text:Math.min(1,n+(entered?1:0))+'/1 new inherited title or blood claim'};}
- const n=Math.max(0,holdingTotal(a)-(base.holdings||0));return {done:n>=2,text:Math.min(n,2)+'/2 additional holding levels'};
+ const x=migrateAmbition(a);if(!x||!GOALS[x.kind])return {done:false,text:'No ambition selected.'};
+ const base=x.baseline||{},same=x.scope==='reign'?x.ruler===a.ruler.id:x.lineage===a.dynasty.lineage;
+ if(!same)return {done:false,text:'The ambition belonged to the previous reign or lineage.'};
+ const later=w.turn>x.started;
+ if(x.kind==='continuity')return {done:later&&(a.reigns||0)>(base.reigns||0),text:'Long horizon: await a lawful succession within this lineage.'};
+ if(x.kind==='marriage'){const n=tiesFor(w,a).filter(k=>!(base.ties||[]).includes(k)).length;const ages=(a.house?.children||[]).filter(alive).map(p=>p.age).sort((x,y)=>y-x);return {done:later&&n>=1,text:n+'/1 new foreign family marriage'+(ages.length?' · eldest child age '+ages[0]:'')};}
+ if(x.kind==='claim'){const n=claimTargets(w,a.id,defs).filter(k=>!(base.claims||[]).includes(k)&&claimBasis(w,a.id,k,defs)?.startsWith('Inherited blood')).length;const entered=a.dynasty.history.filter(h=>/Inherited /.test(h.how)).length>(base.inheritances||0);return {done:later&&(n>0||entered),text:Math.min(1,n+(entered?1:0))+'/1 new inherited title or blood claim'};}
+ if(x.kind==='wealth'){const n=Math.max(0,(a.gold||0)-(base.gold||0)),arrears=a.arrears||0;return {done:later&&n>=30&&!arrears,text:Math.min(30,n)+'/30 additional treasury gold · '+arrears+' arrears'};}
+ if(x.kind==='learning'){const n=Math.max(0,skillsTotal(a)-(base.skills||0));return {done:later&&n>=2,text:Math.min(n,2)+'/2 additional ruler skill levels'};}
+ if(x.kind==='alliance'){const n=alliesFor(w,a).filter(id=>!(base.allies||[]).includes(id)).length;return {done:later&&n>=1,text:Math.min(1,n)+'/1 new active alliance'};}
+ if(x.kind==='roads')return {done:later&&(x.roadStreak||0)>=4&&roadCondition(a)>=75&&!a.roadLaw?.barred,text:(x.roadStreak||0)+'/4 consecutive open seasons at condition 75+ · current '+roadCondition(a)+(a.roadLaw?.barred?' (barred)':' (open)')};
+ if(x.kind==='mines'){const n=Math.max(0,(a.holdings?.mine||0)-(base.mine||0));return {done:later&&n>=1,text:Math.min(n,1)+'/1 additional mineral district level'};}
+ const n=Math.max(0,holdingTotal(a)-(base.holdings||0));return {done:later&&n>=2,text:Math.min(n,2)+'/2 additional holding levels'};
 }
 function advanceAmbition(w,a,defs,record){
  if(!a.dynasty)return;
  if(!a.dynasty.ambition){if(a.id!==w.home)autoAmbition(w,a,defs);return;}
- const x=a.dynasty.ambition;
- if(x.lineage!==a.dynasty.lineage){a.dynasty.ambition=null;return;}
+ const x=migrateAmbition(a);
+ if(!GOALS[x.kind]||(x.scope==='reign'?x.ruler!==a.ruler.id:x.lineage!==a.dynasty.lineage)){a.dynasty.ambition=null;return;}
+ if(x.kind==='roads'&&w.turn>x.started&&x.lastObservation!==w.turn){
+ const good=roadCondition(a)>=75&&!a.roadLaw?.barred;
+ x.roadStreak=good?(x.lastObservation===w.turn-1?(x.roadStreak||0)+1:1):0;
+ x.lastObservation=w.turn;
+ }
  if(!progress(w,a,defs).done)return;
  const g=GOALS[x.kind];a.prestige=(a.prestige||0)+g.reward;a.legitimacy=cap((a.legitimacy||0)+4);
- a.dynasty.completed.push({kind:x.kind,lineage:x.lineage,turn:w.turn});trim(a.dynasty.completed,32);
- a.dynasty.ambition=null;record?.(w,w.turn,a.id,'dynastic ambition',null,label(defs,a.id)+' achieved a dynastic ambition: '+g.name+'. Prestige +'+g.reward+'.',true);
+ a.dynasty.completed.push({kind:x.kind,lineage:x.lineage,ruler:x.ruler,scope:x.scope,turn:w.turn});trim(a.dynasty.completed,64);
+ a.dynasty.ambition=null;record?.(w,w.turn,a.id,'dynastic ambition',null,label(defs,a.id)+' achieved '+g.name+'. Prestige +'+g.reward+'.',true);
 }
+function observeAmbitions(w,defs,record){for(const a of Object.values(w.actors||{}))if(a.active&&a.ruler&&a.dynasty?.ambition?.scope==='reign')advanceAmbition(w,a,defs,record);}
 function biasScores(a,scores){
  const x=a?.dynasty?.ambition?.kind;if(!x)return scores;
  if(x==='marriage'){scores.envoy=(scores.envoy||0)*1.25;scores.alliance=(scores.alliance||0)*1.4;scores.betrothal=(scores.betrothal||0)*2;scores.wedding=(scores.wedding||0)*2;}
  else if(x==='claim'){scores.betrothal=(scores.betrothal||0)*1.35;scores.wedding=(scores.wedding||0)*1.35;scores.war=(scores.war||0)*1.25;}
  else if(x==='continuity')scores.council=(scores.council||0)*1.35;
- else if(x==='estates')scores.invest=(scores.invest||0)*1.6;
+ else if(x==='estates'||x==='mines')scores.invest=(scores.invest||0)*1.6;
+ else if(x==='wealth'){scores.trade=(scores.trade||0)*1.5;scores.invest=(scores.invest||0)*.65;scores.drill=(scores.drill||0)*.75;}
+ else if(x==='learning'){scores.study=(scores.study||0)*1.5;scores.symposium=(scores.symposium||0)*1.5;}
+ else if(x==='alliance'){scores.envoy=(scores.envoy||0)*1.6;scores.alliance=(scores.alliance||0)*1.8;}
+ else if(x==='roads'&&!a.roadLaw?.barred&&roadCondition(a)<85&&a.gold>=24)scores.roadRepair=Math.max(scores.roadRepair||0,1.7);
  return scores;
 }
+
 function year(w,defs,home,record,ageProfile){
  ensure(w,defs);
  const living=new Set(Object.values(w.actors||{}).flatMap(a=>roleList(a).filter(alive).map(p=>p.id)));
@@ -406,9 +448,10 @@ function card(w,home,defs,esc,canAct=true,ageProfile){
  const d=a.dynasty,l=law(defs[home]),x=d.ambition;
  const next=l==='hereditary'?(directHeirs(a)[0]||a.house.siblings?.[0]):l==='appointed'?[...ownedKin(a),...(a.council||[])].find(p=>p.id===a.house.appointed):null;
  const family=[a.ruler,...ownedKin(a)].filter(alive),claimRows=claimTargets(w,home,defs).map(id=>'<div class="row"><span>'+esc(label(defs,id))+'<br><small>'+esc(claimBasis(w,home,id,defs))+'</small></span><span>Available in campaigns</span></div>').join('');
- const projects=Object.entries(GOALS).map(([k,g])=>'<div class="row"><span><b>'+esc(g.name)+'</b><br><span class="note">'+esc(g.text)+' · '+g.reward+' prestige</span></span><button class="small" data-ax-dynasty="'+k+'"'+(!canAct||x?.kind===k||d.completed.some(z=>z.lineage===d.lineage&&z.kind===k)?' disabled':'')+'>'+(x?.kind===k?'Underway':d.completed.some(z=>z.lineage===d.lineage&&z.kind===k)?'Achieved':'Pursue')+'</button></div>').join('');
+ const makeProjects=scope=>Object.entries(GOALS).filter(([k,g])=>g.scope===scope).map(([k,g])=>{const blocked=eligibility(w,a,k,defs,ageProfile),done=goalCompleted(a,k);return '<div class="row"><span><b>'+esc(g.name)+'</b><br><span class="note">'+esc(g.text)+' · '+g.reward+' prestige'+(blocked?' · '+esc(blocked):'')+'</span></span><button class="small" data-ax-dynasty="'+k+'"'+(!canAct||x?.kind===k||done||blocked?' disabled':'')+'>'+(x?.kind===k?'Underway':done?'Achieved':blocked?'Unavailable':'Pursue')+'</button></div>'}).join('');
+ const projects='<h3>Present reign</h3><p class="note">Practical goals for this ruler or officeholder; no succession required.</p>'+makeProjects('reign')+'<h3>Generational legacy</h3><p class="note">Optional long-horizon projects. For elves and other long-lived peoples, marriage and succession can take generations of human lifetimes.</p>'+makeProjects('generation');
  const heirUi=l==='appointed'?'<label>Designated successor <select data-ax-heir-select>'+[...ownedKin(a),...(a.council||[])].filter(p=>adult(p,ageProfile)).map(p=>'<option value="'+esc(p.id)+'"'+(p.id===a.house.appointed?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><button class="small" data-ax-heir-appoint'+(!canAct?' disabled':'')+'>Designate</button>':'';
- return '<section class="card"><h2>Dynastic ambitions</h2><p><b>'+esc(d.founder)+'</b>’s recorded lineage · Generation '+(d.generation||1)+'</p><p>'+esc(defs[home]?.succession?.lore?defs[home].succession.label:G?.profile(defs[home]).title||'Succession')+' · '+(next?'Next in line: '+esc(next.name)+' (age '+next.age+')':l==='hereditary'?'No direct heir recorded; collateral and overseas claims can compete.':l==='appointed'?'A successor must be designated.':'Blood alone confers no right to this office.')+'</p>'+heirUi+'<p class="note">Marriages and descendants shape the house’s future. Each ambition is a single achievement of this lineage.</p>'+(x?'<p><b>Current: '+esc(GOALS[x.kind]?.name||x.kind)+'</b> · '+esc(progress(w,a,defs).text)+'</p>':'<p>Choose an ambition for the ruling house.</p>')+projects+'<h3>Claims of the ruling family</h3>'+(claimRows||'<p class="note">No recognised foreign blood or marital claim is held.</p>')+'<details><summary>Lineage and ruling history</summary><p>'+family.map(p=>esc(p.name)+' · generation '+(p.dynasty?.generation||1)).join('<br>')+'</p>'+d.history.slice(-8).reverse().map(h=>'<p class="note">'+esc(h.name)+' · '+esc(h.how)+' · Season '+h.turn+'</p>').join('')+'</details></section>';
+ return '<section class="card"><h2>Reign &amp; dynastic ambitions</h2><p><b>'+esc(d.founder)+'</b>’s recorded lineage · Generation '+(d.generation||1)+'</p><p>'+esc(defs[home]?.succession?.lore?defs[home].succession.label:G?.profile(defs[home]).title||'Succession')+' · '+(next?'Next in line: '+esc(next.name)+' (age '+next.age+')':l==='hereditary'?'No direct heir recorded; collateral and overseas claims can compete.':l==='appointed'?'A successor must be designated.':'Blood alone confers no right to this office.')+'</p>'+heirUi+'<p class="note">Present-reign ambitions can be achieved by the current ruler. Generational legacy is optional; rewards are earned only from future progress after adoption.</p>'+(x?'<p><b>Current: '+esc(GOALS[x.kind]?.name||x.kind)+'</b> · '+esc(progress(w,a,defs).text)+'</p>':'<p>Choose a current-reign or long-horizon ambition.</p>')+projects+'<h3>Claims of the ruling family</h3>'+(claimRows||'<p class="note">No recognised foreign blood or marital claim is held.</p>')+'<details><summary>Lineage and ruling history</summary><p>'+family.map(p=>esc(p.name)+' · generation '+(p.dynasty?.generation||1)).join('<br>')+'</p>'+d.history.slice(-8).reverse().map(h=>'<p class="note">'+esc(h.name)+' · '+esc(h.how)+' · Season '+h.turn+'</p>').join('')+'</details></section>';
 }
-return {law,ensure,ensureActor,identity,recordChildren,linkMarriage,findPerson,chooseHeir,transferHeir,succession,year,claimBasis,claimTargets,appointHeir,chooseAmbition,progress,advanceAmbition,biasScores,syncLocal,card,GOALS};
+return {law,ensure,ensureActor,identity,recordChildren,linkMarriage,findPerson,chooseHeir,transferHeir,succession,year,claimBasis,claimTargets,appointHeir,chooseAmbition,progress,advanceAmbition,observeAmbitions,eligibility,biasScores,syncLocal,card,GOALS};
 });

@@ -337,7 +337,7 @@
     + '<select id="dipFilter">' + [["known","Known realms"],["all","All realms"],["allies","Allies"],["rivals","Rivals"],["ties","Marriage ties"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.dipFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
     + '<span class="note" style="align-self:center">' + list.length + ' shown</span>'
     + '</div>'
-    + '<p class="note">Known realms are those tied to ' + esc(homeName()) + ', plus any you contact. Relations run 0 to 100. Sending an envoy costs ' + RULES.envoyCost + ' gold and one action. Alliances are likely once relations are warm; betrothals need relations of ' + RULES.pactThreshold + ' or more and no rivalry.</p>'
+    + '<p class="note">Known realms include established contacts and courts you have approached. Relations run from 0 to 100. Use Envoy to improve relations for ' + RULES.envoyCost + ' gold and one action. Select Ally when relations are warm; acceptance also depends on prestige. Betrothal requires relations of ' + RULES.pactThreshold + ' or more, no rivalry and an unmarried ruler; complete the wedding under House.</p>'
     + (list.map(c => { const r = realm(c.id); const who = c.id === KUL ? (r.ruler || "Knight King Matilda the Radiant") : (r.ruler || "ruler not recorded"); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(who) + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
         + '<div class="bar"><i style="width:' + r.rel + '%"></i></div></span>'
       + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
@@ -694,7 +694,7 @@
       + '<div class="m10row"><label class="m10-import">Import save file <input type="file" id="m10-import-file" accept=".json,application/json"></label><button class="m10btn" data-m10="back">Back</button></div>'
       + '<p class="m10msg">' + esc(msg10 || archives10.warning) + '</p></div>';
   }
-  function optionsHtml10(){const D=globalThis.AxranDifficulty,active=menuFrom==="pause"&&S?.world;return '<div class="m10panel"><h2 class="m10h">Options</h2><p class="m10sub">'+(active?'Adjust this campaign’s difficulty. Changes are saved immediately.':'Choose the difficulty for the next campaign.')+'</p>'+D.panel(active?D.read(S.world):D.selection())+'<button class="m10btn primary" data-m10="options-back">Back</button></div>';}
+  function optionsHtml10(){const D=globalThis.AxranDifficulty,active=menuFrom==="pause"&&S?.world;return '<div class="m10panel"><h2 class="m10h">Options</h2><p class="m10sub">'+(active?'Adjust this campaign’s costs, foreign activity and danger. Changes are saved immediately.':'Choose a preset or adjust its sliders for your next campaign.')+'</p>'+D.panel(active?D.read(S.world):D.selection())+'<button class="m10btn primary" data-m10="options-back">Back</button></div>';}
   function campaignSelectHtml10() {
     return '<div class="m10panel"><h2 class="m10h">Choose your campaign</h2><div class="m10rule"><i></i></div>'+globalThis.AxranDifficulty.panel(globalThis.AxranDifficulty.selection(),true)+'<div class="m10list">'
       + '<button class="m10btn primary" data-m10="realm-start">Rule a realm<small>Choose a nation and govern its court through successive reigns.</small></button>'
@@ -716,7 +716,7 @@
   function newGameHtml10(switching) {
     const groups = [...new Set(COUNTRIES.map(c => c.group))];
     return '<div class="m10panel wide"><h2 class="m10h">' + (switching ? "Switch Character" : "New Game") + '</h2><div class="m10rule"><i></i></div>'
-      + '<p class="m10sub">' + (switching ? "Choose the realm whose ruler you will play. The current reign is kept among the saved reigns." : "Choose the realm whose ruler you will play.") + '</p>'
+      + '<p class="m10sub">' + (switching ? "Choose a different playable ruler. Your current reign is archived before the switch; download a save file for a portable backup." : "Select a realm to review its ruler, succession and starting conditions, then choose Start.") + '</p>'
       + '<div class="btnrow"><button class="small secondary" data-m10="realm-map">Choose on the map</button><button class="small secondary" data-m10="realm-roll">Roll a realm</button></div>'
       + '<div class="m10choose"><div>'
       + '<div class="m10filters"><input type="search" id="m10search" placeholder="Search realms or rulers" value="' + esc(pickSearch) + '">'
@@ -759,7 +759,7 @@
     const kv = [["Ruler", who || "No ruler"], ["Capital", c.capital && !/^none$/i.test(c.capital) ? c.capital : ""], ["Government", c.government && !/^none$/i.test(c.government) ? c.government : ""], ["Peoples", c.species], ["Succession", c.succession ? c.succession.label : ""]].filter(x => x[1]);
     const lore = String(c.notes || c.history || "").trim();
     return port + '<h3>' + esc(c.name) + '</h3>'
-      + (c.id === KUL ? '<p class="note" style="margin:0">The customary start.</p>' : "")
+      + (c.id === KUL ? '<p class="note" style="margin:0">The traditional starting court.</p>' : "")
       + '<div class="m10kv">' + kv.map(([a, b]) => '<div>' + a + '</div><div>' + esc(b) + '</div>').join("") + '</div>'
       + (lore ? '<div class="m10lore">' + esc(lore.length > 700 ? lore.slice(0, 697).replace(/\s+\S*$/, "") + "…" : lore) + '</div>' : "")
       + (!who ? '<p class="note" style="margin-top:8px">'+esc(globalThis.AxranWorld?.territoryRule(c)?.kind||'No recorded sovereign')+'. '+esc(globalThis.AxranWorld?.territoryRule(c)?.note||'No throne to take here.')+'</p>' : "");

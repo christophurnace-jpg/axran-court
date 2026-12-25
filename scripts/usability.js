@@ -47,7 +47,7 @@ function decorateTabs(){
   b.textContent=d[0]+suffix;b.title=d[1];b.setAttribute('aria-label',d[1]+suffix);
   if(b.classList.contains('on'))b.setAttribute('aria-current','page');
  }
- const world=tabs.querySelector('[data-world-tab]');if(world){world.textContent='World affairs';world.title='War, economy, development, armies, culture, dynasty and travel';}
+ const world=tabs.querySelector('[data-world-tab]');if(world){world.textContent='World affairs';world.title='War, trade, holdings, armies, culture, dynasty and travel.';}
  const menu=tabs.querySelector('.menu10btn');if(menu){menu.textContent='Game menu';menu.title='Save, load, options or return to title';}
 }
 function visibleRealmIdentity(main){
@@ -100,9 +100,9 @@ function guideCourt(main){
  if(neighbors.length){const n=document.createElement('p');n.className='note';n.textContent='Nearby: '+neighbors.join(', ');root.append(n);}
  for(const [label,fn] of [['Find my realm',()=>globalThis.axranMapDebug.locate(a.id)],['Read my realm profile',()=>{ui.tab='realms';ui.realmFocus=a.id;render();window.scrollTo({top:0});}]]){const b=document.createElement('button');b.type='button';b.className='secondary small';b.textContent=label;b.onclick=fn;mini.append(b);}root.append(mini);
  const links=[
-  ['1. Look after your court',councilUnity()<50?'Council support is low.':'Review support and succession.','council'],
-  ['2. Choose what to pursue',S.gold<upkeep*2?'Treasury is tight; upkeep is '+upkeep+' gold/season.':'Build holdings, train forces, travel or pursue a dynasty ambition.','world'],
-  ['3. Watch your neighbours',S.offers?.length?S.offers.length+' diplomatic offer'+(S.offers.length===1?'':'s')+' waiting.':'Check alliances, rivalries and new opportunities.','diplomacy']
+  ['1. Look after your court',councilUnity()<50?'Council support is low.':'Review political support, office holders and the succession rule.','council'],
+  ['2. Choose what to pursue',S.gold<upkeep*2?'Treasury is tight; upkeep is '+upkeep+' gold/season.':'Open Realm affairs to choose a holding, train forces, trade goods, travel or pursue a dynastic ambition.','world'],
+  ['3. Watch your neighbours',S.offers?.length?S.offers.length+' diplomatic offer'+(S.offers.length===1?'':'s')+' waiting.':'Open Diplomacy to review your relations and respond to foreign offers.','diplomacy']
  ];
  for(const [title,detail,tab] of links){
  const b=document.createElement('button');b.type='button';b.className='ax-season-link secondary';const strong=document.createElement('b');strong.textContent=title;const small=document.createElement('small');small.textContent=detail;b.append(strong,small);b.onclick=()=>{ui.tab=tab;render();window.scrollTo({top:0})};steps.append(b);}

@@ -213,7 +213,7 @@ function create(countries,home,seed,providers,existing=null){
   w.actors[c.id]=a;
  }
  // Refresh geography without resetting existing courts, dynasties, relationships or turn history.
- for(const c of countries){const a=w.actors[c.id];if(!a)continue;Faith?.ensure(a);armyData(a,c);Mount.ensure(a,c);if(providers.map?.[c.id]?.length){const p=providers.map[c.id][0];a.nearby=Object.entries(providers.map).filter(([id])=>id!==c.id&&defs[id]&&validRuler(defs[id])).map(([id,points])=>[id,Math.min(...points.map(q=>Math.hypot(p.x-q.x,p.y-q.y)))]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(([id])=>id);}else a.nearby=[];}
+ for(const c of countries){const a=w.actors[c.id];if(!a)continue;Faith?.ensure(a);armyData(a,c);Mount.ensure(a,c);holdingData(a);if(providers.map?.[c.id]?.length){const p=providers.map[c.id][0];a.nearby=Object.entries(providers.map).filter(([id])=>id!==c.id&&defs[id]&&validRuler(defs[id])).map(([id,points])=>[id,Math.min(...points.map(q=>Math.hypot(p.x-q.x,p.y-q.y)))]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(([id])=>id);}else a.nearby=[];}
  for(const c of countries)for(const b of [...(c.rivals||[]),...(c.friendly||[])])if(defs[b]&&b!==c.id)relation(w,c.id,b,defs);
 w.startingFamilyVersion=SF?.VERSION||1;
 migrateAges(w,countries);G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,r,{role},providers),loyalty:50,resentment:0}));D?.ensure(w,defs);M?.ensure(w,defs);return w;
@@ -704,7 +704,7 @@ function act(w,a,kind,defs,r,home,options={}){
  }else if(kind==='tournament'){
    if(a.gold<10)return false;a.gold-=10;a.prestige+=6;detail=n+' held a public contest.';
  }else if(kind==='invest'){
-   const h=holdingData(a),options=Object.keys(HOLDINGS).filter(k=>(h[k]||0)<holdingLimit(a,k)&&holdingCost(a,k)<=a.gold).map(k=>[k,1+(k==='farm'&&has(a,'agrarian')?2:0)+(k==='market'&&has(a,'mercantile')?2:0)+(k==='fort'&&(has(a,'defensive')||has(a,'militant'))?2:0)+(k==='academy'&&has(a,'arcane')?2:0)+(k==='mine'&&hasMiningDistrict(a)?2:0)]);if(!options.length)return false;const built=buildHolding(w,a.id,weighted(r,options),defs,w.turn);if(!built.ok)return false;a.legitimacy=bounded(a.legitimacy+1);a.unrest=bounded(a.unrest-1);detail=built.detail;kind='holding development';
+   const h=holdingData(a),options=Object.keys(HOLDINGS).filter(k=>(h[k]||0)<holdingLimit(a,k)&&holdingCost(a,k)<=a.gold).map(k=>[k,1+(k==='farm'&&has(a,'agrarian')?2:0)+(k==='market'&&has(a,'mercantile')?2:0)+(k==='fort'&&(has(a,'defensive')||has(a,'militant'))?2:0)+(k==='academy'&&has(a,'arcane')?2:0)+(k==='mine'&&hasMiningDistrict(a)?2:0)+(k==='mine'&&a.dynasty?.ambition?.kind==='mines'?4:0)]);if(!options.length)return false;const built=buildHolding(w,a.id,weighted(r,options),defs,w.turn);if(!built.ok)return false;a.legitimacy=bounded(a.legitimacy+1);a.unrest=bounded(a.unrest-1);detail=built.detail;kind='holding development';
  }else return false;
  C?.courtAction(a,kind,w.turn);
  a.actionsLeft--;a.actionsTaken++;a.counts[kind]=(a.counts[kind]||0)+1;a.lastActions.push({kind,target,detail});
@@ -997,6 +997,7 @@ function step(w,defs,home,turn,providers,options={}){
  const beforeFaith=w.actors[home]?.legitimacy||0;Faith?.tick(w,defs,turn,record);w.culturePlayerFavour=(w.actors[home]?.legitimacy||0)-beforeFaith;
  tributeTick(w,defs,turn);T.tick(w,defs,treatyAPI,turn);
  const a=w.actors[home];if(a?.naming==='refused'){a.unrest=bounded(a.unrest+5);a.legitimacy=bounded(a.legitimacy-3);}
+ D?.observeAmbitions(w,defs,record);
  if(turn%4===0){year(w,defs,home,r,providers);D?.year(w,defs,home,record,ageProfile);if(w.actors[home]?.active)w.governmentPlayerFavour=G?.tickSupport(w.actors[home],defs[home])||0;}
  const societyStart=w.actors[home]?.legitimacy||0;Soc?.tick(w,defs,turn,{rng:r,record});w.culturePlayerFavour=(w.culturePlayerFavour||0)+(w.actors[home]?.legitimacy||0)-societyStart;
  return {notifications:w.notifications.slice(),counts:{...w.counts}};

@@ -275,9 +275,9 @@ function activityHtml(w,id,defs,providers,api,selected={},canAct=true,turn=w.tur
  '<label>Destination <select id="ax-activity-destination">'+targets.map(t=>'<option value="'+e(t)+'"'+(t===dest?' selected':'')+'>'+e(titleOf(api,defs,t))+'</option>').join('')+'</select></label>'+
  '<label>Retinue <select id="ax-activity-mode"><option value="ordinary"'+(mode==='ordinary'?' selected':'')+'>Ordinary</option><option value="guarded"'+(mode==='guarded'?' selected':'')+'>Guarded (+6 gold, safer)</option></select></label>'+
  '<p>'+e(ACT[kind].desc)+' '+(q.duration?e(q.band+' · '+q.duration+' season(s) per leg · about '+Math.round(q.risk*100)+'% disruption risk per leg. Round trip: '+q.cost+' gold.'):'')+'</p>'+
- '<button data-ax-activity-travel="1"'+(!canAct||!q.ok?' disabled':'')+'>Depart</button>'+(!q.ok?'<p class="note">'+e(q.why)+'</p>':'')+'<p class="note">Journey lengths estimate distance from the map, not exact roads. War or deteriorating relations may interrupt a tour. Destinations are drawn from the current realm records.</p>';
+ '<button data-ax-activity-travel="1"'+(!canAct||!q.ok?' disabled':'')+'>Depart</button>'+(!q.ok?'<p class="note">'+e(q.why)+'</p>':'')+'<p class="note">Choose a journey, destination and retinue, then review the travel time, risk and cost before Depart. Guarded travel costs more but reduces risk. Wars or deteriorating relations can interrupt a tour.</p>';
  const history=x.history.slice(-5).reverse().map(h=>'<p class="note">Season '+h.turn+' · '+e(h.detail)+'</p>').join('');
- return '<section class="card"><h2>Activities and journeys</h2><p class="note">Each undertaking uses one seasonal action; the other courts plan their own journeys.</p>'+local+'<h3>Travel abroad</h3>'+trip+(history?'<h3>Recent activities</h3>'+history:'')+'</section>';
+ return '<section class="card"><h2>Activities and journeys</h2><p class="note">Choose a local undertaking or a journey. Each uses one seasonal action and the quoted gold. Local activities resolve here; travel occupies the ruler for the quoted seasons while the council administers the realm.</p>'+local+'<h3>Travel abroad</h3>'+trip+(history?'<h3>Recent activities</h3>'+history:'')+'</section>';
 }
 return {ACT,KINDS,LOCAL,TRAVEL,init,quote,start,outcome,tickWorld,amendScores,planAI,applyPlayerEffects,activityHtml};
 });
