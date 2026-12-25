@@ -14,6 +14,7 @@
 
   /* ---------------- who can hold a throne ---------------- */
   function throneHolder10(c) {
+    if(!c||AxranScope.outside(c.id))return null;
     let r = String(c.ruler || "").trim();
     if (!r) {
       if (/lottery/i.test((c.succession && c.succession.label) || "")) return "The figurehead nobles drawn by lot";
@@ -124,10 +125,12 @@
     await archives10.ready;
     if (!S) return true;
     const slots = readSlots10();
-    const data = JSON.parse(JSON.stringify(S)); data.rng = rngState;
+    const protectedAuto=AxranScope.protectedAuto;
+    const data = JSON.parse(JSON.stringify(protectedAuto||S)); if(!protectedAuto)data.rng = rngState;
+    if(protectedAuto)label="Outside Axran · "+saveSummary10(data).realm;
     // Only identical snapshots are redundant; same turn may contain different decisions.
-    if(slots.some(x=>JSON.stringify(x.data)===JSON.stringify(data)))return true;
-    return await archives10.add({id:"s"+Date.now()+"-"+Math.random().toString(36).slice(2),name:label,savedAt:Date.now(),auto:true,data});
+    if(slots.some(x=>JSON.stringify(x.data)===JSON.stringify(data))){if(protectedAuto)AxranScope.release();return true;}
+    const ok=await archives10.add({id:"s"+Date.now()+"-"+Math.random().toString(36).slice(2),name:label,savedAt:Date.now(),auto:true,data});if(ok&&protectedAuto)AxranScope.release();return ok;
   }
   function validSave10(s) { return s && typeof s === "object" && s.realms && typeof s.realms === "object" && s.ruler; }
   function downloadSave10(data) {
@@ -143,6 +146,7 @@
     try{
       if(file.size>50*1024*1024)throw Error('File too large');
       data=JSON.parse(AxranSaveCodec.unpack(await file.text()));
+      if(AxranScope.blocked(data)){msg10="This reign belongs to a country outside Axran. Keep this file for an older build.";drawMenu10();return;}
       if(!validSave10(data)||!data.ruler.name||!Number.isFinite(Number(data.turn))||(data.home&&!BY_ID[data.home]))throw Error('Not an Axran save');
     }catch(e){msg10="This is not a valid Banners of Axran save file.";drawMenu10();return;}
     if(S&&(!screenAtStart10||readAuto10())&&!await keepCurrent10("Earlier reign · "+shortName(BY_ID[HOME()]))){msg10="Could not archive the current reign. Download it or remove an old saved reign before importing another.";drawMenu10();return;}
@@ -150,6 +154,8 @@
     catch(e){S=old;rngState=oldRng;msg10="This reign could not be opened. Your current reign was retained.";drawMenu10();}
   }
   function adoptSave10(s) {
+    if(AxranScope.blocked(s))throw Error("Outside Axran");
+    AxranScope.migrate(s);
     S = s; rngState = s.rng || 3;
     try { cleanSavedState10(S); } catch (e) { console.warn(e); }
     const h = HOME();
@@ -219,6 +225,7 @@
   }
   const _newGameForMenu10 = newGame;
   newGame = function (homeId) {
+    if(AxranScope.outside(homeId))throw Error("Outside Axran");
     homeId = homeId && BY_ID[homeId] ? homeId : KUL;
     _newGameForMenu10();
     if (homeId === KUL) { S.home = KUL; save(); return; }
@@ -336,7 +343,7 @@
       + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
         + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
         + (r.ally ? '<button class="small secondary" data-break="' + c.id + '" ' + dis + '>End alliance</button>' : '<button class="small secondary" data-ally="' + c.id + '" ' + dis + '>Ally</button>')
-        + (!S.house.betrothal && !S.house.spouse && r.pact !== "betrothed" && r.pact !== "married" ? '<button class="small secondary" data-betroth="' + c.id + '" ' + dis + '>Betrothal</button>' : "")
+        + (!S.ruler.collectiveOffice && !S.world?.actors[c.id]?.ruler?.collectiveOffice && !S.house.betrothal && !S.house.spouse && r.pact !== "betrothed" && r.pact !== "married" ? '<button class="small secondary" data-betroth="' + c.id + '" ' + dis + '>Betrothal</button>' : "")
         + '<button class="small secondary" data-openrealm="' + c.id + '">Lore</button>'
       + '</div></span></div>'; }).join("") || "<p class='note'>No realms match.</p>")
     + '</section>';
@@ -641,7 +648,7 @@
     const has = !!readAuto10() || readSlots10().length > 0;
     return '<div class="m10panel">' + titleBlock10()
       + '<div class="m10list">'
-      + '<button class="m10btn primary" data-m10="continue" ' + (readAuto10() ? "" : "disabled") + '>Continue</button>'
+      + '<button class="m10btn primary" data-m10="continue" ' + (readAuto10()&&!AxranScope.blocked(readAuto10()) ? "" : "disabled") + '>Continue</button>'
       + '<button class="m10btn" data-m10="new">New Game</button>'
       + '<button class="m10btn" data-m10="load" data-from="main">Load Game</button>'
       + '<button class="m10btn" data-m10="options" data-from="main">Options</button>'
@@ -673,13 +680,13 @@
     let rows = "";
     if (auto) {
       const s = saveSummary10(auto);
-      rows += '<div class="m10save"><div class="m10si"><b>Latest reign · ' + esc(s.realm) + '</b><small>' + esc(s.ruler) + ' · ' + esc(s.date) + '</small></div>'
-        + '<div class="m10sb"><button data-m10="loadauto">Load</button><button class="secondary" data-m10="download-auto">Download</button></div></div>';
+      rows += '<div class="m10save"><div class="m10si"><b>Latest reign · ' + esc(s.realm) + '</b><small>' + esc(s.ruler) + ' · ' + esc(s.date) + (AxranScope.blocked(auto)?' · Outside Axran (download only)':'') + '</small></div>'
+        + '<div class="m10sb"><button data-m10="loadauto"' + (AxranScope.blocked(auto)?' disabled title="Outside Axran; download only"':'') + '>Load</button><button class="secondary" data-m10="download-auto">Download</button></div></div>';
     }
     slots.forEach(sl => {
       const s = saveSummary10(sl.data || {});
-      rows += '<div class="m10save"><div class="m10si"><b>' + esc(sl.name || s.realm) + '</b><small>' + esc(s.realm) + ' · ' + esc(s.ruler) + ' · ' + esc(s.date) + (sl.savedAt ? " · " + esc(fmtWhen10(sl.savedAt)) : "") + '</small></div>'
-        + '<div class="m10sb"><button data-m10="loadslot" data-id="' + esc(sl.id) + '">Load</button><button class="secondary" data-m10="download-slot" data-id="' + esc(sl.id) + '">Download</button><button class="secondary" data-m10="delslot" data-id="' + esc(sl.id) + '">Delete</button></div></div>';
+      rows += '<div class="m10save"><div class="m10si"><b>' + esc(sl.name || s.realm) + '</b><small>' + esc(s.realm) + ' · ' + esc(s.ruler) + ' · ' + esc(s.date) + (sl.savedAt ? " · " + esc(fmtWhen10(sl.savedAt)) : "") + (AxranScope.blocked(sl.data)?' · Outside Axran (download only)':'') + '</small></div>'
+        + '<div class="m10sb"><button data-m10="loadslot" data-id="' + esc(sl.id) + '"' + (AxranScope.blocked(sl.data)?' disabled title="Outside Axran; download only"':'') + '>Load</button><button class="secondary" data-m10="download-slot" data-id="' + esc(sl.id) + '">Download</button><button class="secondary" data-m10="delslot" data-id="' + esc(sl.id) + '">Delete</button></div></div>';
     });
     if (!rows) rows = '<p class="m10empty">No saved reigns yet.</p>';
     return '<div class="m10panel wide"><h2 class="m10h">Load Game</h2><div class="m10rule"><i></i></div>'
@@ -784,7 +791,7 @@
     if (!b || b.disabled) return;
     const a = b.dataset.m10;
     if ((a === "cavalry" || a === "company" || a === "duvalie" || a === "origin" || a === "third") && globalThis.startAxranCompany) { if (S && (!screenAtStart10 || readAuto10()) && await keepCurrent10("Earlier campaign · " + saveSummary10(S).realm) === false) { msg10="Storage is full; export your reign before starting another.";drawMenu10();return; } newGame(KUL);globalThis.startAxranCompany(a);globalThis.AxranDifficulty?.apply(S.world,globalThis.AxranDifficulty.selection());save();hideMenu10();screenAtStart10=false;render();return; }
-    if (a === "continue") { const s = readAuto10(); if (!s) return; if (screenAtStart10 || !S) { adoptSave10(s); } hideMenu10(); render(); return; }
+    if (a === "continue") { const s = readAuto10(); if (!s||AxranScope.blocked(s)) return; if (screenAtStart10 || !S) { adoptSave10(s); } hideMenu10(); render(); return; }
     if(a==="options"){showMenu10("options",b.dataset.from||screen);return;}
     if(a==="options-back"){showMenu10(menuFrom==="pause"?"pause":"main");return;}
     if (a === "new") { showMenu10("campaigns", "main"); return; }
@@ -816,10 +823,10 @@
     if (a === "realm-prev" || a === "realm-next") {pickPage += a==="realm-prev"?-1:1;renderRealmList10();return;}
     if (a === "pick") { chosen10 = b.dataset.id; renderRealmList10(); const d = document.getElementById("m10detail"); if (d && window.innerWidth <= 760 && screen) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
     if (a === "start") { await beginReign10(chosen10); return; }
-    if (a === "loadauto") { const s = readAuto10(); if (!validSave10(s)) return; if (S && (!screenAtStart10 || readAuto10()) && !await keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()]))) { msg10="Could not archive the current reign. Download it or remove an old saved reign before loading another.";drawMenu10();return; } adoptSave10(s); screenAtStart10 = false; hideMenu10(); render(); return; }
+    if (a === "loadauto") { const s = readAuto10(); if (!validSave10(s)||AxranScope.blocked(s)) return; if (S && (!screenAtStart10 || readAuto10()) && !await keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()]))) { msg10="Could not archive the current reign. Download it or remove an old saved reign before loading another.";drawMenu10();return; } adoptSave10(s); screenAtStart10 = false; hideMenu10(); render(); return; }
     if (a === "loadslot") {
       const sl = readSlots10().find(x => x.id === b.dataset.id);
-      if (!sl || !validSave10(sl.data)) return;
+      if (!sl || !validSave10(sl.data)||AxranScope.blocked(sl.data)) return;
       if (S && (!screenAtStart10 || readAuto10()) && !await keepCurrent10("Earlier reign · " + shortName(BY_ID[HOME()]))) { msg10="Could not archive the current reign. Download it or remove an old saved reign before loading another.";drawMenu10();return; }
       adoptSave10(JSON.parse(JSON.stringify(sl.data))); screenAtStart10 = false; hideMenu10(); render(); return;
     }

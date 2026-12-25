@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const W=globalThis.AxranWorld,Faith=globalThis.AxranFaith,A=globalThis.AxranActivities,Trade=globalThis.AxranTrade;
-const Soc=globalThis.AxranSocieties;
+const Soc=globalThis.AxranSocieties,Road=globalThis.AxranRoadLaw;
 const D=globalThis.AxranDynasty,G=globalThis.AxranGovernment,T=globalThis.AxranTreaties,M=globalThis.AxranMysteries;
 const L=globalThis.AxranLocalEvents;
 if(!W)return;
@@ -24,13 +24,14 @@ function localAge(p,generated=false){
  if(generated&&p.born==null&&p.age!=null&&p.age<politicalAdult(p))p.age=politicalAdult(p)+Math.max(0,p.age-18);
  if(!Object.prototype.hasOwnProperty.call(p,'ageLimit'))p.ageLimit=W.maxAge(W.rng(S.world),p.ancestry);
  if(!p.memories)p.memories=[];
- if(ap.noNaturalDeath||ap.lifespanUnrecorded)p.ageLimit=null;if(ap.lifespanUnrecorded)p.unknownAge=true;
+ if(ap.noNaturalDeath||ap.lifespanUnrecorded)p.ageLimit=null;if(ap.lifespanUnrecorded&&!p.ageMinimum&&p.ageBasis!=='recorded historical age'&&p.ageBasis!=='recorded minimum age')p.unknownAge=true;else if(p.ageMinimum||p.ageBasis==='recorded historical age')p.unknownAge=false;
  return p;
 }
 function localPersons(){
  return [S.ruler,S.house?.spouse,...(S.house?.children||[]),...(S.house?.siblings||[]),...(S.house?.kin||[]),...(S.wards||[]),...(S.courtiers||[]),...(S.candidates||[])].filter(Boolean)
 }
 function ensure(){
+ globalThis.AxranScope?.migrate(S);
  if(!S)return null;if(S.company&&S.world?.home==='company')return W.reconcile(S.world,COUNTRIES,providers);const home=currentHome();
  if(!S.world||S.world.v!==1||S.world.home!==home){
   S.world=W.create(COUNTRIES,home,(S.rng||rngState||1)>>>0,providers);
@@ -42,7 +43,7 @@ function ensure(){
   const freshIdentity=S.turn===1&&!S.ruler.ancestry&&!S.ruler.dynId;
   if(!S.ruler.ancestry)S.ruler.ancestry=a.ruler?.ancestry||'Unrecorded';
   if(freshIdentity&&a.ruler?.age!=null){S.ruler.age=a.ruler.age;S.ruler.ageLimit=a.ruler.limit;S.ruler.ageBasis=a.ruler.ageBasis;S.ruler.ancestryBasis=a.ruler.ancestryBasis;S.ruler.heritage=a.ruler.heritage;S.ruler.unknownAge=a.ruler.unknownAge;S.gold=a.gold;S.knights=a.knights;S.prestige=a.prestige;}
-  if(a.ruler?.ageless){S.ruler.ageless=true;S.ruler.age=a.ruler.age;S.ruler.ancestry=a.ruler.ancestry;S.ruler.ageMinimum=a.ruler.ageMinimum;S.ruler.unknownAge=a.ruler.unknownAge;S.ruler.magic=a.ruler.magic;S.ruler.immortalButAges=a.ruler.immortalButAges;S.ruler.ageLimit=null}
+  if(a.ruler?.ageless){S.ruler.ageless=true;S.ruler.age=a.ruler.age;S.ruler.ancestry=a.ruler.ancestry;S.ruler.ageMinimum=a.ruler.ageMinimum;S.ruler.unknownAge=a.ruler.unknownAge;S.ruler.magic=a.ruler.magic;S.ruler.immortalButAges=a.ruler.immortalButAges;S.ruler.collectiveOffice=a.ruler.collectiveOffice;S.ruler.ageLimit=null}
   globalThis.AxranStartingFamilies?.hydrateLocal(S.world,home,S);
   W.syncPlayer(S.world,home,S,BY_ID,S.turn,false);
  }
@@ -68,7 +69,7 @@ genPerson=function(age,extra){
  return p;
 };
 const oldNewGame=newGame;
-newGame=function(id){oldNewGame(id);ensure();save();return S};
+newGame=function(id){oldNewGame(id);ui.realmFocus=null;ui.realmPage=0;lastMapHome=null;ensure();save();return S};
 const oldSave=save;
 save=function(){if(S?.world&&S.world.home===currentHome())W.syncPlayer(S.world,currentHome(),S,BY_ID,S.turn,true);return oldSave.apply(this,arguments)};
 // Leave the menu's load handling intact; render establishes migrated state before any interaction.
@@ -290,7 +291,7 @@ standForCouncil=function(i,on){if(houseMembers()[i]?.peaceHostage){log('A hostag
 const oldAllianceGov=proposeAlliance;
 proposeAlliance=function(id){if(consultSlowTreaty(id,'alliance'))return;return oldAllianceGov(id)};
 const oldBetrothalGov=offerBetrothal;
-offerBetrothal=function(id){if(consultSlowTreaty(id,'betrothal'))return;return oldBetrothalGov(id)};
+offerBetrothal=function(id){const w=ensure(),home=currentHome();if(!BY_ID[id]||id===home||!w.actors[id]?.active||S.ruler.collectiveOffice||w.actors[id]?.ruler?.collectiveOffice){log('Neither a governing body nor an absent sovereign can enter a personal betrothal.');render();return;}if(consultSlowTreaty(id,'betrothal'))return;return oldBetrothalGov(id)};
 const oldAdvance=advanceTime;
 advanceTime=function(){
  const w=ensure(),home=currentHome();if(L)L.tick(S,w,home,S.turn,{log,record:W.record,hoard:W.dragonHoard});W.syncPlayer(w,home,S,BY_ID,S.turn,true);
@@ -420,7 +421,7 @@ eventHtml=function(){
  return html.replace('class="card event"','class="card event named-event"').replace('</p><button class="choice"','</p>'+strip+'<button class="choice"');
 };
 function publicBrief(a){const p=a?.ruler;if(!p)return '';return '<div class="ax-actor-header">'+artHtml(p,a.id,a.reigns,'ax-ruler-art')+'</div><p><b>'+esc(p.name)+'</b> · '+esc(p.ancestry)+' · '+esc(ageText(p))+'</p>' +identityBasisHtml(p)+showProfile(a)+'<p><b>Military tradition:</b> '+esc(W.armyProfile(BY_ID[a.id]).title)+'</p>'+(Faith?Faith.brief(a,BY_ID[a.id]):'')+(Soc?Soc.brief(ensure(),a,currentHome()):'')+'<p class="note">Send an envoy to learn more of their affairs.</p>'}
-function foreignMilitaryBrief(a){const c=BY_ID[a.id],pr=W.armyProfile(c),d=W.armyData(a,c);return '<p><b>'+esc(pr.title)+'</b><br>'+Object.entries(d.units).filter(([k,n])=>n>0).map(([k,n])=>esc(pr.unitNames?.[k]||W.UNIT_TYPES[k].name)+' '+n).join(' · ')+'</p>'}
+function foreignMilitaryBrief(a){const c=BY_ID[a.id],pr=W.armyProfile(c),d=W.armyData(a,c),trad=W.realmTraditions(a.id);return (trad?'<p class="note"><b>'+esc(trad.label)+'</b> · '+esc(trad.note)+'</p>':'')+ '<p><b>'+esc(pr.title)+'</b><br>'+Object.entries(d.units).filter(([k,n])=>n>0).map(([k,n])=>esc(pr.unitNames?.[k]||W.UNIT_TYPES[k].name)+' '+n).join(' · ')+'</p>'}
 function actorBrief(a){
  const p=a.ruler;
  if(!a.active)return '<p class="note">'+esc(politicalStatus(ensure(),a.id))+'</p>';
@@ -430,8 +431,9 @@ let selectedCampaignTarget=null;
 const polityName=id=>BY_ID[id]?.name||id;
 function politicalStatus(w,id){const a=w.actors[id];if(!a)return 'Unrecorded polity';const owner=W.ownerId(w,id);if(owner!==id)return 'Conquered territory of '+polityName(owner);if(a.overlord)return 'Vassal of '+polityName(W.ownerId(w,a.overlord));return a.active?'Independent court':(W.territoryRule(BY_ID[id])?.kind||'No sovereign recorded');}
 function developmentHtml(w,home){
- const a=w.actors[home],h=W.holdingData(a);
- return '<section class="card"><h2>Realm development</h2><p>Expected seasonal taxes: <b>'+W.taxIncome(w,home)+' gold</b> before collections, court and army upkeep.</p><div class="ax-holdings">'+Object.entries(W.HOLDINGS).map(([k,v])=>'<div class="row"><span><b>'+esc(v.name)+'</b> · '+h[k]+'/5<br><span class="note">'+esc(v.desc)+'</span></span><button class="small" data-ax-holding="'+k+'"'+(!canAct()||h[k]>=5||S.gold<W.holdingCost(a,k)?' disabled':'')+'>'+ (h[k]>=5?'Developed':'Build ('+W.holdingCost(a,k)+' gold)')+'</button></div>').join('')+'</div></section>';
+ const a=w.actors[home],h=W.holdingData(a),trad=W.realmTraditions(home);const tax=W.traditionalIncome(w,home);
+ const bonus=trad?'<p><b>'+esc(trad.label)+'</b> · '+esc(trad.note)+'</p><p class="note">'+[tax?'Regional receipts +'+tax+' gold/season':'',...Object.entries(trad.supply||{}).map(([k,n])=>'Additional '+k+' supply +'+n+' lot(s)/season (before cap)'),...Object.entries(trad.holding||{}).map(([k,n])=>W.HOLDINGS[k].name+' construction −'+n+' gold'),...Object.entries(trad.activity||{}).map(([k,n])=>k+' success +'+n+' prestige')].filter(Boolean).map(esc).join(' · ')+'</p>':tax?'<p class="note">Controlled regional receipts +'+tax+' gold/season.</p>':'';
+ return '<section class="card"><h2>Realm development</h2><p>Expected seasonal taxes: <b>'+W.taxIncome(w,home)+' gold</b> before collections, court and army upkeep.</p>'+bonus+'<div class="ax-holdings">'+Object.entries(W.HOLDINGS).filter(([k])=>W.holdingLimit(a,k)>0).map(([k,v])=>'<div class="row"><span><b>'+esc(v.name)+'</b> · '+(h[k]||0)+'/'+W.holdingLimit(a,k)+'<br><span class="note">'+esc(v.desc)+'</span></span><button class="small" data-ax-holding="'+k+'"'+(!canAct()||(h[k]||0)>=W.holdingLimit(a,k)||S.gold<W.holdingCost(a,k)?' disabled':'')+'>'+ ((h[k]||0)>=W.holdingLimit(a,k)?'Developed':'Build ('+W.holdingCost(a,k)+' gold)')+'</button></div>').join('')+'</div></section>';
 }
 function bindDynasty(){
  document.querySelectorAll('[data-ax-dynasty]').forEach(b=>b.onclick=()=>{if(!canAct()||!D)return;const w=ensure(),id=currentHome();W.syncPlayer(w,id,S,BY_ID,S.turn,false);const result=D.chooseAmbition(w,id,b.dataset.axDynasty,BY_ID,S.turn);if(!result.ok){log(result.why);render();return}S.actionsLeft--;log(result.detail);finishAction()});
@@ -613,13 +615,13 @@ function worldHtml(){
 }
 const oldRealmCard=realmCard;
 realmCard=function(c,open){let html=oldRealmCard(c,open);const a=ensure().actors[c.id];if(a?.ruler&&newArt)html=html.replace(/<div class="rulerfig">[\s\S]*?<\/div>/,'');html=html.replace('<div class="body">','<div class="body"><button class="small secondary" data-ax-map-locate="'+esc(c.id)+'">Locate on map</button>');if(!a?.active||c.id===currentHome())return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p>');if(!S.realms[c.id]?.known)return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Public court</h3>'+publicBrief(a));return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Living court</h3>'+actorBrief(a)+'<details><summary>Council members</summary>'+a.council.map(p=>'<p class="ax-actor-row">'+artHtml(p,a.id,999,'ax-inline-portrait')+'<b>'+esc(p.name)+'</b> · '+esc(p.role)+' · '+esc(p.ancestry)+' · '+p.age+'<br>'+p.traits.map(badge).join('')+' <small>Loyalty '+p.loyalty+'</small></p>').join('')+'</details>');};
-function courtRoleLabel(p){return p===S.ruler?'Sovereign':S.wards?.includes(p)?'Ward':S.house?.children?.includes(p)&&!p.role?'Child of the house':S.house?.siblings?.includes(p)&&!p.role?'Sibling of the sovereign':({holdings:'Estate holder',courtier:'Courtier',spouse:'Consort',heir:'Heir',ruler:'Former sovereign'})[p.role]||p.role||p.order||'Household member';}
+function courtRoleLabel(p){return p===S.ruler?(p.collectiveOffice?'Governing body':'Sovereign'):S.wards?.includes(p)?'Ward':S.house?.children?.includes(p)&&!p.role?'Child of the house':S.house?.siblings?.includes(p)&&!p.role?'Sibling of the sovereign':({holdings:'Estate holder',courtier:'Courtier',spouse:'Consort',heir:'Heir',ruler:'Former sovereign'})[p.role]||p.role||p.order||'Household member';}
 function localRelationshipHtml(){
  const w=ensure(),list=courtPersons(),by=Object.fromEntries(list.map(p=>[p.axId,p]));
  const links=Object.values(w.courtLinks).filter(e=>by[e.a]&&by[e.b]).sort((a,b)=>b.encounters-a.encounters);
  const memoryLine=m=>'<p class="note">'+(Number.isFinite(m.turn)?'Season '+m.turn+' · ':'')+esc(m.text||'')+'</p>';
  const relation=e=>e.grievance>=15||e.bond<=-10?'Estranged':e.grievance>=8?'Strained':e.bond>8?'Friends':e.bond>=2?'On good terms':'Acquainted';
- const age=p=>p.unknownAge?'Age uncertain':personAge(p)+' years';
+ const age=p=>p.collectiveOffice?'Age not applicable':p.unknownAge?'Age uncertain':(p.ageMinimum?'At least ':'')+personAge(p)+' years';
  const ordered=[...list].sort((a,b)=>(a===S.ruler?-1:b===S.ruler?1:0)||String(courtRoleLabel(a)).localeCompare(courtRoleLabel(b))||a.name.localeCompare(b.name));
  const entry=(p,archived=false)=>{
   const role=archived&&!p.died?'Former sovereign':courtRoleLabel(p),label=p.deceased?'Deceased':p.marriedAway?'Living abroad':p.alive===false?'Deceased':role;
@@ -629,7 +631,7 @@ function localRelationshipHtml(){
   return '<details class="realm ax-person-record" data-ax-person-id="'+esc(p.axId||p.id||p.name)+'" data-person-search="'+esc([p.name,role,ancestryName(p),traits].join(' ').toLowerCase())+'"><summary>'+artHtml(p,p.home||currentHome(),p===S.ruler?Math.max(0,S.reigns.length-1):999,'ax-people-portrait')+'<div><b>'+esc(p.name)+'</b><small>'+esc(label)+' · '+esc(ancestryName(p))+' · '+esc(age(p))+'</small><span>'+esc(traits)+'</span></div></summary><div class="body">'+(Number.isFinite(p.loyalty)?'<p><b>Loyalty:</b> '+esc(p.loyalty)+' / 100</p>':'')+(p.unknownAge?'':'<p>'+esc(personAge(p)<politicalAdult(p)?'Comes of age at '+politicalAdult(p)+' ('+(politicalAdult(p)-personAge(p))+' years from now)':stage(p))+'</p>')+'<h3>Memories</h3>'+(remembered.length?remembered.map(memoryLine).join(''):'<p class="note">No noteworthy recollections yet.</p>')+(personal.length?'<h3>Relationships</h3>'+personal.map(e=>{const other=by[e.a===p.axId?e.b:e.a];return '<button type="button" class="small secondary ax-person-link" data-ax-person-focus="'+esc(other.axId)+'">'+esc(other.name)+' · '+esc(relation(e))+'</button>'}).join(''):'')+'</div></details>';
  };
  const archive=(w.localArchive||[]).filter(p=>p?.name&&!list.some(q=>q.axId&&q.axId===p.axId)).slice(-12).reverse();
- return '<section class="card ax-people-panel"><h2>People and their histories</h2><p class="note">The actual people of this court, their dispositions and the events they remember.</p><label class="ax-people-search">Find a person <input type="search" id="ax-people-search" placeholder="Name, title, ancestry or trait" autocomplete="off"></label><div class="ax-people-grid">'+ordered.map(p=>entry(p)).join('')+'</div><p class="note ax-people-empty" hidden>No person matches this search.</p>'+(archive.length?'<details class="realm ax-former-records"><summary>Past court members ('+archive.length+')</summary><div class="ax-people-grid">'+archive.map(p=>entry(p,true)).join('')+'</div></details>':'')+'<h3>Relationships</h3>'+(links.length?links.slice(0,10).map(e=>'<details class="realm"><summary>'+esc(by[e.a].name)+' & '+esc(by[e.b].name)+' · '+relation(e)+'</summary><div class="body"><p>'+e.encounters+' shared encounters</p>'+(e.memory||[]).slice(-3).reverse().map(memoryLine).join('')+'</div></details>').join(''):'<p class="note">Relationships take shape as court life unfolds.</p>')+'<h3>Decisions remembered</h3>'+(w.eventMemory.length?w.eventMemory.slice(-8).reverse().map(x=>'<p class="note">Season '+x.turn+' · '+esc(x.title)+' — '+esc(x.choice)+'</p>').join(''):'<p class="note">No decisions entered in the chronicle yet.</p>')+'</section>';
+ return '<section class="card ax-people-panel"><h2>People and their histories</h2><p class="note">Members of your court, their dispositions and the events they remember.</p><label class="ax-people-search">Find a person <input type="search" id="ax-people-search" placeholder="Name, title, ancestry or trait" autocomplete="off"></label><div class="ax-people-grid">'+ordered.map(p=>entry(p)).join('')+'</div><p class="note ax-people-empty" hidden>No person matches this search.</p>'+(archive.length?'<details class="realm ax-former-records"><summary>Past court members ('+archive.length+')</summary><div class="ax-people-grid">'+archive.map(p=>entry(p,true)).join('')+'</div></details>':'')+'<h3>Relationships</h3>'+(links.length?links.slice(0,10).map(e=>'<details class="realm"><summary>'+esc(by[e.a].name)+' & '+esc(by[e.b].name)+' · '+relation(e)+'</summary><div class="body"><p>'+e.encounters+' shared encounters</p>'+(e.memory||[]).slice(-3).reverse().map(memoryLine).join('')+'</div></details>').join(''):'<p class="note">Relationships take shape as court life unfolds.</p>')+'<h3>Decisions remembered</h3>'+(w.eventMemory.length?w.eventMemory.slice(-8).reverse().map(x=>'<p class="note">Season '+x.turn+' · '+esc(x.title)+' — '+esc(x.choice)+'</p>').join(''):'<p class="note">No decisions entered in the chronicle yet.</p>')+'</section>';
 }
 function bindPeople(){
  const panel=document.querySelector('.ax-people-panel'),search=panel?.querySelector('#ax-people-search');
@@ -637,7 +639,7 @@ function bindPeople(){
  document.querySelectorAll('[data-ax-person-focus]').forEach(b=>b.onclick=()=>{globalThis.axPeopleFocus=b.dataset.axPersonFocus||'*';ui.tab='house';render();});
 }
 const index=globalThis.AXRAN_MAP_INDEX||{};
-let mappedRealm=null,focusMapAfterRender=false;
+let mappedRealm=null,focusMapAfterRender=false,lastMapHome=null;
 function locateRealm(id){
  if(!BY_ID[id])return;
  mappedRealm=id;focusMapAfterRender=true;ui.tab='map';render();
@@ -648,7 +650,7 @@ function mapCenter(id){
  mapState4={scale,x:v.clientWidth/2-point.x*scale,y:v.clientHeight/2-point.y*scale};mapClamp4();mapApply4();
 }
 function openMappedRealm(id){
- ui.tab='realms';ui.realmSearch='';ui.realmGroup='';ui.realmFilter='';ui.openRealms={};ui.openRealms[id]=true;render();window.scrollTo({top:0});
+ ui.tab='realms';ui.realmFocus=id;ui.realmSearch='';ui.realmGroup='';ui.realmFilter='';ui.openRealms={};ui.openRealms[id]=true;render();window.scrollTo({top:0});
 }
 function mapPanel(id){
  const c=BY_ID[id];if(!c)return '<p class="note">Select a realm on the map or from the realm list.</p>';
@@ -667,7 +669,7 @@ function renderPoliticalGeometry(stage){
  return true;
 }
 function attachMap(){
- const stage=document.getElementById('mapstage'),view=document.getElementById('mapview');if(!stage||!view)return;const geo=renderPoliticalGeometry(stage);
+ const stage=document.getElementById('mapstage'),view=document.getElementById('mapview');if(!stage||!view)return;const home=currentHome();if(lastMapHome!==home){lastMapHome=home;if(!focusMapAfterRender){mappedRealm=home;focusMapAfterRender=true;}}const geo=renderPoliticalGeometry(stage);
  // Keep clicks separate from the original parent pointer-capture used for dragging.
  const layer=document.createElement('div');layer.className='ax-map-hotspots';
  layer.innerHTML='<svg viewBox="0 0 '+MW+' '+MH+'" xmlns="http://www.w3.org/2000/svg" aria-label="Selectable realm labels">'+Object.entries(index).flatMap(([id,locs])=>locs.map(p=>'<g tabindex="0" role="button" aria-label="'+esc(BY_ID[id].name)+'" data-ax-map-id="'+esc(id)+'"><title>'+esc(BY_ID[id].name)+'</title><rect x="'+(p.x-Math.max(125,p.label.length*15))+'" y="'+(p.y-55)+'" width="'+(2*Math.max(125,p.label.length*15))+'" height="110" rx="24" fill="'+(mappedRealm===id?'rgba(255,220,119,.25)':'transparent')+'" stroke="'+(mappedRealm===id?'#ffe6a4':'transparent')+'" stroke-width="15"/></g>')).join('')+'</svg>';
@@ -677,7 +679,7 @@ function attachMap(){
  const select=(id,focus=false)=>{mappedRealm=id;layer.querySelectorAll('[data-ax-map-id]').forEach(g=>{const rec=g.querySelector('rect');rec.setAttribute('fill',g.dataset.axMapId===id?'rgba(255,220,119,.25)':'transparent');rec.setAttribute('stroke',g.dataset.axMapId===id?'#ffe6a4':'transparent')});if(geo)stage.querySelectorAll('[data-ax-region]').forEach(p=>{p.setAttribute('stroke-width',p.dataset.axRegion===id?'18':'6');const a=ensure().actors[p.dataset.axRegion];p.setAttribute('stroke',p.dataset.axRegion===id?'#ffe6a4':a?.overlord?'#593e2f':'#f5eddb')});panel.innerHTML=mapPanel(id);const b=panel.querySelector('#ax-map-open');if(b)b.onclick=()=>openMappedRealm(id);if(focus){mapCenter(id);frame?.scrollIntoView({block:'start',behavior:'instant'})}};
  layer.querySelectorAll('[data-ax-map-id]').forEach(g=>{g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();select(g.dataset.axMapId)});g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(g.dataset.axMapId)}})});
  if(geo){let hit=null;view.addEventListener('pointerdown',e=>{const p=e.target.closest?.('[data-ax-region]');hit=p?{id:p.dataset.axRegion,x:e.clientX,y:e.clientY}:null},true);view.addEventListener('pointerup',e=>{if(hit&&Math.hypot(e.clientX-hit.x,e.clientY-hit.y)<7)select(hit.id);hit=null},true);stage.querySelectorAll('[data-ax-region]').forEach(p=>p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p.dataset.axRegion)}}));}
- document.querySelectorAll('#main [data-goto]').forEach(b=>{b.onclick=()=>select(b.dataset.goto,true)});
+ document.querySelectorAll('#main [data-goto]').forEach(b=>{b.onclick=()=>select(b.dataset.goto,true)});const own=document.querySelector('[data-map=bastion]');if(own){own.textContent='Locate my realm';own.onclick=()=>select(currentHome(),true);}
  if(mappedRealm){select(mappedRealm,focusMapAfterRender);focusMapAfterRender=false;}
 }
 function reconcileRealmCards(){
@@ -709,6 +711,8 @@ function attachRealmLocate(){
 }
 globalThis.axranMapDebug={locate:locateRealm,index};
 
+const oldRoadSafety=roadSafety;roadSafety=function(){const w=S?.world,id=currentHome();if(!w||!Road)return oldRoadSafety();const status=Road.passage(w,id,id,true);return status.blocked?0:Math.max(0,oldRoadSafety()-(status.march?15:0));};
+function bindRoadLaw(){document.querySelectorAll('[data-road-law]').forEach(b=>b.onclick=()=>{if(!canAct())return;const w=ensure(),id=currentHome();W.syncPlayer(w,id,S,BY_ID,S.turn,false);const z=Road.perform(w,id,b.dataset.roadLaw,b.dataset.roadTarget||null,BY_ID,W.roadAPI(providers),S.turn);if(!z.ok){log(z.why);render();return}spend();S.gold=w.actors[id].gold;S.prestige=w.actors[id].prestige;W.project(w,id,S,BY_ID);log(z.detail);finishAction()})}
 const oldRender=render;
 render=function(){
  if(!S)return;ensure();oldRender.apply(this,arguments);
@@ -726,7 +730,8 @@ render=function(){
  if(globalThis.axSaveError)m.insertAdjacentHTML('afterbegin','<section class="card banner">'+esc(globalThis.axSaveError)+'</section>');
  const hero=document.querySelector('header .portrait');if(hero&&newArt){const pic=artFor(S.ruler,currentHome(),Math.max(0,S.reigns.length-1));if(pic){hero.style.backgroundImage='url('+pic.file+')';hero.textContent='';}else if(S.reigns.length>1){hero.style.backgroundImage='none';hero.textContent=String(S.ruler.name||'?').slice(0,1)}else hero.textContent='';}
  if(ui.tab==='court'){const trade=m.querySelector('[data-act=sellHorses]');if(trade&&Trade){const w=ensure(),id=currentHome(),q=Trade.bestSale(w,id,BY_ID,providers,W,S.turn),d=Trade.duesQuote(w,id,BY_ID,providers,W,S.turn);trade.innerHTML='Collect trade revenue<small>'+ (q?.ok&&q.net>=4?'Best current convoy: estimated net '+q.net+' gold. '+esc(Trade.GOODS[q.kind].name)+' to '+esc(BY_ID[q.buyer].name)+'.':d.ok?'Local market dues '+d.amount+' gold.':'Trade funds or demand exhausted for this season.')+'</small>';if((!q?.ok||q.net<4)&&!d.ok)trade.disabled=true;}else if(trade){const n=S.world.playerTrade?.turn===S.turn?S.world.playerTrade.count:0;trade.innerHTML='Sell exports<small>Gain '+W.tradeRevenue(n)+' gold.</small>'}}
- if(ui.tab==='court')m.insertAdjacentHTML('beforeend','<section class="card"><h2>Seasonal upkeep</h2><p class="note">Force maintenance: '+Math.round((W.armyUpkeep(ensure().actors[currentHome()],BY_ID[currentHome()])+W.courtUpkeep(ensure().actors[currentHome()]))*W.difficulty(ensure(),'pressure'))+' gold per season; both your realm and foreign courts pay it. Taxes begin at 12 gold, before trade and alliances.</p></section>');
+ if(ui.tab==='court')m.insertAdjacentHTML('beforeend','<section class="card"><h2>Seasonal upkeep</h2><p class="note">Force maintenance: '+Math.round((W.armyUpkeep(ensure().actors[currentHome()],BY_ID[currentHome()])+W.courtUpkeep(ensure().actors[currentHome()]))*W.difficulty(ensure(),'pressure'))+' gold per season; both your realm and foreign courts pay it. Expected seasonal taxes: '+W.taxIncome(ensure(),currentHome())+' gold, before trade and alliances.</p></section>');
+ if(Road&&(ui.tab==='roads'||ui.tab==='world')){const w=ensure(),id=currentHome();Road.syncLocal(w,id,S);m.insertAdjacentHTML('beforeend',Road.panel(w,id,BY_ID,W.roadAPI(providers),esc,canAct(),S.turn));bindRoadLaw();}
  if(ui.tab==='court'&&S.world.actors[currentHome()].naming==='refused'){
   m.insertAdjacentHTML('afterbegin','<section class="card banner"><h2>Disputed regnal name</h2><p>Tarwell’s unrest is '+S.world.actors[currentHome()].unrest+'. You may still adopt the traditional name.</p><button id="restore-regnal">Assume the name Tarkalar Tarkalarson</button></section>');
   document.getElementById('restore-regnal').onclick=()=>{if(!canAct())return;W.applyRegnalName(S.world,currentHome(),true,BY_ID,S.turn);S.ruler.birthName=S.ruler.name;S.ruler.name='Tarkalar Tarkalarson';S.reigns[S.reigns.length-1].name=S.ruler.name;S.orders.forEach(o=>o.favour=clamp(o.favour+3));spend();save();render()};

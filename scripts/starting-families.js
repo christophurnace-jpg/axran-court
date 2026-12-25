@@ -1,7 +1,7 @@
 /* Starting households: authored kin first; simulated personal histories only where supported. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AxranStartingFamilies=api;})(globalThis,function(){
 'use strict';
-const VERSION=1;
+const VERSION=2;
 const SOURCE='Country List for Axran / The Countries of Axran (draft doc)';
 const norm=x=>String(x||'').toLowerCase().trim();
 const GRIEMAT='greimat-the-sun-empire',HAX='haxadruk-the-wyrm-witches',DUZEN='duzendorf-the-twin-rulers',CATA='cataviedo-the-golden-plain',KUL='kulvarian-bastion';
@@ -13,10 +13,13 @@ function initHouse(a){a.house=a.house||{};Object.assign(a.house,{spouse:a.house.
 function source(p,note,simulated=false){p.familyOrigin=simulated?'simulated from recorded family structure':'recorded setting character';p.familyNote=note;p.generated=!!simulated;return p}
 function sim(p,note='Simulated starting household; not a recorded character.'){p.familyOrigin='simulated starting household';p.familyNote=note;p.generated=true;return p}
 function adult(api,a){return Math.max(18,api.ageProfile(a).adult||18)}
-function finite(api,p){const x=api.ageProfile(p.ancestry);return !p.ageless&&!x.noNaturalDeath&&!x.lifespanUnrecorded&&p.limit!==null}
+function finite(api,p){const x=api.ageProfile(p.ancestry);return !p.ageless&&!x.noNaturalDeath&&!x.lifespanUnrecorded&&!p.collectiveOffice}
 function matureAge(api,p,anc,r){const ap=api.ageProfile(p.ancestry),bp=api.ageProfile(anc);let fraction=Math.max(0,(p.age-adult(api,p.ancestry))/Math.max(1,(ap.old||p.age+20)-adult(api,p.ancestry)));return Math.round(Math.max(adult(api,anc),adult(api,anc)+fraction*Math.max(1,(bp.old||adult(api,anc)+20)-adult(api,anc))+(r()-.5)*4))}
 function safeAge(api,p,age){p.age=Math.max(0,Math.round(age));if(p.limit!=null&&p.age>=p.limit)p.limit=p.age+Math.max(1,Math.round((api.ageProfile(p.ancestry).old||p.age+10)*.12));return p}
-const isEligible=(a,c,api)=>(c.id==='the-queendom-of-tarn-wielders-of-the-banshee-crown'||['hereditary','appointed'].includes(api.mode(c)))&&finite(api,a.ruler)&&!/\b(?:solitary|celibate|unmarried|no consort)\b/i.test(c.ruler||'');
+// Personal kin are independent of the legal route by which a title passes.
+// Do not invent a spouse for a canonically solitary or non-mortal sovereign;
+// otherwise a finite-lived ruler may have a household under any regime.
+const isEligible=(a,c,api)=>api.mode(c)!=='lottery'&&finite(api,a.ruler)&&!/\b(?:solitary|celibate|unmarried|no consort)\b/i.test(c.ruler||'');
 function partnerAncestry(a,c,api,r){const base=a.ruler.ancestry, b=norm(base),pool=api.roster(c)||[];const allowed=pool.filter(x=>{const y=norm(x),pair=new Set([b,y]);return b!==y&&((pair.has('human')&&(pair.has('elf')||pair.has('drow')||pair.has('orc')||pair.has('half-elf')||pair.has('half-orc')))||(pair.has('elf')&&pair.has('half-elf'))||(pair.has('orc')&&pair.has('half-orc')))&&!api.ageProfile(x).lifespanUnrecorded&&!api.ageProfile(x).noNaturalDeath});return allowed.length&&r()<.38?allowed[Math.floor(r()*allowed.length)]:base}
 function localName(p,a){return p.name===a.ruler.name?p.name+' of the younger branch':p.name}
 function addDistinct(h,p,k,a){const used=new Set([a.ruler.name,...familyKeys.flatMap(k=>k==='spouse'?[h.spouse?.name]:(h[k]||[]).map(x=>x.name))]);if(p.generated&&used.has(p.name)){const stem=p.name;let i=2;while(used.has(p.name))p.name=stem+' '+i++;}h[k].push(p);return p}
@@ -55,6 +58,13 @@ function startActor(w,a,c,api,r){
    // No invented spouse, parentage, or nearer named heirs. In particular no hidden campaign relationship.
    return;
  }
+ if(c.id==='chamma-land-of-the-white-death'){
+  // The source explicitly records several white-dragon descendants. Their
+  // individual names and exact relationship are unrecorded, so they are kin,
+  // never invented direct heirs or a fabricated spouse.
+  for(let i=0;i<3;i++){const age=150+Math.floor(r()*450);addDistinct(h,source(create({role:'White-dragon descendant',ancestry:'Dragon',age}),"Recorded descendants of Chammadros; individual histories generated for the reign.",true),'kin',a);}
+  return;
+ }
  if(has())return;
  if(c.id===KUL&&finite(api,p)){
    // Match established game-rule personal kin without making them canon or giving hereditary claims.
@@ -68,7 +78,8 @@ function startActor(w,a,c,api,r){
  const min=adult(api,p.ancestry),ap=api.ageProfile(p.ancestry);
  if(p.age<min){addDistinct(h,sim(create({role:"Collateral sibling",ancestry:p.ancestry,age:Math.max(min,p.age+2)}),"Simulated older sibling of a young ruler; no fictitious spouse or children."),"siblings",a);return;}
  // Young rulers may be unmarried, but an adult sibling is a meaningful collateral relation.
- const wantSpouse=p.age>=min+3&&r()<.9;
+ const mode=api.mode(c),govern=String(c.government||'');const likelihood=['hereditary','appointed'].includes(mode)?.9:/chief|trib|clan/i.test(govern)?.85:/theocr|abbey|monast/i.test(govern)?.62:.75;
+ const wantSpouse=p.age>=min+3&&r()<likelihood;
  if(wantSpouse){
   const anc=partnerAncestry(a,c,api,r),age=matureAge(api,p,anc,r);
   h.spouse=sim(create({role:'Consort',ancestry:anc,age}));safeAge(api,h.spouse,age);

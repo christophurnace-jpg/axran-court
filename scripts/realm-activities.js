@@ -6,8 +6,10 @@
  const A=factory(); if(typeof module==='object'&&module.exports)module.exports=A;else root.AxranActivities=A;
 })(globalThis,function(){
 'use strict';
+const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const clamp=(n,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Math.round(n||0)));
 const key=(a,b)=>[a,b].sort().join('|');
+const LOCAL_RECOGNITION={"kraukr-the-herbalist-healers":{"symposium":1},"jekash-the-unicorn-university":{"symposium":2},"fulwood":{"symposium":2},"kingdom-of-irith-the-hosts-of-history":{"symposium":1},"ewica-the-gourmet-battlefield":{"festival":2,"tournament":1},"fracal-the-pugnacious-dukedom":{"tournament":2},"kutura-the-curse-slayers":{"tournament":1},"xadal-the-beloved-augury":{"symposium":1},"verelin-the-sorcerer-city":{"symposium":2},"saskyar-freeholds-the-monster-hunters":{"hunt":2},"avalon-spring-fae-court":{"tournament":2,"festival":1},"jaadira-the-heroes-rest":{"festival":1},"snowmore-winter-fae-court":{"festival":1,"tournament":1}};
 const ACT={
  festival:{title:'Host a feast',cost:12,cooldown:2,skill:'diplomacy',desc:'Build confidence, court fellowship and ties with allies. A quarrel may spoil the gathering.'},
  tournament:{title:'Host a tournament',cost:10,cooldown:2,skill:'martial',desc:'Earn prestige and loyalty through public contests. A mishap may tarnish the occasion.'},
@@ -39,7 +41,7 @@ function atWar(w,id,api){
 function friendlyEnough(w,id,dest){const e=tie(w,id,dest);return !e?.rival&&(e?.rel??50)>=35;}
 function eligibleLocal(a,kind){
  if(kind==='hunt')return has(a,'agrarian')||has(a,'militant')||has(a,'defensive')||trait(a,'Bold')||trait(a,'Gregarious')||trait(a,'Calm');
- if(kind==='symposium')return has(a,'arcane')||(a.holdings?.academy||0)>0||trait(a,'Diligent');
+ if(kind==='symposium')return !!LOCAL_RECOGNITION[a.id]?.symposium||has(a,'arcane')||(a.holdings?.academy||0)>0||trait(a,'Diligent');
  return true;
 }
 function allowedDestination(w,id,kind,dest,defs,providers,api){
@@ -78,6 +80,7 @@ function quote(w,id,kind,dest,mode,defs,providers,api,turn=w.turn){
  q.cost=act.cost+Math.min(24,Math.round(d/300))+q.duration*2+(guard?6:0);
  const winter=(turn%4===0),e=tie(w,id,dest);
  q.risk=Math.max(.025,Math.min(.46,.04+d/18500+(winter?.05:0)+Math.max(0,(b.unrest||0)-35)/350+Math.max(0,50-(e?.rel??50))/350+(trait(a,'Bold')?.025:0)-(trait(a,'Cautious')?.03:0)-(guard?.11:0)));
+ const law=Road?.passage(w,id,dest,true);if(law?.blocked){q.why='Imperial roads at one endpoint are deliberately barred.';return q}if(law){q.cost+=law.cost;q.duration+=law.delay;q.risk=Math.min(.55,q.risk+law.risk);}
  if(a.gold<q.cost){q.why='Not enough gold for the round trip.';return q}
  q.ok=true;return q;
 }
@@ -136,6 +139,7 @@ function outcome(w,a,kind,dest,defs,api,turn,r){
  }else{
   effects=win?{prestige:4,legitimacy:3,stress:-4}:{prestige:1,legitimacy:1,stress:2};rel=win?5:1;extra=win?'The visitors held fruitful scholarly discussions.':'The consultations uncovered little that was new.';
  }
+ const renown=win?(LOCAL_RECOGNITION[a.id]?.[kind]||0):0;if(renown){effects.prestige=(effects.prestige||0)+renown;extra+=' Local traditions brought '+renown+' additional prestige.';}
  const detail=n+' — '+(b?ACT[kind].title+' to '+titleOf(api,defs,dest)+'. ':ACT[kind].title+'. ')+extra;
  adjust(w,a,effects,turn,kind,api);
  if(b)adjustRelations(w,a,b,defs,api,turn,rel,detail);
@@ -175,7 +179,7 @@ function tickWorld(w,defs,providers,api,turn=w.turn,r=api?.rng?.(w)){
  for(const a of Object.values(w.actors||{})){
   const x=a.activities,t=x?.trip;if(!t)continue;
   if(!a.active||!a.ruler||a.ruler.id!==t.rulerId){cancel(w,a,t,defs,api,turn,'rulership changed');continue;}
-  if(t.stage==='outbound'&&(!w.actors[t.dest]?.active||atWar(w,a.id,api)||!friendlyEnough(w,a.id,t.dest)||atWar(w,t.dest,api))){
+  if(t.stage==='outbound'&&(!w.actors[t.dest]?.active||atWar(w,a.id,api)||!friendlyEnough(w,a.id,t.dest)||atWar(w,t.dest,api)||Road?.passage(w,a.id,t.dest,true).blocked)){
    // An interrupted tour heads home; it doesn't teleport or grant the destination prize.
    t.stage='return';t.due=turn+t.duration-1;t.interrupted=true;
    const detail=titleOf(api,defs,a.id)+' turned back from '+titleOf(api,defs,t.dest)+' after circumstances made the visit unsafe.';

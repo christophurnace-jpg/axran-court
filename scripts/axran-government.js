@@ -178,7 +178,7 @@ function termDue(a,c,turn){
 function canOrdinaryAge(a,c){
  const p=profile(c);return !p.fixed&&!p.protectTerm;
 }
-function familyAllowed(a,c){const p=profile(c);return ['hereditary','appointed'].includes(p.mode)||p.cat==='elected'||p.cat==='contest'&&!p.fixed}
+function familyAllowed(a,c){const p=profile(c),r=a?.ruler;return !!r&&!r.collectiveOffice&&p.mode!=='lottery'&&(!r.ageless||!!(a.house?.children?.length||a.house?.siblings?.length||a.house?.kin?.length)||['hereditary','appointed'].includes(p.mode))}
 function twinInfo(c){return !!profile(c).twins}
 function afterSuccession(w,a,c,old,next,record){
  const p=profile(c);a.governance=a.governance||{};

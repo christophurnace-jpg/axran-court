@@ -1,6 +1,8 @@
 
 /* COUNTRIES loaded before this script. */
 const BY_ID = Object.fromEntries(COUNTRIES.map(c => [c.id, c]));
+// Static names for historical records only; never enumerated as playable realms.
+for(const c of AXRAN_EXTERNAL_COUNTRIES)Object.defineProperty(BY_ID,c.id,{value:c,enumerable:false});
 const KUL = COUNTRIES.find(c => c.name === "Kulvarian Bastion").id;
 const SAVE_KEY = "axran-court-save-v11";
 const LEGACY_SAVE_KEY = "axran-court-save-v1";
@@ -103,7 +105,7 @@ function load() {
     if (!raw) return false;
     const s = JSON.parse(raw);
     if (!s || s.v !== 1 || !s.realms) return false;
-    S = s; rngState = s.rng || 3;
+    if(AxranScope.blocked(s)){AxranScope.protect(s,SAVE_KEY);return false;} AxranScope.migrate(s); S = s; rngState = s.rng || 3;
     COUNTRIES.forEach(c => { if (c.id !== KUL && !S.realms[c.id]) S.realms[c.id] = { rel: 50, ally: false, rival: false, pact: null, known: false, ruler: c.ruler, reigns: 0, gen: 0 }; });
     return true;
   } catch (e) { return false; }
@@ -708,7 +710,8 @@ function houseSummary() {
   const h = S.house;
   let tie = "No betrothal or marriage.";
   if (h.betrothal) tie = "Betrothed to the ruling house of " + BY_ID[h.betrothal.realm].name + ".";
-  if (h.spouse) tie = "Married to the ruling house of " + BY_ID[h.spouse.realm].name + ".";
+  if(h.spouse){const who=h.spouse.name||'a consort';const origin=BY_ID[h.spouse.realm]?.name;tie='Married to '+who+(origin&&h.spouse.realm!==(S.home||KUL)?', from '+origin:'')+'.';}
+  if(S.ruler.collectiveOffice)tie='The realm is administered by a governing body, not one ruling family.';
   return '<p><b>' + esc(S.ruler.name) + '</b>, age ' + S.ruler.age + (S.ruler.order ? ", elected from the " + esc(S.ruler.order) : "") + '.</p>'
     + '<p>' + esc(tie) + '</p>'
     + '<p>Children of the house: ' + (h.children.length ? h.children.map(c => esc(c.name) + " (born Year " + c.born + ")").join(", ") : "none") + '.</p>'
@@ -746,7 +749,7 @@ function viewHouse() {
   + '<section class="card"><h2>House & heirs</h2>' + houseSummary()
   + '<div class="btnrow">'
   + (h.betrothal ? '<button data-act="holdWedding" ' + (dis || (S.gold < 15 ? "disabled" : "")) + '>Hold the wedding (15 gold)</button><button class="secondary" data-act="cancelBetrothal" ' + dis + '>Break off the betrothal</button>' : "")
-  + (!h.betrothal && !h.spouse ? '<button class="secondary" data-tabgo="diplomacy">Offer a betrothal from the Diplomacy tab</button>' : "")
+  + (!S.ruler.collectiveOffice && !h.betrothal && !h.spouse ? '<button class="secondary" data-tabgo="diplomacy">Offer a betrothal from the Diplomacy tab</button>' : "")
   + '</div></section>'
   + '<section class="card"><h2>Marriage ties and allies</h2>'
   + (Object.entries(S.realms).filter(([id, r]) => r.pact || r.ally).map(([id, r]) => '<div class="row"><span>' + esc(BY_ID[id].name) + '<br>' + (r.ally ? '<span class="tag ally">ally</span>' : "") + (r.pact ? '<span class="tag pact">' + r.pact + '</span>' : "") + '</span><span>' + r.rel + '</span></div>').join("") || "<p class='note'>No allies or marriage ties yet.</p>")
@@ -791,7 +794,7 @@ function viewDiplomacy() {
 }
 
 function realmCard(c, open) {
-  const r = c.id === KUL ? null : realm(c.id);
+  const r = c.id === (S.home||KUL) ? null : realm(c.id);
   const rivals = c.rivals.map(id => BY_ID[id] ? BY_ID[id].name : id);
   const rivalOf = COUNTRIES.filter(o => o.rivals.includes(c.id) && !c.rivals.includes(o.id)).map(o => o.name);
   const kv = [
@@ -821,12 +824,17 @@ function realmCard(c, open) {
 }
 
 function viewRealms() {
+  const focused=BY_ID[ui.realmFocus];
+  if(focused)return '<section class="card ax-focused-realm"><div class="btnrow"><button class="small secondary" id="realm-directory-back">All realms</button><button class="small secondary" id="realm-my-profile">My realm</button></div><h2>Realm of '+esc(focused.name)+'</h2>'+realmCard(focused,true)+'</section>';
   const q = ui.realmSearch.toLowerCase();
   let list = COUNTRIES.slice();
   if (ui.realmGroup) list = list.filter(c => c.group === ui.realmGroup);
   if (ui.realmFilter === "rivals") list = list.filter(c => c.rivals.length);
   if (ui.realmFilter === "lore") list = list.filter(c => c.succession.lore);
   if (q) list = list.filter(c => [c.name, c.ruler, c.capital, c.government, c.species, c.rivalry, c.notes, c.rumour].join(" ").toLowerCase().includes(q));
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const pageSize=18,pages=Math.max(1,Math.ceil(list.length/pageSize));ui.realmPage=Math.min(Math.max(0,ui.realmPage||0),pages-1);
+  const pager='<div class="btnrow"><button class="small secondary" data-realm-page="-1" '+(ui.realmPage===0?'disabled':'')+'>Previous</button><span>Page '+(ui.realmPage+1)+' of '+pages+'</span><button class="small secondary" data-realm-page="1" '+(ui.realmPage>=pages-1?'disabled':'')+'>Next</button></div>';
   const groups = [...new Set(COUNTRIES.map(c => c.group))];
   return '<section class="card">'
     + '<h2>Realms of Axran (' + COUNTRIES.length + ')</h2>'
@@ -835,8 +843,10 @@ function viewRealms() {
       + '<select id="realmGroup"><option value="">All realms</option>' + groups.map(g => '<option ' + (ui.realmGroup === g ? "selected" : "") + '>' + esc(g) + '</option>').join("") + '</select>'
       + '<select id="realmFilter">' + [["","All realms"],["rivals","With named rivals"],["lore","Succession described in the realm lore"]].map(([v,l]) => '<option value="' + v + '" ' + (ui.realmFilter === v ? "selected" : "") + '>' + l + '</option>').join("") + '</select>'
     + '</div>'
-    + '<p class="note">' + list.length + ' shown. Tap a realm to read its lore.</p>'
-    + (list.map(c => realmCard(c, !!ui.openRealms[c.id] || list.length === 1)).join("") || "<p class='note'>No realms match.</p>")
+    + '<div class="btnrow"><button class="small secondary" id="realm-my-profile">My realm</button></div><p class="note">' + list.length + ' matching realms. Choose a realm to open its account.</p>'
+    + pager
+    + (list.slice(ui.realmPage*pageSize,(ui.realmPage+1)*pageSize).map(c=>'<button class="secondary" style="display:block;width:100%;text-align:left;margin:4px 0" data-openrealm="'+esc(c.id)+'">'+esc(c.name)+'<small>'+esc(c.government||'')+'</small></button>').join("") || "<p class='note'>No realms match.</p>")
+    + pager
   + '</section>';
 }
 
@@ -893,14 +903,17 @@ function bindMain() {
   m.querySelectorAll("[data-break]").forEach(b => b.onclick = () => breakAlliance(b.dataset.break));
   m.querySelectorAll("[data-betroth]").forEach(b => b.onclick = () => offerBetrothal(b.dataset.betroth));
   m.querySelectorAll("[data-tabgo]").forEach(b => b.onclick = () => { ui.tab = b.dataset.tabgo; render(); });
-  m.querySelectorAll("[data-openrealm]").forEach(b => b.onclick = () => { ui.tab = "realms"; ui.realmSearch = ""; ui.realmGroup = ""; ui.realmFilter = ""; ui.openRealms = {}; ui.openRealms[b.dataset.openrealm] = true; render(); window.scrollTo({ top: 0 }); });
+  m.querySelectorAll("[data-openrealm]").forEach(b => b.onclick = () => { ui.tab = "realms"; ui.realmFocus=b.dataset.openrealm; ui.realmSearch = ""; ui.realmGroup = ""; ui.realmFilter = ""; ui.openRealms = {}; ui.openRealms[b.dataset.openrealm] = true; render(); window.scrollTo({ top: 0 }); });
   m.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => { ui.tab = "realms"; ui.realmSearch = ""; ui.realmGroup = ""; ui.realmFilter = ""; ui.openRealms = {}; ui.openRealms[b.dataset.goto] = true; render(); window.scrollTo({ top: 0 }); });
   m.querySelectorAll("details.realm").forEach(d => d.ontoggle = () => { ui.openRealms[d.dataset.rid] = d.open; });
   const keep = (id, set) => { const el = document.getElementById(id); if (!el) return; el.oninput = () => { set(el.value); const pos = el.selectionStart; render(); const n = document.getElementById(id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }; };
-  keep("realmSearch", v => ui.realmSearch = v);
+  keep("realmSearch", v => {ui.realmSearch=v;ui.realmPage=0;});
+  m.querySelectorAll('[data-realm-page]').forEach(b=>b.onclick=()=>{ui.realmPage=(ui.realmPage||0)+Number(b.dataset.realmPage);render();window.scrollTo({top:0});});
+  const back=document.getElementById('realm-directory-back');if(back)back.onclick=()=>{ui.realmFocus=null;render();window.scrollTo({top:0});};
+  const my=document.getElementById('realm-my-profile');if(my)my.onclick=()=>{ui.realmFocus=S.home||KUL;render();window.scrollTo({top:0});};
   keep("dipSearch", v => ui.dipSearch = v);
-  const rg = document.getElementById("realmGroup"); if (rg) rg.onchange = () => { ui.realmGroup = rg.value; render(); };
-  const rf = document.getElementById("realmFilter"); if (rf) rf.onchange = () => { ui.realmFilter = rf.value; render(); };
+  const rg = document.getElementById("realmGroup"); if (rg) rg.onchange = () => { ui.realmGroup = rg.value; ui.realmPage=0; render(); };
+  const rf = document.getElementById("realmFilter"); if (rf) rf.onchange = () => { ui.realmFilter = rf.value; ui.realmPage=0; render(); };
   const df = document.getElementById("dipFilter"); if (df) df.onchange = () => { ui.dipFilter = df.value; render(); };
 }
 
@@ -910,7 +923,7 @@ function doAct(a) {
   if (a === "abdicate") { if (!S.election && confirm("Have " + S.ruler.name + " step down and call a council election?")) startElection(S.ruler.name + " has stepped down"); return; }
   if (a === "newGame") { if (confirm("Start a new game? The current save will be erased.")) { newGame(); render(); } return; }
   if (a === "exportSave") { const t = document.getElementById("saveText"); t.value = JSON.stringify(S); t.select(); return; }
-  if (a === "importSave") { const t = document.getElementById("saveText"); try { const s = JSON.parse(t.value); if (s && s.v === 1) { S = s; rngState = s.rng || 3; save(); render(); } else alert("That is not a save for this game."); } catch (e) { alert("Could not read that save."); } return; }
+  if (a === "importSave") { const t = document.getElementById("saveText"); try { const s = JSON.parse(t.value); if (s && s.v === 1 && !AxranScope.blocked(s)) { AxranScope.migrate(s); S = s; rngState = s.rng || 3; save(); render(); } else alert("That is not a save for this game."); } catch (e) { alert("Could not read that save."); } return; }
 }
 
 /* NPC_DATA loaded before this script. */
@@ -1782,7 +1795,7 @@ function viewMap() {
     + '<button class="secondary" data-map="out" aria-label="Zoom out">−</button>'
     + '<button class="secondary" data-map="in" aria-label="Zoom in">+</button>'
     + '<button class="secondary" data-map="fit">Fit</button>'
-    + '<button class="secondary" data-map="bastion">Kulvarian Bastion</button>'
+    + '<button class="secondary" data-map="bastion">Locate my realm</button>'
     + '<button class="secondary" data-map="full">Full screen</button>'
     + '<span class="note">Drag to pan. Scroll, pinch or use + and − to zoom.</span>'
     + '</div>'
@@ -1972,7 +1985,7 @@ function memberCard(p, kind, i) {
   if (p.standsFor) tags.push("stands for election");
   if(p.role==="Twin co-ruler")tags.push("recorded twin co-ruler");
   if(p.bastard)tags.push("born outside marriage");
-  if(p.familyOrigin) tags.push(p.familyOrigin);
+  
   if (p.marriedAway) tags.push("married into " + shortName(BY_ID[p.marriedAway]));
   let h = '<div class="scheme">' + personLine(p) + '<br><span class="note">Age ' + age + (kind === "sibling" ? " · sibling of the house" : kind === "ward" ? " · ward" + (p.from ? " from " + esc(shortName(BY_ID[p.from])) : "") : " · child of the house") + '</span>'
     + (tags.length ? ' ' + tags.map(t => '<span class="pill">' + esc(t) + '</span>').join("") : "");
@@ -1996,8 +2009,7 @@ function houseV3Html() {
   const sibs = h.siblings || [];
   const nKids = h.children.length;
   out += '<h4 class="sub">Siblings of the monarch</h4>' + (sibs.length ? sibs.map((p, i) => memberCard(p, "sibling", nKids + i)).join("") : '<p class="note">No siblings recorded for this monarch.</p>');
-  if(h.kin?.length)out += '<h4 class="sub">Other recorded dynastic kin</h4>'+h.kin.map(p=>'<p>'+personLine(p)+' <span class="note">'+esc(p.role||"Collateral kin")+' · '+esc(p.familyOrigin||"Recorded in this reign")+'</span></p>').join("");
-  if(h.spouse?.familyOrigin)out+='<p class="note">Consort provenance: '+esc(h.spouse.familyOrigin)+'</p>';
+  if(h.kin?.length)out += '<h4 class="sub">Other recorded dynastic kin</h4>'+h.kin.map(p=>'<p>'+personLine(p)+' <span class="note">'+esc(p.role||"Collateral kin")+'</span></p>').join("");
   out += '<h4 class="sub">Wards</h4>' + (S.wards.length ? S.wards.map((p, i) => memberCard(p, "ward", i)).join("") : '<p class="note">No wards at court.</p>');
   out += '<div class="btnrow"><button class="small secondary" data-ward="1" ' + (disAttr() || (S.gold < 5 || S.wards.length >= 3 ? " disabled" : "")) + '>Take a ward (5 gold)</button></div>';
   const standing = houseMembers().filter(p => p.standsFor);
@@ -2677,26 +2689,11 @@ ev4("darazoi_coven", "realms", 1, "diplomacy", () => { const id = rx("Darazoi");
    ch("Ignore it", () => { log("The Red Raven coven was ignored."); })]
 ); });
 
-ev4("tarn_crown", "realms", 1, "diplomacy", () => { const id = rx("Queendom of Tarn|Tarn"); return E("Envoys of the Banshee Crown",
-  "Envoys from the Queendom of Tarn, wielders of the Banshee Crown, come to visit the Bastion. Their manner is cold and their gifts are strange, but they speak respectfully of the old empire.",
-  [ch("Receive them with honour (5 gold)", () => { gold(-5); rel(id, 6); log("The envoys of Tarn were received with honour."); }, 5),
-   ch("Receive them cautiously", () => { rel(id, 2); log("The envoys of Tarn were received cautiously."); }),
-   ch("Keep the visit short", () => { rel(id, -2); log("The visit of Tarn's envoys was kept short."); })]
-); });
+/* Outside-Axran storylet retired: tarn_crown */
 
-ev4("oplaria_caravan", "realms", 1, "diplomacy", () => { const id = rx("Oplaria"); return E("A caravan from Oplaria",
-  "A caravan from the Empire of Oplaria arrives with silks, spices and books packed in cedar chests. Its master asks for safe passage through the Bastion and offers fine goods in trade for Bastion horses.",
-  [ch("Trade horses for goods", () => { gold(10); rel(id, 4); log("Horses were traded for Oplarian goods."); }),
-   ch("Grant safe passage", () => { rel(id, 3); patrol(1); log("The Oplarian caravan was granted safe passage."); }),
-   ch("Levy a fee", () => { gold(5); rel(id, -4); log("A fee was levied on the Oplarian caravan."); })]
-); });
+/* Outside-Axran storylet retired: oplaria_caravan */
 
-ev4("reshutar_golden_men", "realms", 1, "diplomacy", () => { const id = rx("Reshutar"); return E("The Golden Men",
-  "A company of the Golden Men, the famous mercenaries of Reshutar, passes through the Bastion seeking hire. They are said to be strong fighters, and unwavering once they have taken a contract.",
-  [ch("Hire them to guard the roads (10 gold)", () => { gold(-10); patrol(2); rel(id, 3); log("The Golden Men were hired to guard the roads."); }, 10),
-   ch("Host them for a night (3 gold)", () => { gold(-3); rel(id, 3); log("The Golden Men were hosted for a night."); }, 3),
-   ch("Let them pass", () => { log("The Golden Men passed through."); })]
-); });
+/* Outside-Axran storylet retired: reshutar_golden_men */
 
 ev4("ewica_feast", "realms", 1, "court", () => { const id = rx("Ewica"); return E("The gourmet battlefield",
   "Cooks from Ewica, the gourmet battlefield, arrive with their knives and pans and challenge the citadel kitchens to a contest of dishes. The court is delighted at the prospect.",
@@ -2775,12 +2772,7 @@ ev4("dianor_songs", "realms", 1, "court", () => { const id = rx("Dianor"); retur
    ch("Send them on", () => { rel(id, -1); log("The singers from Dianor were sent on."); })]
 ); });
 
-ev4("krajlask_riders", "realms", 1, "diplomacy", () => { const id = rx("Krajlask"); return E("Riders of the Mithral Horde",
-  "Riders from Krajlask, at the ends of the Mithral Horde, visit the Bastion and admire its horses. They offer finely made bows in trade.",
-  [ch("Trade horses for bows", () => { gold(6); rel(id, 4); log("Horses were traded for Krajlask bows."); }),
-   ch("Race them", () => { const ok = rnd() < 0.5; prest(ok ? 2 : -1); rel(id, 2); log(ok ? "The Bastion won the race against the Krajlask riders." : "The Krajlask riders won the race."); }),
-   ch("Decline", () => { rel(id, -1); log("The Krajlask riders were declined."); })]
-); });
+/* Outside-Axran storylet retired: krajlask_riders */
 
 ev4("stalemate_envoys", "realms", 1, "diplomacy", () => { const id = rx("Grand Stalemate"); return E("Envoys of the Grand Stalemate",
   "Envoys from the Grand Stalemate of Livso, Soliv and Vilos arrive together, each speaking for a different kingdom and each contradicting the others.",
@@ -3394,7 +3386,7 @@ load = function() {
     if (!raw) return false;
     const s = JSON.parse(raw);
     if (!s || !s.realms) return false;
-    S = s; rngState = s.rng || 3;
+    if(AxranScope.blocked(s)){AxranScope.protect(s,SAVE_KEY);return false;} AxranScope.migrate(s); S = s; rngState = s.rng || 3;
     COUNTRIES.forEach(c => { if (c.id !== KUL && !S.realms[c.id]) S.realms[c.id] = { rel: 50, ally: false, rival: false, pact: null, known: false, ruler: c.ruler, reigns: 0, gen: 0 }; });
     ensureV3();
     return true;

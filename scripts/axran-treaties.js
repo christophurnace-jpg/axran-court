@@ -3,6 +3,7 @@
    Custodial hostages are represented as adult political persons, not a cloned ward. */
 (function(root,factory){const t=factory();if(typeof module==='object'&&module.exports)module.exports=t;else root.AxranTreaties=t})(typeof globalThis==='object'?globalThis:this,function(){
 'use strict';
+const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const n=(x,min=0,max=999999)=>Math.min(max,Math.max(min,Math.round(Number(x)||0)));
 const clamp=x=>n(x,0,100), label=(defs,id)=>defs[id]?.name||id, live=p=>!!p&&p.alive!==false&&!p.deceased;
 const other=(war,id)=>war.attacker===id?war.defender:war.attacker;
@@ -38,6 +39,7 @@ function quote(w,war,proposer,raw,defs,api,turn=w.turn,internal=false){
  const budget=leverage(w,war,recipient),cost=value(t),minimum=t.direction==='offer'?(pending?.winner===recipient?Math.max(4,Math.min(9,Math.max(0,adv)*2)):Math.max(0,Math.min(9,Math.round(Math.max(0,adv)*2-1)))):0;
  let why='';
  if(!participant(war,proposer)||war.status!=='active'||!a?.active||!b?.active)why='There is no valid active campaign to settle.';
+ else if(war.goal==='road-crusade'&&(t.annex||t.vassal||t.territory||t.release||t.independence||t.tribute||t.hostage||t.marriagePayer||t.marriageRecipient))why='A Road Crusade concerns free passage, not land, dynastic or continuing obligations.';
  else if(t.gold>b.gold)why='The paying court cannot provide that much gold.';
  else if(t.tribute>0&&t.tribute>Math.max(2,Math.min(10,(api.taxIncome?.(w,payer)||12)-3)))why='That seasonal tribute exceeds the paying court’s sustainable tax basis.';
  else if(t.territory&&!lands(w,payer,api).includes(t.territory))why='Select a territory currently controlled by the paying court.';
@@ -60,7 +62,7 @@ function quote(w,war,proposer,raw,defs,api,turn=w.turn,internal=false){
  return {ok:!why,why,terms:t,recipient,payer,adv,budget,value:cost,minimum};
 }
 function defaultTerms(w,war,winner,defs,api){
- const base=normalize({});if(!winner)return base;
+ const base=normalize({});if(!winner||war.goal==='road-crusade')return base;
  const loser=other(war,winner),a=w.actors[winner],b=w.actors[loser];
  let gold=Math.min(b.gold,war.goal==='tribute'?25:14),tribute=0,duration=8,annex=false,vassal=false,independence=false,territory='';
  if(winner===war.attacker){
@@ -112,6 +114,7 @@ function apply(w,war,q,defs,api,turn,why,winner){
  // Mark first so neither callbacks nor replays can apply the same terms twice.
  war.status='settled';war.ended=turn;war.winner=winner||null;war.why=why;war.truceUntil=turn+t.truce;
  war.treaty={version:1,id:'treaty-'+war.id,recipient:q.recipient,payer:q.payer,terms:t,names:ns,signed:turn,value:q.value,truceUntil:war.truceUntil};delete war.pendingPeace;
+ Road?.settled(w,war,winner,defs,api,turn);
  edge.conflict=null;edge.grievance=clamp(edge.grievance-14);edge.rel=clamp(edge.rel+4);edge.knowledge=true;
  if(winner){w.actors[winner].prestige+=8;const l=w.actors[other(war,winner)];l.prestige=Math.max(0,l.prestige-8);}
  if(t.gold){b.gold-=t.gold;a.gold+=t.gold;}

@@ -17,9 +17,13 @@ const Soc=globalThis.AxranSocieties||(typeof module==='object'&&module.exports?r
 const Faith=globalThis.AxranFaith||(typeof module==='object'&&module.exports?require('./faith-culture.js'):null);
 const A=globalThis.AxranActivities||(typeof module==='object'&&module.exports?require('./realm-activities.js'):null);
 const Trade=globalThis.AxranTrade||(typeof module==='object'&&module.exports?require('./trade-engine.js'):null);
+const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const Budget=globalThis.AxranBudget||(typeof module==='object'&&module.exports?require('./budget-engine.js'):null);
 const C=globalThis.AxranCharacter||(typeof module==='object'&&module.exports?require('./character-engine.js'):null);
 const M=globalThis.AxranMysteries||(typeof module==='object'&&module.exports?require('./axran-mysteries.js'):null);
+const REALM_TRADITIONS={"maradan-the-crown-mountains":{"label":"Precious-metal mines and jewellers","note":"Gold and silver mining and skilled metal craft make Maradan wealthy; extraction is deliberately limited.","tax":3,"supply":{"metal":2,"luxury":1},"holding":{"fort":2}},"tarwell-the-wheat-kingdom":{"label":"Wheat Guild and Wheat Guard","note":"Axran’s breadbasket maintains irrigation, grain prices and a prestigious professional guard.","tax":2,"supply":{"food":2},"holding":{"farm":3}},"ladurwa-the-crown-of-goats":{"label":"Goat herds and mountain mines","note":"The empire’s largest mountain goat herds and impressive ore and marble mines support exports.","tax":1,"supply":{"livestock":2,"metal":1}},"new-aluzare-the-elemental-revolution":{"label":"Elemental industry","note":"Engineering and elemental-powered industry attract skilled workers and industrial manufacturers.","tax":2,"supply":{"technology":2,"arms":1},"holding":{"market":2}},"fulminia-the-lightning-peak":{"label":"Skycastle storm collection","note":"Skycastle collects lightning and produces fulgurite glass from the persistent mountain storm.","tax":1,"supply":{"magic":1,"craft":1}},"eversummer":{"label":"Temperate fey harvest","note":"The valley is always temperate and produces giant crops and creatures.","tax":1,"supply":{"food":2,"livestock":1},"holding":{"farm":2}},"dorothea-of-holy-yeast":{"label":"Holy yeast breweries","note":"Local yeast survives exposure to anti-magic ore; brewing is a longstanding cultural industry.","supply":{"drink":2,"food":1}},"zarde-the-long-goodbye":{"label":"Vivisactum horticulture","note":"The advanced magical greenhouse supports exotic plants and medical supplies.","tax":1,"supply":{"medicine":2},"holding":{"academy":2}},"kraukr-the-herbalist-healers":{"label":"Druidic medicine","note":"Potent plants, healing traditions and medicinal teas are integral to the country.","supply":{"medicine":2},"holding":{"academy":2},"activity":{"symposium":1}},"jekash-the-unicorn-university":{"label":"Unicorn University","note":"The leading restoration and healing university supports repaired magical articles and scholarship.","supply":{"magic":2},"holding":{"academy":3},"activity":{"symposium":2}},"fulwood":{"label":"Remeria Academy","note":"Prominent academies and the foremost specialists in several schools of magic","holding":{"academy":3},"activity":{"symposium":2}},"kingdom-of-irith-the-hosts-of-history":{"label":"Truthspells and the Order of Compact","note":"Legal scholarship, magical contracts and unusually capable inks support trade and archives.","supply":{"knowledge":1,"magic":1},"holding":{"academy":2},"activity":{"symposium":1}},"kren-the-gnawed-mountains":{"label":"Quarried ores and stone","note":"Valuable ores and the use of local guides near Rock-Wurms support a distinctive quarry economy.","supply":{"stone":1,"metal":1},"holding":{"fort":2}},"zwergerkin-free-holds":{"label":"Aetherpowder craft","note":"Zwerger artisans alone know how to process their unusual ore into a useful magical product.","supply":{"magic":2}},"darazoi-the-wytchwood":{"label":"Wytchwood and coal","note":"Locally grown gravity-reversing timber and coal support distinctive material exports.","supply":{"wood":2}},"myrfevung-the-coldiron-bog":{"label":"Bog iron and coldiron craftsmanship","note":"Local people extract bog iron and fashion coldiron into weapons, tools and art.","supply":{"arms":1,"craft":1}},"yudros-the-painted-wonder":{"label":"Magical paints and painting","note":"Renowned artists and magical painters sustain a distinctive craft economy.","supply":{"craft":1,"magic":1}},"jotnor-the-cloud-castle":{"label":"Beanstalk bounty","note":"The residents sustainably harvest beanstalk fibres for magical baskets and grow unusual produce.","supply":{"craft":1,"food":1}},"nimiv-the-wickermans-bounty":{"label":"Pastoral plant-growth traditions","note":"Local druidic traditions support plant growth and a trade in preserved food.","supply":{"food":1},"holding":{"farm":2}},"ewica-the-gourmet-battlefield":{"label":"Mithral Chef and noble culinary patronage","note":"Prestige depends on skilled chefs, cooking contests and patronage of extraordinary meals.","supply":{"food":1},"activity":{"festival":2,"tournament":1}},"fracal-the-pugnacious-dukedom":{"label":"The fighting schools","note":"Regular voluntary contests, martial training and noble patronage of fighters define local prestige.","activity":{"tournament":2}},"kutura-the-curse-slayers":{"label":"Rites of Curse Slaying","note":"Martial mastery and overcoming curses confer unusual social prestige.","activity":{"tournament":1}},"xadal-the-beloved-augury":{"label":"Divination schools","note":"Local diviners advise on major decisions; masters and apprentices maintain schools.","holding":{"academy":2},"activity":{"symposium":1}},"verelin-the-sorcerer-city":{"label":"Vosu’s Vault and Ammaemand","note":"Genealogists, sorcerous bloodline researchers and the midwifery school support learned institutions.","holding":{"academy":3},"activity":{"symposium":2}},"saskyar-freeholds-the-monster-hunters":{"label":"The Ranger’s Guild","note":"Tribes and the Guild manage extraordinary fauna in the diverse local environments.","activity":{"hunt":2}},"avalon-spring-fae-court":{"label":"The court of contests","note":"Daily contests and games sustain the spring court’s culture of entertainment.","activity":{"tournament":2,"festival":1}},"hygriva-the-sky-sanctuary":{"label":"Sky Fang hippogriff roost","note":"Axran’s largest hippogriff roost supports the aerial scouts and skilled handlers.","supply":{"livestock":2},"holding":{"fort":2}},"nadavka-the-city-of-curses":{"label":"Cursebreaking and salt","note":"The Cursebreaker Academy and beneficial uses of local curses sustain specialist exports.","supply":{"magic":1},"holding":{"academy":2}},"jaadira-the-heroes-rest":{"label":"Care of the great retiree","note":"Psychopomp worshippers help people prepare for the afterlife and protect their valuable souls.","activity":{"festival":1}},"snowmore-winter-fae-court":{"label":"Winter resort and chivalric tales","note":"Visitors enjoy the hot springs, winter scenery and knightly entertainment.","activity":{"festival":1,"tournament":1}}};
+function realmTraditions(id){return REALM_TRADITIONS[id]||null}
+function traditionalIncome(w,id){const own=realmTraditions(id)?.tax||0;const occupied=Object.values(w.actors).filter(a=>a.id!==id&&a.annexedBy&&ownerId(w,a.id)===id).reduce((n,a)=>n+(realmTraditions(a.id)?.tax||0),0);return own+Math.min(3,occupied)}
 const bounded=(n,a=0,b=100)=>Math.min(b,Math.max(a,Math.round(n)));
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const choose=(r,items)=>items[Math.floor(r()*items.length)];
@@ -164,6 +168,18 @@ function record(w,t,actor,kind,target,detail,important=false){
 function remember(w,t,edge,kind,text){edge.memories.push({turn:t,kind,text});if(edge.memories.length>12)edge.memories.shift();edge.lastTurn=t}
 function privateMemory(p,t,kind,text){p.memories.push({turn:t,kind,text});if(p.memories.length>10)p.memories.shift()}
 function startingFamilyAPI(providers){return {make:(w,c,r,opts)=>makePerson(w,c,r,opts,providers),ageProfile,childAncestry,mode:c=>G?.mode(c)||D?.law(c)||'hereditary',roster:c=>rosterFor(c,providers.ancestry||{})};}
+function sourceRulerIdentity(a,c){
+ const p=a.ruler,id=c.id;
+ const immortal=(ancestry,age,minimum,magic)=>Object.assign(p,{ancestry,age,ageMinimum:minimum,unknownAge:false,limit:null,ageless:true,immortalButAges:true,ageBasis:minimum?'recorded minimum age':'recorded historical age',ancestryBasis:'Recorded identity',magic});
+ if(id==='archal-the-exiles-lake')immortal('Unrecorded',3000,true,'Ao, the eternal exile, has been confined to the lake for over three millennia and cannot die of ordinary age.');
+ else if(id.startsWith('the-tower-of-arghast'))immortal('Unrecorded',550,true,'Sustained and made ageless by the Mirror Dimension for at least 550 years.');
+ else if(id.startsWith('nyama-the-beast-lords'))immortal('Griffin',500,true,'Makat, Sabran’s divine mount, lived beyond his ascension.');
+ else if(id==='avalon-spring-fae-court')immortal('Whimwyrm',500,true,'Gabriel ruled the Spring Fey Court when Sabran visited; eternal rule by the whimwyrm.');
+ else if(id==='xeritalum-the-blood-iron-blades')immortal('Intelligent artifacts',525,false,'Law and Conquest, the blood blades commissioned by Sabran, rule through their chosen vessels.');
+ else if(id==='the-land-of-storms-and-death')Object.assign(p,{ancestry:'Awakened storm',ageless:true,limit:null,unknownAge:true,ageBasis:'Age not recorded',ancestryBasis:'Recorded Perpetual Storm'});
+ const collective=new Set(['kaledis-the-enlightened-glorious-kobold-republics','lunvert-tribes-of-fire-and-feather','the-vault-of-ea','republic-of-kadrua-the-plain-folk','llevannvell-nature-everlasting-unending','sabrans-end','echans-the-lottery-nobility']);
+ if(collective.has(id))Object.assign(p,{collectiveOffice:true,ancestry:'Collective office',age:18,unknownAge:true,ageMinimum:false,limit:null,ageless:true,ageBasis:'A governing body rather than an individual',ancestryBasis:'Recorded collective administration'});
+}
 function create(countries,home,seed,providers,existing=null){
  const w=existing||{v:1,home,seed:seed>>>0,serial:0,eventSerial:0,turn:0,actors:{},ties:{},events:[],counts:{},notifications:[],settings:{initiative:1},personalHistory:[]};
  const r=rng(w),defs=Object.fromEntries(countries.map(c=>[c.id,c]));
@@ -188,7 +204,7 @@ function create(countries,home,seed,providers,existing=null){
    if(/^dragonrest/.test(c.id)){a.ruler.ancestry='Dragon';a.ruler.age=initial?.age??580;a.ruler.limit=initial?.limit??maxAge(r,'Dragon');}
    if(a.ruler.ageMinimum)a.ruler.ageBasis='recorded minimum age';else if(a.ruler.ageless&&a.ruler.unknownAge)a.ruler.ageBasis='unrecorded age; supernatural life cycle';
    if(tarwell(c))a.ruler.name='Tarkalar Tarkalarson';
-   G?.applyIdentity(a,c);
+   G?.applyIdentity(a,c);sourceRulerIdentity(a,c);
    for(const role of (G?.councilRoles(c)||['Council speaker','Treasurer','Envoy']))a.council.push({...makePerson(w,c,r,{role},providers),loyalty:50+Math.floor(r()*21),resentment:0});
    SF?.startActor(w,a,c,startingFamilyAPI(providers),r);
   }
@@ -207,7 +223,7 @@ function migrateAges(w,countries){
  for(const c of countries){const a=w.actors[c.id];if(!a)continue;if(!a.active&&!a.annexedBy&&!validRuler(c)){a.gold=0;a.knights=0;a.landOnly=true;}
   for(const p of [a.ruler,...(a.council||[]),a.house?.spouse,...(a.house?.children||[])].filter(Boolean)){
    const ap=ageProfile(p.ancestry);if(p.lifeProfileVersion===2)continue;p.lifeProfileVersion=2;
-   if(ap.lifespanUnrecorded){p.limit=null;p.unknownAge=true}else if(ap.noNaturalDeath)p.limit=null;
+   if(ap.lifespanUnrecorded){p.limit=null;if(!p.ageMinimum&&p.ageBasis!=='recorded historical age'&&p.ageBasis!=='recorded minimum age')p.unknownAge=true}else if(ap.noNaturalDeath)p.limit=null;
    else if(ap.estimate&&p.limit!=null&&p.ageBasis==='simulated ancestry-relative age'){const local={seed:hash(p.id+'-'+p.ancestry)};p.limit=maxAge(rng(local),p.ancestry);if(p.role!=='Dynastic child'&&p.age<ap.adult)p.age=ap.adult;}
   }
   if(a.reigns===0&&a.ruler&&c.id.startsWith('the-tower-of-arghast'))Object.assign(a.ruler,{ageless:true,limit:null,unknownAge:true,magic:'Ageless while sustained in his plane'});
@@ -217,6 +233,7 @@ function migrateAges(w,countries){
  w.ageModelVersion=2;return w
 }
 function reconcile(w,countries,providers){
+ globalThis.AxranScope?.detachWorld(w);
  if(w&&!w.startingFamilyVersion){const changed=SF?.ensureExisting(w,countries,startingFamilyAPI(providers),rng(w));w.startingFamilyVersion=SF?.VERSION||1;if(changed)D?.ensure(w,Object.fromEntries(countries.map(c=>[c.id,c])));}
  if(w&&!w.governmentVersion){const defs=Object.fromEntries(countries.map(c=>[c.id,c]));G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,rng(w),{role},providers),loyalty:50,resentment:0}));}
  migrateAges(w,countries);
@@ -228,7 +245,7 @@ function reconcile(w,countries,providers){
 function syncPlayer(w,home,s,defs,turn,recordChanges=false){
  const a=w.actors[home];if(!a)return;
  D?.syncLocal(w,home,s,defs,ageProfile);
- a.gold=s.gold;a.knights=s.knights;a.prestige=s.prestige;a.actionsLeft=s.actionsLeft;
+ a.gold=s.gold;a.knights=s.knights;a.prestige=s.prestige;a.actionsLeft=s.actionsLeft;Road?.syncLocal(w,home,s);
  let fav=(s.orders||[]).map(o=>o.favour);if(fav.length)a.legitimacy=Math.round(fav.reduce((x,y)=>x+y,0)/fav.length);
  if(s.ruler){
    const changed=a.ruler&&a.ruler.name!==s.ruler.name;
@@ -254,6 +271,7 @@ function syncPlayer(w,home,s,defs,turn,recordChanges=false){
  }
 }
 function project(w,home,s,defs){
+ Road?.projectLocal(w,home,s);
  for(const e of Object.values(w.ties)){
   if(e.a!==home&&e.b!==home)continue;
   const id=e.a===home?e.b:e.a,x=s.realms[id];if(!x)continue;
@@ -298,6 +316,8 @@ function armyProfile(c){
  else if(/^jorvurr/.test(id))set('Phoenix Corps','An elite mercenary corps associated with the Phoenix Academy.',{levy:15,spear:25,knight:38,arcane:22},['knight','arcane','spear','ranged']);
  else if(/^ingeralia/.test(id))set('Celestial Host','The source identifies knights and celestial-influenced goods.',{levy:20,spear:20,knight:45,arcane:15},['knight','spear','arcane','ranged']);
  else if(/^xeritalum/.test(id))set('Exsanguinary knights','The documented Exsanguinary knights capture magical creatures and harvest their blood.',{levy:25,spear:20,knight:45,arcane:10},['knight','spear','arcane','ranged']);
+ else if(/^tarwell/.test(id))set('The Wheat Guard','Tarwell maintains a large prestigious professional force to safeguard its grain and peace.',{levy:25,spear:35,knight:30,ranged:10},['spear','knight','ranged','cavalry'],.04);
+ else if(/^hygriva/.test(id))set('Sky Fang aerial scouts','The Skylords maintain the largest hippogriff roost in Axran and export aerial scouting expertise.',{levy:38,spear:24,ranged:18,aerial:20},['spear','ranged','aerial','knight']);
  else if(/^snowmore/.test(id))set('Winter knights of the round table','Winter fey knights and cold riders are documented.',{levy:10,knight:60,cavalry:30},['knight','cavalry','spear']);
  else if(/^southwall/.test(id))set('Hardy horse and knight companies','Hardy horses and knights are documented exports.',{levy:20,knight:42,cavalry:38},['knight','cavalry','spear','ranged']);
  else if(/^ronem/.test(id))set('Ensouled constructs','Constructs and soul gems are documented; military use here is a gameplay interpretation.',{levy:34,construct:40,spear:16,ranged:10},['construct','spear','ranged','knight']);
@@ -317,6 +337,8 @@ function armyProfile(c){
  if(/^gandra/.test(id))unitNames.spear='Spearhome fighters';
  if(/^jinget/.test(id))unitNames.arcane='Bloodmage knights';
  if(/^snowmore/.test(id))unitNames.cavalry='Cold riders';
+ if(/^tarwell/.test(id))unitNames.knight='Wheat Guard';
+ if(/^hygriva/.test(id))unitNames.aerial='Hippogriff scouts';
  if(/^xeritalum/.test(id))unitNames.knight='Exsanguinary knights';
  p.unitNames=unitNames;return p
 }
@@ -342,11 +364,13 @@ function armyUpkeep(a,c){const u=armyData(a,c).units;return Math.max(0,Math.ceil
 function armySupply(a,c,base){const u=armyData(a,c).units;return Math.max(1,Math.round(base*(1+Math.min(.35,Object.entries(u).reduce((n,[k,v])=>n+v*(UNIT_TYPES[k]?.supply||0),0)/Math.max(1,a.knights)*5))))}
 function armyTrain(w,id,k,defs,turn=w.turn){const a=w.actors[id],p=armyProfile(defs[id]),unit=UNIT_TYPES[k];if(!a?.active||!unit||!(p.allowed.includes(k)||Mount.total(a,k)>0))return {ok:false,why:'That military unit is not available here.'};const army=armyData(a,defs[id]);if(army.units.levy<4||a.gold<unit.cost)return {ok:false,why:'At least four infantry levies and sufficient gold are required.'};const qty=Math.min(8,army.units.levy);if(!Mount.canTrain(a,defs[id],army.units,k,qty))return {ok:false,why:'Spare compatible mounts are required. Breed or purchase stock first.'};army.units.levy-=qty;army.units[k]+=qty;a.gold-=unit.cost;const detail=name(defs[id])+' trained '+qty+' forces as '+(p.unitNames?.[k]||unit.name).toLowerCase()+'.';record(w,turn,id,'military training',null,detail,true);return {ok:true,detail}}
 function assignCommander(w,id,pid,defs,turn=w.turn){const a=w.actors[id],p=[a?.ruler,...(a?.council||[])].find(x=>x?.id===pid&&x.alive!==false&&!x.peaceHostage);if(!p)return {ok:false,why:'That commander is unavailable.'};armyData(a,defs[id]).commander=pid;const detail=p.name+' took command of the forces of '+name(defs[id])+'.';record(w,turn,id,'command',null,detail,true);return {ok:true,detail}}
-const HOLDINGS={farm:{name:'Agricultural estates',desc:'+2 gold per season at early levels; +1 at mature levels',cost:16},market:{name:'Market town',desc:'+1 gold per season; improves first export sale with diminishing returns',cost:18},fort:{name:'Fortification',desc:'+10% defender strength',cost:20},academy:{name:'Academy and archive',desc:'Improves annual court legitimacy',cost:16}};
-function holdingData(a){return a.holdings||(a.holdings={farm:0,market:0,fort:0,academy:0});}
-function holdingCost(a,k){const h=holdingData(a);return HOLDINGS[k]?Math.max(1,HOLDINGS[k].cost+(h[k]||0)*12-(Trade?.holdingDiscount(a,k)||0)):Infinity;}
-function buildHolding(w,id,k,defs,turn=w.turn){const a=w.actors[id],h=a&&holdingData(a),kind=HOLDINGS[k];if(!a?.active||!kind||!h)return {ok:false,why:'No buildable holding.'};if(h[k]>=5)return {ok:false,why:'This holding category is fully developed.'};const cost=holdingCost(a,k);if(a.gold<cost)return {ok:false,why:'Insufficient gold for construction.'};a.gold-=cost;Trade?.consumeHolding(a,k);h[k]++;a.prestige++;const detail=name(defs[id])+' developed '+kind.name+' (level '+h[k]+').';record(w,turn,id,'holding development',null,detail,true);return {ok:true,detail,cost};}
-function taxIncome(w,id){const a=w.actors[id];if(!a||!a.active)return 0;const h=holdingData(a),lands=Object.values(w.actors).filter(x=>x.id!==id&&x.annexedBy&&ownerId(w,x.id)===id).reduce((n,x)=>n+(x.landOnly?(x.landYield||0):3),0);return Math.round(12*(a.sizeFactor||1)*(id==='black-peaks'?.6:id==='chamma-land-of-the-white-death'?.65:1))+Math.min(3,h.farm)*2+Math.max(0,h.farm-3)+h.market+Math.min(12,lands);}
+const HOLDINGS={farm:{name:'Agricultural estates',desc:'+2 gold per season at early levels; +1 at mature levels',cost:16},market:{name:'Market town',desc:'+1 gold per season; improves first export sale with diminishing returns',cost:18},fort:{name:'Fortification',desc:'+10% defender strength',cost:20},academy:{name:'Academy and archive',desc:'Improves annual court legitimacy',cost:16},mine:{name:'Mine works',desc:'+1 gold in seasonal mining royalties per level; limited to documented mineral districts',cost:20,max:3}};
+function hasMiningDistrict(a){return !!a&&['maradan-the-crown-mountains','ladurwa-the-crown-of-goats','kren-the-gnawed-mountains','myrfevung-the-coldiron-bog','zwergerkin-free-holds','darazoi-the-wytchwood'].includes(a.id);}
+function holdingData(a){const h=a.holdings||(a.holdings={farm:0,market:0,fort:0,academy:0});if(hasMiningDistrict(a)&&h.mine==null)h.mine=0;return h;}
+function holdingLimit(a,k){return k==='mine'?(hasMiningDistrict(a)?3:0):5;}
+function holdingCost(a,k){const h=holdingData(a);return HOLDINGS[k]&&holdingLimit(a,k)>0?Math.max(1,HOLDINGS[k].cost+(h[k]||0)*12-(Trade?.holdingDiscount(a,k)||0)-(realmTraditions(a.id)?.holding?.[k]||0)):Infinity;}
+function buildHolding(w,id,k,defs,turn=w.turn){const a=w.actors[id],h=a&&holdingData(a),kind=HOLDINGS[k];if(!a?.active||!kind||!h)return {ok:false,why:'No buildable holding.'};if(!holdingLimit(a,k))return {ok:false,why:'No documented mineral district supports this holding.'};if(h[k]>=holdingLimit(a,k))return {ok:false,why:'This holding category is fully developed.'};const cost=holdingCost(a,k);if(a.gold<cost)return {ok:false,why:'Insufficient gold for construction.'};a.gold-=cost;Trade?.consumeHolding(a,k);h[k]++;a.prestige++;const detail=name(defs[id])+' developed '+kind.name+' (level '+h[k]+').';record(w,turn,id,'holding development',null,detail,true);return {ok:true,detail,cost};}
+function taxIncome(w,id){const a=w.actors[id];if(!a||!a.active)return 0;const h=holdingData(a),lands=Object.values(w.actors).filter(x=>x.id!==id&&x.annexedBy&&ownerId(w,x.id)===id).reduce((n,x)=>n+(x.landOnly?(x.landYield||0):3),0);return Math.round(12*(a.sizeFactor||1)*(id==='black-peaks'?.6:id==='chamma-land-of-the-white-death'?.65:1))+Math.min(3,h.farm)*2+Math.max(0,h.farm-3)+h.market+Math.min(12,lands)+traditionalIncome(w,id)+(hasMiningDistrict(a)?Math.min(3,h.mine||0):0);}
 function exportRevenue(a,count){return tradeRevenue(count)+(count===0?Math.min(3,holdingData(a).market)*2+Math.max(0,holdingData(a).market-3):0);}
 // Court intrigue follows actual political circumstances. It never creates a fictitious
 // scandal about a source character; leverage must point to a simulated state or event.
@@ -472,7 +496,7 @@ function scores(a,r,turn){
  if(a.gold<35){w.trade+=4;w.pressure*=.5}
  if(a.unrest>=50){w.council+=5;w.pressure*=.35}
  if(a.gold<8){w.envoy=0;w.pressure=0}
- if(a.gold<10){w.invest=0;w.tournament=0}if(!Object.keys(HOLDINGS).some(k=>holdingData(a)[k]<5&&a.gold>=holdingCost(a,k)))w.invest=0;
+ if(a.gold<10){w.invest=0;w.tournament=0}if(!Object.keys(HOLDINGS).some(k=>(holdingData(a)[k]||0)<holdingLimit(a,k)&&a.gold>=holdingCost(a,k)))w.invest=0;
  if(a.gold<12)w.festival=0;
  if(a.gold<15){w.drill=0;w.wedding=0;}
  if(!eligibleKin(a).length)w.betrothal=0;
@@ -555,6 +579,7 @@ function targets(w,a,defs,r,kind,home){
 }
 function act(w,a,kind,defs,r,home,options={}){
  if(a.actionsLeft<=0)return false;
+ if(['roadRepair','roadJoin','roadBar'].includes(kind)){const z=Road?.aiAction(w,a,kind,defs,roadAPI(options.providers),w.turn);if(!z?.ok)return false;a.actionsLeft--;a.actionsTaken++;a.counts[kind]=(a.counts[kind]||0)+1;a.lastActions.push({kind,target:null,detail:z.detail});if(a.lastActions.length>3)a.lastActions.shift();return true;}
  if(kind==='demobilize'){
    const result=Budget?.demobilize(w,a,defs,budgetAPI,w.turn);
    if(!result?.ok)return false;
@@ -679,7 +704,7 @@ function act(w,a,kind,defs,r,home,options={}){
  }else if(kind==='tournament'){
    if(a.gold<10)return false;a.gold-=10;a.prestige+=6;detail=n+' held a public contest.';
  }else if(kind==='invest'){
-   const h=holdingData(a),options=Object.keys(HOLDINGS).filter(k=>h[k]<5&&holdingCost(a,k)<=a.gold).map(k=>[k,1+(k==='farm'&&has(a,'agrarian')?2:0)+(k==='market'&&has(a,'mercantile')?2:0)+(k==='fort'&&(has(a,'defensive')||has(a,'militant'))?2:0)+(k==='academy'&&has(a,'arcane')?2:0)]);if(!options.length)return false;const built=buildHolding(w,a.id,weighted(r,options),defs,w.turn);if(!built.ok)return false;a.legitimacy=bounded(a.legitimacy+1);a.unrest=bounded(a.unrest-1);detail=built.detail;kind='holding development';
+   const h=holdingData(a),options=Object.keys(HOLDINGS).filter(k=>(h[k]||0)<holdingLimit(a,k)&&holdingCost(a,k)<=a.gold).map(k=>[k,1+(k==='farm'&&has(a,'agrarian')?2:0)+(k==='market'&&has(a,'mercantile')?2:0)+(k==='fort'&&(has(a,'defensive')||has(a,'militant'))?2:0)+(k==='academy'&&has(a,'arcane')?2:0)+(k==='mine'&&hasMiningDistrict(a)?2:0)]);if(!options.length)return false;const built=buildHolding(w,a.id,weighted(r,options),defs,w.turn);if(!built.ok)return false;a.legitimacy=bounded(a.legitimacy+1);a.unrest=bounded(a.unrest-1);detail=built.detail;kind='holding development';
  }else return false;
  C?.courtAction(a,kind,w.turn);
  a.actionsLeft--;a.actionsTaken++;a.counts[kind]=(a.counts[kind]||0)+1;a.lastActions.push({kind,target,detail});
@@ -747,7 +772,7 @@ function year(w,defs,home,r,providers){
   const c=defs[id],p=a.ruler;
   if(p.immortalButAges||!p.ageless&&!ageProfile(p.ancestry).noNaturalDeath)p.age++;
   if(p.regency&&p.age>=Math.max(18,ageProfile(p.ancestry).adult))p.regency=false;
-  if(a.house){for(const kin of [a.house.spouse,...a.house.children].filter(Boolean)){if(!kin.foreign&&!ageProfile(kin.ancestry).noNaturalDeath)kin.age++;if(kin.limit!=null&&kin.age>=kin.limit)kin.alive=false;}if(a.house.spouse?.alive===false)a.house.spouse=null;a.house.children=a.house.children.filter(k=>k.alive!==false);a.house.heir=a.house.children.slice().sort((x,y)=>y.age-x.age)[0]?.id||null;const ap=ageProfile(p.ancestry);if(a.house.spouse&&a.house.children.length<4&&!p.ageless&&!ap.noNaturalDeath&&!ap.lifespanUnrecorded&&p.age<ap.old&&r()<Math.max(.025,.25*35/Math.max(35,(ap.middle||35)))){const child=makePerson(w,c,r,{role:'Dynastic child',ancestry:childAncestry(p.ancestry,a.house.spouse.ancestry,r),age:0},providers);M?.inherit(child,[p,a.house.spouse],w.turn);a.house.children.push(child);if(G?.twinInfo(c)&&a.house.children.length<4){child.twinGroup='twins-'+child.id;const twin=makePerson(w,c,r,{role:'Dynastic child',ancestry:child.ancestry,age:0},providers);twin.twinGroup=child.twinGroup;M?.inherit(twin,[p,a.house.spouse],w.turn);a.house.children.push(twin);record(w,w.turn,id,'birth',null,'Twin '+twin.name+' joined '+child.name+' in the ruling house.',true);}if(!a.house.heir)a.house.heir=child.id;record(w,w.turn,id,'birth',null,'A child, '+child.name+', was born to the simulated ruling house of '+name(c)+'.');}}
+  if(a.house){for(const kin of [a.house.spouse,...a.house.children].filter(Boolean)){if(!kin.foreign&&!ageProfile(kin.ancestry).noNaturalDeath)kin.age++;if(kin.limit!=null&&kin.age>=kin.limit)kin.alive=false;}if(a.house.spouse?.alive===false)a.house.spouse=null;a.house.children=a.house.children.filter(k=>k.alive!==false);a.house.heir=a.house.children.slice().sort((x,y)=>y.age-x.age)[0]?.id||null;const ap=ageProfile(p.ancestry);if(a.house.spouse&&a.house.children.length<4&&!p.ageless&&!ap.noNaturalDeath&&!ap.lifespanUnrecorded&&p.age<ap.old&&r()<Math.max(.025,.25*35/Math.max(35,(ap.middle||35)))){const child=makePerson(w,c,r,{role:'Dynastic child',ancestry:childAncestry(p.ancestry,a.house.spouse.ancestry,r),age:0},providers);M?.inherit(child,[p,a.house.spouse],w.turn);a.house.children.push(child);if(G?.twinInfo(c)&&a.house.children.length<4){child.twinGroup='twins-'+child.id;const twin=makePerson(w,c,r,{role:'Dynastic child',ancestry:child.ancestry,age:0},providers);twin.twinGroup=child.twinGroup;M?.inherit(twin,[p,a.house.spouse],w.turn);a.house.children.push(twin);record(w,w.turn,id,'birth',null,'Twin '+twin.name+' joined '+child.name+' in the ruling house.',true);}if(!a.house.heir)a.house.heir=child.id;record(w,w.turn,id,'birth',null,'A child, '+child.name+', was born to the ruling house of '+name(c)+'.');}}
   D?.recordChildren(w,a,defs);
   for(const m of a.council){if(!ageProfile(m.ancestry).noNaturalDeath)m.age++;if(m.limit!=null&&m.age>=m.limit){m.alive=false;a.former.push({...m,until:w.turn});const i=a.council.indexOf(m);a.council[i]={...makePerson(w,c,r,{role:m.role},providers),loyalty:50,resentment:0};}}
   if(presaka(c)&&r()<.18){const visitor=a.council.find(m=>m.limit!=null);if(visitor){const bonus=1+Math.floor(r()*8);visitor.age+=bonus;privateMemory(visitor,w.turn,'age magic','Exposure to a shifting age-effect added '+bonus+' years.');record(w,w.turn,id,'age magic',null,visitor.name+' aged '+bonus+' extra years during a magical incident in Presaka.',true);}}
@@ -826,9 +851,10 @@ function pressClaim(w,a,b,defs,turn){
 }
 function warQuote(w,a,b,defs,providers,goal='tribute',turn=w.turn){
  political(w);const x=w.actors[a],y=w.actors[b],L=logistics(w,a,b,providers),basis=claimBasis(w,a,b,defs),e=w.ties[key(a,b)],active=warFor(w,a)||warFor(w,b);
+ const actualBasis=goal==='road-crusade'?Road?.basis(w,a,b):basis;
  const cost=Math.round(L.cost*(goal==='conquest'?1.5:goal==='vassalize'?1.2:1));
  let why='';
- if(!['tribute','vassalize','conquest','independence','succession'].includes(goal))why='Unknown war goal.';
+ if(!['tribute','vassalize','conquest','independence','succession','road-crusade'].includes(goal))why='Unknown war goal.';
  else if(!x?.active||!y?.active||a===b)why='No ruling court to engage.';
  else if(Faith?.warRestriction(a,b))why=Faith.warRestriction(a,b);
  else if(active)why='One of these courts is already at war.';
@@ -836,23 +862,23 @@ function warQuote(w,a,b,defs,providers,goal='tribute',turn=w.turn){
  else if(goal==='independence'&&x.overlord!==b)why='This is not your overlord.';
  else if(goal!=='independence'&&y.overlord&&y.overlord!==a)why='Challenge the defending realm’s overlord first.';
  else if(goal!=='independence'&&y.overlord===a)why='This realm is already your subject.';
- else if(goal!=='independence'&&e?.ally)why='Break the alliance before going to war.';
- else if(goal!=='independence'&&!basis)why='Establish a claim or a legitimate grievance first.';
+ else if(goal!=='independence'&&goal!=='road-crusade'&&e?.ally)why='Break the alliance before going to war.';
+ else if(goal!=='independence'&&!actualBasis)why='Establish a claim or a legitimate grievance first.';
  else if(T&&T.truceUntil(w,a,b)>turn)why='A negotiated truce remains in force until season '+T.truceUntil(w,a,b)+'.';
  else if(x.knights<18)why='At least 18 forces are required to begin a campaign.';
  else if(x.gold<cost)why='Not enough gold to gather supplies.';
- return {...L,cost,basis,ok:!why,why};
+ return {...L,cost,basis:actualBasis,ok:!why,why};
 }
 function beginWar(w,a,b,defs,providers,goal,turn=w.turn){
  const q=warQuote(w,a,b,defs,providers,goal,turn);if(!q.ok)return q;
  const x=w.actors[a],y=w.actors[b];x.gold-=q.cost;
  const e=relation(w,a,b,defs);e.knowledge=true;e.rival=true;e.ally=false;e.rel=bounded(e.rel-15);e.grievance=bounded(e.grievance+12);e.conflict=null;
- const war={id:++w.warSerial,attacker:a,defender:b,goal,basis:q.basis,started:turn,score:0,battles:0,lastMoves:{},status:'active',log:[]};w.wars.push(war);
- if(defs[b]?.stalemateGroup==='grand-stalemate'&&defs[a]?.stalemateGroup!=='grand-stalemate'){
+ const war={id:++w.warSerial,attacker:a,defender:b,goal,basis:q.basis,started:turn,score:0,battles:0,lastMoves:{},status:'active',log:[]};w.wars.push(war);if(goal==='road-crusade')war.roadSupport={};
+ if(goal!=='road-crusade'&&defs[b]?.stalemateGroup==='grand-stalemate'&&defs[a]?.stalemateGroup!=='grand-stalemate'){
   war.coalition=Object.keys(defs).filter(id=>id!==b&&defs[id].stalemateGroup==='grand-stalemate'&&w.actors[id]?.active);
   if(war.coalition.length)record(w,turn,b,'Stalemate defensive pact',a,war.coalition.map(id=>name(defs[id])).join(' and ')+' temporarily joined '+name(defs[b])+' against external aggression.',true)
  }
- const detail=name(defs[a])+' declared war on '+name(defs[b])+' to '+({tribute:'exact tribute',vassalize:'impose vassalage',conquest:'enforce a territorial claim',independence:'gain independence',succession:'enforce demands over a disputed royal succession'}[goal]||goal)+'. '+q.band+'; '+q.cost+' gold in opening supplies.';
+ const detail=name(defs[a])+' declared war on '+name(defs[b])+' to '+({tribute:'exact tribute',vassalize:'impose vassalage',conquest:'enforce a territorial claim',independence:'gain independence',succession:'enforce demands over a disputed royal succession','road-crusade':'restore free passage under Sabranian road law'}[goal]||goal)+'. '+q.band+'; '+q.cost+' gold in opening supplies.';
  record(w,turn,a,'war declaration',b,detail,true);if([a,b].includes(w.home))w.notifications.push({turn,actor:a===w.home?b:a,kind:'campaign',detail});return {ok:true,war,detail};
 }
 const treatyAPI={D,G,ageProfile,name,record,remember,relation,ownerId,taxIncome,armyData};
@@ -873,8 +899,8 @@ function campaignMove(w,id,war,defs,providers,turn=w.turn){
  const cost=armySupply(a,defs[id],invading?L.cost:Math.max(4,Math.round(L.cost*.45)));if(a.gold<cost||a.knights<6)return {ok:false,why:'Too few forces or insufficient supply gold.'};
  war.lastMoves[id]=turn;a.gold-=cost;
  const allies=who=>Object.values(w.actors).filter(z=>z.active&&z.overlord===who).reduce((n,z)=>n+Math.min(14,z.knights*.13),0)+(who===war.defender?(war.coalition||[]).filter(id=>w.actors[id]?.active).reduce((n,id)=>n+Math.min(35,w.actors[id].knights*.4),0):0);
- const ap=(armyPower(a,defs[id],invading)+allies(id))*(invading?L.efficiency:1+holdingData(a).fort*.1);
- const bp=(armyPower(b,defs[other],!invading)+allies(other))*(invading?(1+holdingData(b).fort*.1):logistics(w,other,id,providers).efficiency);
+ const ap=(armyPower(a,defs[id],invading)+allies(id)+(Road?.bonus(w,war,id)||0))*(invading?L.efficiency:(1+holdingData(a).fort*.1)*(Road?.defence(w,id)||1));
+ const bp=(armyPower(b,defs[other],!invading)+allies(other)+(Road?.bonus(w,war,other)||0))*(invading?(1+holdingData(b).fort*.1)*(Road?.defence(w,other)||1):logistics(w,other,id,providers).efficiency);
  const risk=difficulty(w,'peril'),apAdjusted=id===w.home?ap/risk:ap,bpAdjusted=other===w.home?bp/risk:bp;const chance=Math.max(.12,Math.min(.88,apAdjusted/(Math.max(1,apAdjusted+bpAdjusted))));
  const success=rng(w)()<chance;const sign=invading?1:-1;const gain=success?(chance>.73?2:1):-1;war.score=bounded(war.score+sign*gain,-5,5);war.battles++;
  const loss=success?Math.max(1,Math.min(a.knights,Math.round(a.knights*.025))):Math.max(2,Math.min(a.knights,Math.round(a.knights*.07)));const opposing=success?Math.max(2,Math.min(b.knights,Math.round(b.knights*.07))):Math.max(1,Math.min(b.knights,Math.round(b.knights*.025)));
@@ -898,14 +924,17 @@ function tributeTick(w,defs,turn){
  for(const a of Object.values(w.actors))if(a.active&&a.overlord){const lord=w.actors[ownerId(w,a.overlord)];if(!lord?.active||lord.id===a.id){a.overlord=null;continue;}const due=4+Math.min(4,Math.floor(a.knights/40)),paid=Math.min(due,a.gold);a.gold-=paid;lord.gold+=paid;if(paid<due)a.unrest=bounded(a.unrest+3);if(a.id===w.home||lord.id===w.home){record(w,turn,a.id,'tribute',lord.id,name(defs[a.id])+' paid '+paid+' gold in tribute to '+name(defs[lord.id])+'.',false);}}
 }
 
+const roadAPI=providers=>({providers,record,relation,warQuote,beginWar,settleWar});
 const activityAPI={name,record,remember,rng,relation,warFor,mapDistance,onExperience(a,k,e,t){if(!C||!a.ruler)return;const cv=C.ensure(a.ruler);cv.stress=bounded(cv.stress+(e.stress||0));cv.health=bounded(cv.health+(e.health||0));const practice=A.ACT[k]?.skill;if(practice)C.gain(a.ruler,practice,1)}};
 const tradeAPI={name,record,remember,rng,relation,warFor,ownerId,mapDistance};
 const mountAPI={record,relation,remember};
 const budgetAPI={taxIncome,armyUpkeep,courtUpkeep,armyData,warFor,record,name};
 function step(w,defs,home,turn,providers,options={}){
+ if(globalThis.AxranScope?.outside(home))return {blocked:true,notifications:[]};
+ globalThis.AxranScope?.detachWorld(w);
  if(turn<=w.turn)return {duplicate:true,notifications:[]};
  if(!w.governmentVersion)G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,rng(w),{role},providers),loyalty:50,resentment:0}));if(!w.dynastyVersion)D?.ensure(w,defs);
- w.turn=turn;political(w);const r=rng(w);w.notifications=[];Mount.tick(w,defs,mountAPI,turn);Trade?.init(w,defs,providers,tradeAPI,turn);Trade?.tickRoutes(w,defs,providers,tradeAPI,turn,r);
+ w.turn=turn;political(w);const r=rng(w);w.notifications=[];Road?.tick(w,defs,home,turn,roadAPI(providers),r);Mount.tick(w,defs,mountAPI,turn);Trade?.init(w,defs,providers,tradeAPI,turn);Trade?.tickRoutes(w,defs,providers,tradeAPI,turn,r);
  const limits={playerNoticesRemaining:Math.max(0,options.noticeLimit??2),playerMarriageAvailable:options.playerMarriageAvailable!==false,providers};
  // Rotate who acts first, rather than rewarding alphabetic order.
  const ids=Object.keys(w.actors).filter(k=>k!==home&&w.actors[k].active);
@@ -922,6 +951,7 @@ function step(w,defs,home,turn,providers,options={}){
     else if(!campaign.pendingPeace&&a.gold<5&&a.knights<10){campaignPeace(w,id,campaign,defs,turn,true);C?.courtAction(a,'envoy',turn);a.actionsLeft--;a.actionsTaken++;a.counts.campaign=(a.counts.campaign||0)+1;local.add('campaign');continue}
    }
    const scores0=scores(a,r,turn);scores0.mounts=Mount.score(w,a,defs[id]);if(Soc)scores0.society=Soc.score(w,a,defs,turn);A?.amendScores(w,a,scores0,defs,providers,activityAPI,turn);D?.biasScores(a,scores0);G?.amendScores(a,scores0,defs[id]);if(a.dynasty?.ambition?.kind==='claim'&&!has(a,'peaceful')&&a.gold>=32&&a.knights>=35&&D?.claimTargets(w,id,defs).length)scores0.war=Math.max(scores0.war||0,.9);Budget?.amendScores(w,a,scores0,defs,budgetAPI);
+   Road?.aiScores(w,a,scores0,defs,roadAPI(providers),turn,home);
    const ready=diplomaticAvailability(w,a,defs,home,limits);for(const [k,ok] of Object.entries(ready))if(!ok)scores0[k]=0;
    const forceTarget=aiForceTarget(a);
    if(!campaign&&a.knights>=forceTarget)scores0.drill=0;
@@ -971,6 +1001,6 @@ function step(w,defs,home,turn,providers,options={}){
  const societyStart=w.actors[home]?.legitimacy||0;Soc?.tick(w,defs,turn,{rng:r,record});w.culturePlayerFavour=(w.culturePlayerFavour||0)+(w.actors[home]?.legitimacy||0)-societyStart;
  return {notifications:w.notifications.slice(),counts:{...w.counts}};
 }
-return {create,reconcile,step,mountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingCost,buildHolding,taxIncome,exportRevenue,archetypes,rosterFor,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
+return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,taxIncome,exportRevenue,archetypes,rosterFor,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
 });
 

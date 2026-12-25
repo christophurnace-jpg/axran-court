@@ -50,6 +50,38 @@ function decorateTabs(){
  const world=tabs.querySelector('[data-world-tab]');if(world){world.textContent='World affairs';world.title='War, economy, development, armies, culture, dynasty and travel';}
  const menu=tabs.querySelector('.menu10btn');if(menu){menu.textContent='Game menu';menu.title='Save, load, options or return to title';}
 }
+function visibleRealmIdentity(main){
+ if(!S?.ruler||S.company)return;
+ const p=S.ruler,line=document.getElementById('rulerLine');
+ if(line){
+  if(p.collectiveOffice)line.textContent=p.name+' · Governing body · '+dateLabel();
+  else if(p.unknownAge)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry unrecorded','age uncertain',dateLabel()].join(' · ');
+  else if(p.ageMinimum)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry unrecorded','age at least '+p.age,dateLabel()].join(' · ');
+ }
+ if((S.home||KUL)!==KUL){
+  for(const span of document.querySelectorAll('header span,header small'))if(span.textContent.trim()==='Knights')span.textContent='Forces';
+ }
+ if(ui.tab==='court'&&main){
+  const label=(act,title,desc)=>{const b=main.querySelector('[data-act="'+act+'"]');if(b)b.innerHTML=esc(title)+'<small>'+esc(desc)+'</small>'};
+  const max=S.orders.every(o=>o.favour>=100);
+  label('holdCouncil','Hold court',max?'Every representative is already at full favour.':'All representatives gain up to 3 favour.');
+  if((S.home||KUL)!==KUL){
+   label('drill','Train the forces','15 gold. Muster 6 additional forces.');
+   label('tournament','Sponsor a contest','10 gold. Gain prestige; local customs apply.');
+   label('feast','Host a gathering','12 gold. Gain favour and improve allied relations.');
+  }else{
+   label('drill','Drill the knights','15 gold. Muster 6 additional knights.');
+   label('tournament','Host a tournament','10 gold. Gain prestige and please the knightly orders.');
+   label('feast','Hold a feast','12 gold. Gain favour and improve allied relations.');
+  }
+ }
+}
+function prioritizeAtGlance(main){
+ const glance=[...main.children].find(x=>x.querySelector('h2')?.textContent.trim()==='Realm at a glance');if(!glance)return;
+ glance.classList.add('ax-realm-glance');
+ const cards=[...main.children];const event=cards.find(x=>x.classList.contains('event'));
+ if(event)event.after(glance);else main.prepend(glance);
+}
 function guideCourt(main){
  if(!main||!S.world||S.over)return;
  const root=document.createElement('section');root.className='card ax-season-guide';
@@ -61,6 +93,12 @@ function guideCourt(main){
  let text=S.event?'Resolve the event before spending your actions.':S.election?'Settle the succession before continuing.':S.actionsLeft<=0?'All actions are spent. End the season when ready.':'Choose how to spend your actions, in any order. The other courts act when you end the season.';
  const p=document.createElement('p');p.textContent=text;root.append(p);
  const steps=document.createElement('div');steps.className='ax-season-steps';
+ const c=BY_ID[a.id];
+ const mini=document.createElement('div');mini.className='ax-season-steps';
+ const brief=document.createElement('p');brief.textContent=[c.name,c.capital?'Capital: '+c.capital:null,c.government,c.export?'Exports: '+c.export:null].filter(Boolean).join(' · ');root.append(brief);const t=W.realmTraditions?.(a.id);if(t){const economic=document.createElement('p');economic.className='note';economic.textContent=t.label+' · '+t.note+' Expected taxes: '+W.taxIncome(S.world,a.id)+' gold per season; upkeep: '+upkeep+' gold.';root.append(economic);}
+ const neighbors=(a.nearby||[]).filter(id=>BY_ID[id]).slice(0,5).map(id=>BY_ID[id].name);
+ if(neighbors.length){const n=document.createElement('p');n.className='note';n.textContent='Nearby: '+neighbors.join(', ');root.append(n);}
+ for(const [label,fn] of [['Find my realm',()=>globalThis.axranMapDebug.locate(a.id)],['Read my realm profile',()=>{ui.tab='realms';ui.realmFocus=a.id;render();window.scrollTo({top:0});}]]){const b=document.createElement('button');b.type='button';b.className='secondary small';b.textContent=label;b.onclick=fn;mini.append(b);}root.append(mini);
  const links=[
   ['1. Look after your court',councilUnity()<50?'Council support is low.':'Review support and succession.','council'],
   ['2. Choose what to pursue',S.gold<upkeep*2?'Treasury is tight; upkeep is '+upkeep+' gold/season.':'Build holdings, train forces, travel or pursue a dynasty ambition.','world'],
@@ -110,7 +148,17 @@ function ledgerCouncil(main){
    gov.classList.add('ax-ledger-compact');succession.classList.add('ax-ledger-compact');
    const rep=[...detail.children].find(x=>x.tagName==='H3'&&x.textContent.includes('Governing representation'));
    const reps=rep?.nextElementSibling;
-   if(rep&&reps){succession.append(rep,reps);}
+   if(rep&&reps){
+   const council=S.world?.actors?.[S.home||KUL]?.council||[];
+   const roster=document.createElement('div');roster.className='ax-council-people';
+   for(const p of council.filter(x=>x.alive!==false)){
+    const b=document.createElement('button');b.type='button';b.className='ax-council-person secondary';b.title='Read '+p.name+'’s history';
+    const art=globalThis.AXRAN_ART?.portrait(p,{realmId:S.home||KUL,stage:AxranWorld.stagedAge(p)});if(art){const img=document.createElement('img');img.src=art.file;img.alt=p.name;img.loading='lazy';b.append(img);}
+    const text=document.createElement('span'),name=document.createElement('b'),role=document.createElement('small');name.textContent=p.name;role.textContent=(p.role||'Council member')+' · Confidence '+p.loyalty;text.append(name,role);b.append(text);
+    b.onclick=()=>{globalThis.axPeopleFocus=p.axId||'world-'+p.id;ui.tab='house';render()};roster.append(b);
+   }
+   const opinions=document.createElement('section');opinions.className='card ax-council-opinions';const title=document.createElement('h2');title.textContent='Council opinion';const confidence=document.createElement('p');confidence.textContent='Court favour: '+Math.round(councilUnity())+'/100';opinions.append(title,confidence,council.length?roster:reps);rep.remove();cols[0].prepend(opinions);
+  }
    const rules=[...detail.children].filter(x=>x.tagName==='P').slice(2);
    for(const x of rules)if(!x.textContent.includes('representatives listed above'))gov.append(x);
    detail.remove();
@@ -154,6 +202,56 @@ function organizeChronicle(main){
  const old=[...main.querySelectorAll(':scope > section.card')].find(e=>e.querySelector('h2')?.textContent==='Game options');
  if(old){old.querySelector('h2').textContent='Save and load';const p=old.querySelector('p.note');if(p)p.textContent='Your current reign saves automatically. Use Game menu to archive, download, import or begin another reign.';for(const e of [...old.children].filter(e=>e.tagName!=='H2'&&e!==p))e.remove();const b=document.createElement('button');b.type='button';b.textContent='Open game menu';b.onclick=()=>document.querySelector('.menu10btn')?.click();old.append(b);}
 }
+function organizeRealmProfile(main){
+ const card=main?.querySelector('.ax-focused-realm .realm[data-rid]'),body=card?.querySelector(':scope > .body');if(!body)return;
+ const id=card.dataset.rid;if(ui.realmProfileId!==id){ui.realmProfileId=id;ui.realmProfileTab='overview';}
+ const groups=['overview','account','politics'];const labels={overview:'Overview',account:'Realm account',politics:'Politics & court'};
+ const panels=Object.fromEntries(groups.map(k=>{const el=document.createElement('div');el.className='ax-realm-panel';el.dataset.realmPanel=k;return[k,el]}));
+ let group='overview';
+ for(const el of [...body.children]){
+   const h=el.tagName==='H3'?el.textContent.trim():el.matches('details.ax-lore-detail')?el.querySelector('summary')?.textContent.trim():null;
+   if(h){group=/lore|account|history|culture|orders|houses|rumour/i.test(h)?'account':/court|succession|rivalry/i.test(h)?'politics':group;}
+   if(el.matches('.kv'))group='overview';
+   else if(el.matches('[data-ax-map-locate]'))group='overview';
+   else if(el.matches('details')&&el.querySelector('summary')?.textContent==='Council members')group='politics';
+   else if(el.matches('.btnrow')||el.matches('p')&&/^(Rivals:|Named as a rival by:|Friendly ties:|Last change of ruler:)/i.test(el.textContent.trim()))group='politics';
+   panels[group].append(el);
+   if(el.matches('details.ax-lore-detail'))el.open=true;
+ }
+ for(const k of ['overview','account','politics']){
+  if(!panels[k].children.length){const p=document.createElement('p');p.className='note';p.textContent='No further information recorded.';panels[k].append(p);}
+ }
+ const nav=document.createElement('div');nav.className='ax-realm-tabs';nav.setAttribute('role','tablist');
+ const draw=()=>{for(const k of groups){panels[k].hidden=ui.realmProfileTab!==k;const b=nav.querySelector('[data-realm-profile-tab="'+k+'"]');b.classList.toggle('ax-section-active',ui.realmProfileTab===k);b.setAttribute('aria-selected',String(ui.realmProfileTab===k));}};
+ for(const k of groups){const b=document.createElement('button');b.className='small secondary';b.type='button';b.dataset.realmProfileTab=k;b.setAttribute('role','tab');b.textContent=labels[k];b.onclick=()=>{ui.realmProfileTab=k;draw()};nav.append(b);}
+ body.append(nav,...groups.map(k=>panels[k]));draw();
+}
+function explainRoadActions(main){
+ if(!main||ui.tab!=='roads')return;const card=[...main.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='The roads');if(!card)return;
+ const rd=S.roads,warden=S.positions.roads,repair=10+(warden?Math.round(skill(warden,'stewardship')/3):0),maxed=rd.condition>=100;
+ const set=(action,description)=>{const small=card.querySelector('[data-road="'+action+'"] small');if(small)small.textContent=description};
+ set('maintain','12 gold · condition +'+Math.min(repair,100-rd.condition)+(maxed?' (already at 100)':'')+'.');
+ set('patrol','No gold · patrol activity +'+(rd.patrol<4?1:0)+' season; safer travel.');
+ set('knights','8 gold · patrol activity +'+(rd.patrol<4?1:0)+' season, condition +'+Math.min(3,100-rd.condition)+', 2 prestige and goodwill with the Road Knights.');
+ set('nothings','10 gold · condition +'+Math.min(12,100-rd.condition)+', goodwill with the Forgotten Principality. Travelling roadbuilders.');
+ set('toll','6 gold · resolve the complaint and preserve free passage.');
+ const help=[...card.querySelectorAll('p.note')].find(x=>x.textContent.startsWith('Roads wear down'));if(help){
+  help.textContent='Road condition falls by '+(warden?2:3)+' each season. Safe roads improve trade and travel; a safety score of 65 or more brings 4 gold at year’s end. Poor roads can cost gold and prestige. A Road Warden reduces wear and improves safety and repairs.';
+  const b=document.createElement('button');b.className='small secondary';b.type='button';b.textContent=warden?'Review Road Warden: '+warden.name:'Appoint a Road Warden';b.onclick=()=>{ui.tab='intrigue';render();const pos=[...document.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='Court positions');if(pos){const tab=document.querySelector('[data-ax-section-open="'+pos.dataset.axSection+'"]');tab?.click();if(pos.classList.contains('ax-card-collapsed'))pos.querySelector('.ax-card-collapse')?.click();pos.querySelector('[data-appoint=roads]')?.scrollIntoView({block:'center',behavior:'instant'})}};help.after(b);
+ }
+}
+function collapsibleInformation(main){
+ if(!main||!['court','council','house','roads','intrigue','diplomacy','world','chronicle'].includes(ui.tab))return;
+ ui.collapsedSections=ui.collapsedSections||{};const home=S.home||KUL;
+ for(const card of main.querySelectorAll('section.card')){
+  if(card.closest('.event,.banner')||card.querySelector(':scope > .ax-card-collapse'))continue;
+  const title=card.querySelector(':scope > h2,:scope > h3');if(!title)continue;
+  if(/^(This season|Your season|Actions|The reign has ended)$/i.test(title.textContent.trim()))continue;
+  const key=home+'|'+ui.tab+'|'+title.textContent.trim();const b=document.createElement('button');b.type='button';b.className='ax-card-collapse small secondary';b.setAttribute('aria-label','Collapse '+title.textContent.trim());card.classList.add('ax-collapsible-card');
+  const draw=()=>{const hidden=!!ui.collapsedSections[key];card.classList.toggle('ax-card-collapsed',hidden);b.textContent=hidden?'Expand ▾':'Collapse ▴';b.setAttribute('aria-expanded',String(!hidden));b.setAttribute('aria-label',(hidden?'Expand ':'Collapse ')+title.textContent.trim());};
+  b.onclick=()=>{ui.collapsedSections[key]=!ui.collapsedSections[key];draw()};card.append(b);draw();
+ }
+}
 const previous=render;render=function(){
  const result=previous.apply(this,arguments);
  if(typeof S==='undefined'||!S)return result;
@@ -161,14 +259,17 @@ const previous=render;render=function(){
  const app=document.getElementById('ax-company-app'),body=app?.querySelector('.cc-content');
  if(body)makeJump(body,app,'cc-jump-nav');
  }else {
- decorateTabs();
+ decorateTabs();visibleRealmIdentity(document.getElementById('main'));
  document.getElementById('main')?.classList.remove('ax-tabbed-content');
- if(typeof ui!=='undefined'&&ui.tab==='court')guideCourt(document.getElementById('main'));
+ if(typeof ui!=='undefined'&&ui.tab==='court'){guideCourt(document.getElementById('main'));prioritizeAtGlance(document.getElementById('main'));}
+ if(typeof ui!=='undefined'&&ui.tab==='realms')organizeRealmProfile(document.getElementById('main'));
  if(typeof ui!=='undefined'&&ui.tab==='chronicle')organizeChronicle(document.getElementById('main'));
  if(typeof ui!=='undefined'&&ui.tab==='council')ledgerCouncil(document.getElementById('main'));
  if(typeof ui!=='undefined'&&['world','house','intrigue'].includes(ui.tab)){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
+ explainRoadActions(document.getElementById('main'));
+ collapsibleInformation(document.getElementById('main'));
  }
  return result;
 };

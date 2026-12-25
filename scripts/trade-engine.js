@@ -6,6 +6,7 @@
  const T=factory(cat||{});if(typeof module==='object'&&module.exports)module.exports=T;else root.AxranTrade=T;
 })(globalThis,function(CAT){
 'use strict';
+const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const clamp=(v,min=0,max=100)=>Math.max(min,Math.min(max,Math.round(Number(v)||0)));
 const GOODS={
  food:{name:'Food and grain',price:6,need:4},sea:{name:'Fish and seafood',price:7,need:3},
@@ -17,6 +18,7 @@ const GOODS={
  ships:{name:'Ships and naval supplies',price:10,need:2},commerce:{name:'Re-exported and commercial goods',price:9,need:2},raw:{name:'Other raw materials',price:7,need:3}
 };
 const CATEGORIES=Object.keys(GOODS);
+const REGIONAL_PRODUCTION={"maradan-the-crown-mountains":{"metal":2,"luxury":1},"tarwell-the-wheat-kingdom":{"food":2},"ladurwa-the-crown-of-goats":{"livestock":2,"metal":1},"new-aluzare-the-elemental-revolution":{"technology":2,"arms":1},"fulminia-the-lightning-peak":{"magic":1,"craft":1},"eversummer":{"food":2,"livestock":1},"dorothea-of-holy-yeast":{"drink":2,"food":1},"zarde-the-long-goodbye":{"medicine":2},"kraukr-the-herbalist-healers":{"medicine":2},"jekash-the-unicorn-university":{"magic":2},"kingdom-of-irith-the-hosts-of-history":{"knowledge":1,"magic":1},"kren-the-gnawed-mountains":{"stone":1,"metal":1},"zwergerkin-free-holds":{"magic":2},"darazoi-the-wytchwood":{"wood":2},"myrfevung-the-coldiron-bog":{"arms":1,"craft":1},"yudros-the-painted-wonder":{"craft":1,"magic":1},"jotnor-the-cloud-castle":{"craft":1,"food":1},"nimiv-the-wickermans-bounty":{"food":1},"ewica-the-gourmet-battlefield":{"food":1},"hygriva-the-sky-sanctuary":{"livestock":2},"nadavka-the-city-of-curses":{"magic":1}};
 const POLICY={low:{title:'Open market',tax:.075},balanced:{title:'Ordinary dues',tax:.13},high:{title:'Protected market',tax:.22}};
 const idx=(a,b)=>[a,b].sort().join('|');
 const prof=(a,k)=>Object.values(a?.profile||{}).some(v=>Array.isArray(v)&&v.includes(k));
@@ -52,8 +54,9 @@ function groupProducts(w,defs,api){
 }
 function supply(a,k,source){
  const size=a.sizeFactor||1,market=a.holdings?.market||0,farm=a.holdings?.farm||0;
- const regions=new Set(source.map(p=>p.region)).size;
- return clamp(1+size*.6+Math.min(2,regions-1)+Math.floor(market/3)+((k==='food'||k==='livestock')?Math.floor(farm/3):0),1,5);
+ const regions=new Set(source.map(p=>p.region));
+ const bonus=Math.min(2,[...regions].reduce((n,id)=>n+(REGIONAL_PRODUCTION[id]?.[k]||0),0));
+ return clamp(1+size*.6+Math.min(2,regions.size-1)+Math.floor(market/3)+((k==='food'||k==='livestock')?Math.floor(farm/3):0)+bonus,1,bonus?6:5);
 }
 function upkeepDiscount(a){return Math.min(2,Math.floor(a.tradeSupply||0));}
 function consumeUpkeep(a){a.tradeSupply=Math.max(0,(a.tradeSupply||0)-upkeepDiscount(a));}
@@ -109,10 +112,10 @@ function distance(providers,a,b){
 function transport(w,seller,buyer,providers){
  const d=distance(providers,seller,buyer),road=CAT[seller]?.roadDistance<=175&&CAT[buyer]?.roadDistance<=175;
  const s=w.actors[seller],b=w.actors[buyer],a=Math.max(0,(s?.unrest||0)+(b?.unrest||0)-65);
- const maintained=seller==='suvine'||buyer==='suvine';
- const cost=Math.max(2,Math.min(13,Math.round(2+d/720+(road?-1:1)+a/70-(maintained?1:0))));
- const risk=Math.max(.015,Math.min(.24,.035+d/26000+(road?-.02:0)+a/900-(maintained?.025:0)));
- return {distance:d,road,cost,risk,maintained,band:d<=750?'Local':d<=2000?'Regional':d<=4200?'Long-haul':'Far expedition'};
+ const maintained=seller==='suvine'||buyer==='suvine';const law=Road?.passage(w,seller,buyer,road)||{cost:0,risk:0,blocked:false};
+ const cost=Math.max(2,Math.min(13,Math.round(2+d/720+(road?-1:1)+a/70-(maintained?1:0)+law.cost)));
+ const risk=Math.max(.015,Math.min(.24,.035+d/26000+(road?-.02:0)+a/900-(maintained?.025:0)+law.risk));
+ return {distance:d,road,cost,risk,maintained,blocked:law.blocked,band:d<=750?'Local':d<=2000?'Regional':d<=4200?'Long-haul':'Far expedition'};
 }
 function demand(a,m,k,w,api){
  let n=GOODS[k].need;
@@ -153,7 +156,7 @@ function channel(w,seller,buyer,k,defs,providers,api,turn,requested=3,mode='sale
  const product=s.products[k].filter(p=>!p.restricted||e?.ally||(e?.rel??50)>=65);
  if(!product.length){q.why='This controlled export requires good relations or an alliance.';return q}
  const road=transport(w,seller,buyer,providers),need=demand(b,m,k,w,api),price=unitPrice(b,m,k,w,api)+(seller==='saskyar-freeholds-the-monster-hunters'&&k==='creature'?1:seller==='principality-of-celoran-pursuers-of-perfection'&&k==='medicine'?1:0),remaining=Math.max(0,need-(m.used[k]||0));
- Object.assign(q,road,{price,need,remaining,products:product});
+ Object.assign(q,road,{price,need,remaining,products:product});if(road.blocked){q.why='Imperial roads at one endpoint are deliberately barred.';return q;}
  if(!remaining){q.why='The destination has satisfied its demand for this season.';return q}
  const maxLots=limits(a,s)-s.sold;
  if(maxLots<=0){q.why='Merchants have reached this season’s freight capacity.';return q}
