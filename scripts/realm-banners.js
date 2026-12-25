@@ -53,9 +53,11 @@ function choose(realm,tab){
  if(!Object.hasOwn(sceneNames,scene))return null;
  const info=local[id],palette=parseColors(realm.colours),flag=root.AXRAN_ART?.flag?.(id)||null;
  const direct=!!(info&&directScenes[info.setting]?.includes(scene));
+ const legacySetting=info&&['aluzare','bastion','chamma','griemat','sehlen'].includes(info.setting);
+ const family=(!direct&&!legacySetting)?root.AXRAN_BANNER_FAMILIES?.choose(realm,scene):null;
  const emblem=!flag?ground(id,realm.symbol):null;
  // Country list text is surfaced as written; do not generate invented crests.
- return {id,name:String(realm.name||'Unknown realm'),scene,title:info?.title?.[scene]||sceneNames[scene],art:PREFIX+(direct?info.setting+'-'+scene:'scene-'+scene)+'.jpg',direct,setting:PREFIX+'setting-'+(info?.setting||'general')+'.jpg',palette,accent:palette[0]||'#5e5143',ink:readableAccent(palette),flag,emblem,heraldry:String(realm.symbol||'').trim(),colors:String(realm.colours||'').trim(),government:String(realm.government||'').trim(),specific:!!info};
+ return {id,name:String(realm.name||'Unknown realm'),scene,title:family?.sceneryOnly?'Landscape':info?.title?.[scene]||sceneNames[scene],art:direct?PREFIX+info.setting+'-'+scene+'.jpg':family?.art||PREFIX+'scene-'+scene+'.jpg',direct,setting:legacySetting?PREFIX+'setting-'+info.setting+'.jpg':family?.setting||PREFIX+'setting-general.jpg',family,palette,accent:palette[0]||'#5e5143',ink:readableAccent(palette),flag,emblem,heraldry:String(realm.symbol||'').trim(),colors:String(realm.colours||'').trim(),government:String(realm.government||'').trim(),specific:!!info};
 }
 function bannerHtml(realm,tab){
  const d=choose(realm,tab);if(!d)return '';
@@ -66,8 +68,8 @@ function bannerHtml(realm,tab){
  const bars=d.palette.map(c=>'<i class="rb-swatch" style="background:'+c+'" aria-hidden="true"></i>').join('');
  const label=d.name+' · '+d.title;
  const meta=d.heraldry?(' title="'+esc(d.heraldry)+'"'):'';
- return '<figure class="axran-realm-banner'+(d.specific?' rb-specific':'')+(d.direct?' rb-direct':'')+'" style="--rb-accent:'+d.accent+';--rb-ink:'+d.ink+';" aria-label="'+esc(label)+'">'+
- (d.direct?'':'<div class="rb-setting" style="background-image:url(&quot;'+d.setting+'&quot;)" aria-hidden="true"></div>')+
+ return '<figure class="axran-realm-banner'+(d.specific?' rb-specific':'')+(d.direct?' rb-direct':'')+(d.family?' rb-family rb-family-'+d.family.family+(d.family.manuscript?' rb-manuscript':'')+(d.family.sceneryOnly?' rb-scenery-only':''):'')+'" style="--rb-accent:'+d.accent+';--rb-ink:'+d.ink+';" aria-label="'+esc(label)+'">'+
+ (d.direct||d.family?.sceneryOnly?'':'<div class="rb-setting'+(d.family?.exact?' rb-source-setting':'')+'"'+(d.family?' title="'+esc(d.family.description)+'"':'')+' style="background-image:url(&quot;'+d.setting+'&quot;)" aria-hidden="true"></div>')+
  '<div class="rb-scene" style="background-image:url(&quot;'+d.art+'&quot;)" aria-hidden="true"></div>'+
  '<div class="rb-titleband"><div class="rb-identity"'+meta+'>'+emblem+
  '<div class="rb-copy"><strong>'+esc(d.name)+'</strong><small>'+esc(d.title)+'</small></div></div><div class="rb-colorbars" title="'+esc(d.colors||'No documented national colours')+'">'+bars+'</div></div></figure>';
