@@ -54,7 +54,7 @@ function startActor(w,a,c,api,r){
  }
  if(c.id===GRIEMAT){
    // Third in line is established; the precise relation to Aurelian is NOT.
-   if(!h.kin.some(x=>x.name==='Prince Trachalio Soleium')){const q=source(create({name:'Prince Trachalio Soleium',role:'Imperial kin (third in line)',ancestry:'Drow',age:adult(api,'Drow')+20,canon:true}),'Recorded third in line; exact relationship to the emperor and age not recorded.');q.successionRank=3;h.kin.push(q);}
+   if(!h.kin.some(x=>x.name==='Prince Trachalio Soleium')){const q=source(create({name:'Prince Trachalio Soleium',role:'Imperial kin, third in line',ancestry:'Drow',age:adult(api,'Drow')+20,canon:true}),'Recorded third in line; exact relationship to the emperor and age not recorded.');q.successionRank=3;h.kin.push(q);}
    // No invented spouse, parentage, or nearer named heirs. In particular no hidden campaign relationship.
    return;
  }

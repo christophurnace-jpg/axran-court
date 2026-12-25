@@ -40,7 +40,9 @@ function rnd() { rngState |= 0; rngState = rngState + 0x6D2B79F5 | 0; let t = Ma
 function ri(n) { return Math.floor(rnd() * n); }
 function pick(a) { return a[ri(a.length)]; }
 function clamp(n, lo=0, hi=100) { return Math.max(lo, Math.min(hi, Math.round(n))); }
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+const AXRAN_DISPLAY_COPY=[["Imperial kin (third in line)","Imperial kin, third in line"],["other nations (especially France) took advantage","other nations took advantage"],["??? (do undead eat?)","No local cuisine is recorded."],["Hardtack and Bitterberries (no fun allowed)","Hardtack and bitterberries"],["After winning (of course I won) I sought","I won, of course, and sought"],["Magicbane Bandersnatches (2 or more of them), escaped slaves","At least two Magicbane Bandersnatches, and escaped slaves"],["Planetouched, Human, Elf, Dwarf, assorted others (very cosmopolitan)","Planetouched, humans, elves, dwarves, and many other peoples"],["Aasimar (of all kinds/species), Humans, Kobolds, Centaurs","Aasimar of many kinds, humans, kobolds, centaurs"],["world’s best (and only) school of Mud Magic","world’s best and only school of Mud Magic"],["Exiled Drow of Neldorexian (city they originated from)","Exiled Drow of Neldorexian"],["prisoners (even the noble ones!)","prisoners, including nobles,"],["The (first or second born) son or daughter","The first- or second-born son or daughter"],["rarely wear full helmets (they prefer having a wider field of view)","rarely wear full helmets in order to retain a wider field of view"],["Fossorarchy (rule by council of gravekeepers)","Fossorarchy, ruled by a council of gravekeepers"],["Dukedom (vampire ruling class)","Dukedom ruled by vampires"],["Monarchy (succession decided by great trial)","Monarchy with succession decided by a great trial"],["Theocratic Council (for the few settlements)","Theocratic council of the few settlements"],["Tribal (Clans rotate leadership positions at regular intervals)","Tribal rule with leadership rotating regularly among clans"],["Abbocy (Monks)","Abbacy ruled by monks"],["Fire’s Rest (built into extinct volcano’s caldera)","Fire’s Rest, built into an extinct volcano’s caldera"],["Shyv’Vera, the Wavering City (partially built over the river)","Shyv’Vera, the Wavering City, partly built over the river"],["(some debates can take months) (family houses)","Debates among the family houses can take months."],["Distrustful of those who use magic in flagrant/egregious ways or without thought of consequence (Vrana) - or knowing exactly what the consequence will be (also Vrana)","Distrustful of those who employ magic recklessly, particularly Vrana, whether they disregard its consequences or intend them."],["Irith (nation that upholds truth in the absolute; Dovarians believe some things are best kept secret)","Irith upholds truth as an absolute; Dovarians believe some things are best kept secret."],["Adults (ruling house)","Adult members of the ruling house"],[" (ruling house)"," · ruling house"],[" (ward)"," · ward"],[" (courtier)"," · courtier"],[" (current reckoning)",", according to the present reckoning"],[" (visitor)"," · visitor"],["Kulvarian Bastion notes on rumoured knight-assassins (taboo rumour).","The Bastion’s forbidden rumours of knight-assassins."],["Ko of 1000 Faces (Robed and masked figure)","Ko of 1000 Faces, robed and masked"],["Yondaran of Sevencoloured Scales (lizardfolk)","Yondaran of Sevencoloured Scales"],["Sealord Hervana Yorem (winterhag changeling)","Sealord Hervana Yorem, winterhag changeling"],["Chammadros, the White Death (white dragon)","Chammadros, the White Death"],["Salimo Lariva, Sovereign of the Spire (Fetchling)","Salimo Lariva, Sovereign of the Spire"],["Burgher Marifor the Meatful (transparent skinned human)","Burgher Marifor the Meatful, transparent-skinned"],["Berta the Big (Giant)","Berta the Big"],["The Many Blinded Mog (beholder mage)","The Many Blinded Mog"],["Queen Helekan the Swift (Aasimar Kobold)","Queen Helekan the Swift, aasimar kobold"],["High Illuminator Helga Gleamgander (Gnome)","High Illuminator Helga Gleamgander"],["Ikawa of Merciful Eyes (Awakened Basilisk)","Ikawa of Merciful Eyes"],["Ramar The Gentle Dusk (Duskwalker male)","Ramar The Gentle Dusk"],["Enil Ozel, The Sanguine Sword  (female half-orc eldritch knight)","Enil Ozel, The Sanguine Sword, eldritch knight"],["Enil Ozel, The Sanguine Sword (female half-orc eldritch knight)","Enil Ozel, The Sanguine Sword, eldritch knight"],["Thrym Odegaard (Cloud giant descended human)","Thrym Odegaard, of cloud-giant descent"],["Duke Grimwald The Sangine (vampire)","Duke Grimwald The Sangine"],["The Council of Metallic Masters (Masked, cowled, kobolds)","The Council of Metallic Masters, masked kobolds in cowls"],["Lord Commander Mortimus Blackguard (drow)","Lord Commander Mortimus Blackguard"],["Tyrant Greengut Mothflame (Ogre Ironcaster)","Tyrant Greengut Mothflame, ironcaster"],["King Yorrik of Rusted Blade (Dwarf bloodrager)","King Yorrik of Rusted Blade, bloodrager"],["Archdruid Arslan Galiev (dwarf, male)","Archdruid Arslan Galiev"],["Jovio Mountainspring (Goat Centaur)","Jovio Mountainspring"],["Arch-Guardian Riel Blade (Shabti)","Arch-Guardian Riel Blade"],["The Council of Chiefs (Strix, Fire Giants, Trolls)","The Council of Chiefs, Strix, Fire Giants and Trolls"],["Margrave Elis Wogan (Elf)","Margrave Elis Wogan"],["Duke Horgus Sunheart (werebat)","Duke Horgus Sunheart"],["Makat the Sky Lord (Sabran’s Griffin Mount)","Makat the Sky Lord, Sabran’s griffin mount"],["Duchess Carmen Boroi (Kitsune bladed scarf master)","Duchess Carmen Boroi, master of the bladed scarf"],["Head Fabricator Gor of Gold (ensouled construct)","Head Fabricator Gor of Gold"],["High Chief Gorgur of Sovereign Blood (Half-giant Sovereign Blooded Human male)","High Chief Gorgur of Sovereign Blood"],["Imperial Regent Aelia Palama (Shabti)","Imperial Regent Aelia Palama"],["Baroness Nevary Pawfoot (halfling)","Baroness Nevary Pawfoot"],["Gudo van Geckat (Tengu)","Gudo van Geckat"],["Archdean Tabris of Golden Gates (Shabti)","Archdean Tabris of Golden Gates"],["Archwarden Duren Heartsworn (Vishkanya)","Archwarden Duren Heartsworn"],["Tarkalar Tarkalarson (all rulers take on this name)","Tarkalar Tarkalarson"],["De’Ula the Deathless, Sage of Sabran (Grippli female)","De’Ula the Deathless, Sage of Sabran"],["High Councillor Jarmul Pureflame (human male)","High Councillor Jarmul Pureflame"],["Duke Doros Duhaven (human)","Duke Doros Duhaven"],["Plutarch Vivec Visek (Viskanya descended human)","Plutarch Vivec Visek, of vishkanya descent"],["Knight Commander Kulrick Vergarten (Oread)","Knight Commander Kulrick Vergarten"],["King Rodbertus el Solitario (Catfolk)","King Rodbertus el Solitario"],["Archduke Carius Lucan (Hobgoblin)","Archduke Carius Lucan"],["Chief Throst the Blue [Elf]","Chief Throst the Blue"],["Chief Throst the Blue (Elf)","Chief Throst the Blue"],["Mayor Drazan Kulak [Shabti]","Mayor Drazan Kulak"],["Mayor Drazan Kulak (Shabti)","Mayor Drazan Kulak"],["Queen Albriede of House Matilde [Human]","Queen Albriede of House Matilde"],["Queen Albriede of House Matilde (Human)","Queen Albriede of House Matilde"],["Chief Ervig Stormbreath [Orc]","Chief Ervig Stormbreath"],["Chief Ervig Stormbreath (Orc)","Chief Ervig Stormbreath"],["Commander Lann Catonius (Undead)","Commander Lann Catonius"],["Count Snad (secured the Kobold vote)","Count Snad"],["Supreme Council of Kadrua (Five elected Judges)","Supreme Council of Kadrua, five elected judges"],["Chief Shrimzu Tallbrow (Goblin)","Chief Shrimzu Tallbrow"],["Prince Alessio Petrucci (Human)","Prince Alessio Petrucci"],["Lord Mateus Shrootenboer (*The First Council)","Lord Mateus Shrootenboer"],["Gatewarden Sava of the Unfixed Door (Fetchling)","Gatewarden Sava of the Unfixed Door"],["Warden Sylvie of the Silver Register (Half-Elf)","Warden Sylvie of the Silver Register"],["First Speaker Nym Brassstep (Ratfolk)","First Speaker Nym Brassstep"]];
+function axranDisplayCopy(value){let s=String(value==null?"":value);if(!s.includes(String.fromCharCode(40))&&!s.includes(String.fromCharCode(91)))return s;for(const [from,to] of AXRAN_DISPLAY_COPY){if(s.includes(from))s=s.split(from).join(to);}return s;}
+function esc(s) { return axranDisplayCopy(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function shortName(c) { return c.name.split(/[,:(]/)[0].replace(/^The\s+/i, "").trim(); }
 function gameName(seedBase) { const r = mulberry(seedBase); return FIRST[Math.floor(r()*FIRST.length)] + " " + EPITHET[Math.floor(r()*EPITHET.length)]; }
 
@@ -656,7 +658,7 @@ function render() {
 }
 
 function renderHeader() {
-  document.getElementById("rulerLine").textContent = S.ruler.name + " · Varian Citadel · age " + S.ruler.age + " · " + dateLabel();
+  document.getElementById("rulerLine").textContent = axranDisplayCopy(S.ruler.name) + " · Varian Citadel · age " + S.ruler.age + " · " + dateLabel();
   const allies = Object.values(S.realms).filter(r => r.ally).length;
   document.getElementById("stats").innerHTML = [
     [dateLabel(), "Season " + S.turn],
@@ -755,7 +757,7 @@ function viewHouse() {
   + (Object.entries(S.realms).filter(([id, r]) => r.pact || r.ally).map(([id, r]) => '<div class="row"><span>' + esc(BY_ID[id].name) + '<br>' + (r.ally ? '<span class="tag ally">ally</span>' : "") + (r.pact ? '<span class="tag pact">' + r.pact + '</span>' : "") + '</span><span>' + r.rel + '</span></div>').join("") || "<p class='note'>No allies or marriage ties yet.</p>")
   + '</section>'
   + '<section class="card"><h2>Family customs of the Bastion</h2>'
-  + '<p class="lore">The (first or second born) son or daughter is required to join a knight company, while the other sibling or siblings manage the family holdings if they have any, or support the sibling who is knighted.\n\nOnly knights can be landholders.\n\nRules for inheritance differ from order to order, family to family.</p></section>';
+  + '<p class="lore">The first- or second-born son or daughter is required to join a knight company, while the other sibling or siblings manage the family holdings if they have any, or support the sibling who is knighted.\n\nOnly knights can be landholders.\n\nRules for inheritance differ from order to order, family to family.</p></section>';
 }
 
 function realmTags(id) {
@@ -1236,8 +1238,8 @@ function tickSchemes() {
 /* ---------- court positions ---------- */
 function positionCandidates() {
   const list = [];
-  houseMembers().forEach((p, i) => { if (personAge(p) >= axPoliticalAge(p) && !p.becameMonarch && !p.marriedAway) list.push({ key: "house:" + i, p, label: p.name + " (ruling house)" }); });
-  S.wards.forEach((p, i) => { if (personAge(p) >= axPoliticalAge(p) && !p.marriedAway) list.push({ key: "ward:" + i, p, label: p.name + " (ward)" }); });
+  houseMembers().forEach((p, i) => { if (personAge(p) >= axPoliticalAge(p) && !p.becameMonarch && !p.marriedAway) list.push({ key: "house:" + i, p, label: p.name + " · ruling house" }); });
+  S.wards.forEach((p, i) => { if (personAge(p) >= axPoliticalAge(p) && !p.marriedAway) list.push({ key: "ward:" + i, p, label: p.name + " · ward" }); });
   return list;
 }
 function appointPosition(pos, key) {
@@ -1596,7 +1598,7 @@ function ev3AssassinRumour() {
       ch("Let the whispers die down", () => { S.orders.forEach(o => o.favour = clamp(o.favour + 1)); log("The whispers were left to die down."); }),
       ch("Quietly protect knights who fear for their lives (6 gold)", () => { S.gold -= 6; bumpOrder("Order of the Shield", 3); log("Knights who feared for their lives were quietly guarded."); }, 6),
       ch("Raise it with the Order of Law in private", () => { bumpOrder("Order of Law", -2); S.secrets++; log("The matter was raised privately with the Order of Law. Nothing was admitted."); })
-    ], "Kulvarian Bastion notes on rumoured knight-assassins (taboo rumour).");
+    ], "The Bastion’s forbidden rumours of knight-assassins.");
 }
 function ev3MarriageOfferChild() {
   const kids = houseMembers().concat(S.wards).filter(p => personAge(p) >= axPoliticalAge(p) && !p.marriedAway && !p.becameMonarch);
@@ -1764,7 +1766,7 @@ function recruitCourtier() {
 const _positionCandidates = positionCandidates;
 positionCandidates = function() {
   const list = _positionCandidates();
-  (S.courtiers || []).forEach((p, i) => list.push({ key: "courtier:" + i, p, label: p.name + " (courtier)" }));
+  (S.courtiers || []).forEach((p, i) => list.push({ key: "courtier:" + i, p, label: p.name + " · courtier" }));
   return list;
 };
 const _appointPosition = appointPosition;
@@ -3226,7 +3228,7 @@ renderHeader = function() {
   if (port) {
     const isMatilda = /Matilda/.test(S.ruler.name);
     port.style.backgroundImage = "url(" + (isMatilda ? ART.portrait : ART.council) + ")";
-    port.title = S.ruler.name;
+    port.title = axranDisplayCopy(S.ruler.name);
   }
 };
 

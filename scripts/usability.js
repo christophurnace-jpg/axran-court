@@ -54,9 +54,9 @@ function visibleRealmIdentity(main){
  if(!S?.ruler||S.company)return;
  const p=S.ruler,line=document.getElementById('rulerLine');const sub=document.querySelector('header .sub');if(sub)sub.textContent=BY_ID[S.home||KUL]?.name||'Kulvarian Bastion';
  if(line){
-  if(p.collectiveOffice)line.textContent=p.name+' · Governing body · '+dateLabel();
-  else if(p.unknownAge)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age uncertain',dateLabel()].join(' · ');
-  else if(p.ageMinimum)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age at least '+p.age,dateLabel()].join(' · ');
+  if(p.collectiveOffice)line.textContent=axranDisplayCopy(p.name)+' · Governing body · '+dateLabel();
+  else if(p.unknownAge)line.textContent=[axranDisplayCopy(p.name),p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age uncertain',dateLabel()].join(' · ');
+  else if(p.ageMinimum)line.textContent=[axranDisplayCopy(p.name),p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age at least '+p.age,dateLabel()].join(' · ');
  }
  if((S.home||KUL)!==KUL){
   for(const span of document.querySelectorAll('header span,header small'))if(span.textContent.trim()==='Knights')span.textContent='Forces';
@@ -159,7 +159,7 @@ function ledgerCouncil(main){
    for(const p of council.filter(x=>x.alive!==false)){
     const b=document.createElement('button');b.type='button';b.className='ax-council-person secondary';b.title='Read '+p.name+'’s history';
     const art=globalThis.AXRAN_ART?.portrait(p,{realmId:S.home||KUL,stage:AxranWorld.stagedAge(p)});if(art){const img=document.createElement('img');img.src=art.file;img.alt=p.name;img.loading='lazy';b.append(img);}
-    const text=document.createElement('span'),name=document.createElement('b'),role=document.createElement('small');name.textContent=p.name;role.textContent=(p.role||'Council member')+' · Confidence '+p.loyalty;text.append(name,role);b.append(text);
+    const text=document.createElement('span'),name=document.createElement('b'),role=document.createElement('small');name.textContent=axranDisplayCopy(p.name);role.textContent=axranDisplayCopy(p.role||'Council member')+' · Confidence '+p.loyalty;text.append(name,role);b.append(text);
     b.onclick=()=>{globalThis.axPeopleFocus=p.axId||'world-'+p.id;ui.tab='house';render()};roster.append(b);
    }
    const opinions=document.createElement('section');opinions.className='card ax-council-opinions';const title=document.createElement('h2');title.textContent='Council opinion';const confidence=document.createElement('p');confidence.textContent='Court favour: '+Math.round(councilUnity())+'/100';opinions.append(title,confidence,council.length?roster:reps);rep.remove();cols[0].prepend(opinions);
@@ -168,10 +168,10 @@ function ledgerCouncil(main){
    for(const x of rules)if(!x.textContent.includes('representatives listed above'))gov.append(x);
    detail.remove();
    const person=document.createElement('div');person.className='ax-ledger-person';
-   const portrait=document.createElement('span');portrait.className='ax-ledger-portrait';portrait.setAttribute('role','img');portrait.setAttribute('aria-label',S.ruler.name);
+   const portrait=document.createElement('span');portrait.className='ax-ledger-portrait';portrait.setAttribute('role','img');portrait.setAttribute('aria-label',axranDisplayCopy(S.ruler.name));
    portrait.style.backgroundImage=document.querySelector('header .portrait')?.style.backgroundImage||'';
    const entry=document.createElement('div'),title=document.createElement('h3'),name=document.createElement('b');
-   title.textContent='Sovereign';name.textContent=S.ruler.name;const age=document.createElement('p');age.textContent='Age '+S.ruler.age;
+   title.textContent='Sovereign';name.textContent=axranDisplayCopy(S.ruler.name);const age=document.createElement('p');age.textContent='Age '+S.ruler.age;
    entry.append(title,name,age);person.append(portrait,entry);
    const previous=[...succession.children].find(x=>x.tagName==='P'&&x.textContent.startsWith('Current ruler:'));
    if(previous)previous.replaceWith(person);else succession.querySelector('h2')?.after(person);
@@ -196,7 +196,7 @@ function organizeChronicle(main){
   const q=st.query.trim().toLowerCase();if(q)rows=rows.filter(x=>[x.t,x.m,x.choice].filter(Boolean).join(' ').toLowerCase().includes(q));
   const groups=[];for(const x of rows){let g=groups.at(-1);if(!g||g.t!==x.t){g={t:x.t,rows:[]};groups.push(g)}g.rows.push(x);}
   const pageSize=6,pages=Math.max(1,Math.ceil(groups.length/pageSize));st.page=Math.min(st.page,pages-1);log.textContent='';
-  for(const g of groups.slice(st.page*pageSize,(st.page+1)*pageSize)){const a=document.createElement('article');a.className='ax-chronicle-season';const h=document.createElement('h3');h.textContent=g.t;a.append(h);const ul=document.createElement('ul');for(const x of g.rows){const li=document.createElement('li');if(x.choice){const b=document.createElement('b');b.textContent=x.m;const p=document.createElement('div');p.textContent=x.choice;li.append(b,p);}else li.textContent=x.m;ul.append(li)}a.append(ul);log.append(a);}
+  for(const g of groups.slice(st.page*pageSize,(st.page+1)*pageSize)){const a=document.createElement('article');a.className='ax-chronicle-season';const h=document.createElement('h3');h.textContent=g.t;a.append(h);const ul=document.createElement('ul');for(const x of g.rows){const li=document.createElement('li');if(x.choice){const b=document.createElement('b');b.textContent=axranDisplayCopy(x.m);const p=document.createElement('div');p.textContent=axranDisplayCopy(x.choice);li.append(b,p);}else li.textContent=axranDisplayCopy(x.m);ul.append(li)}a.append(ul);log.append(a);}
   if(!groups.length){const p=document.createElement('p');p.className='note';p.textContent='No matching records.';log.append(p);}
   nav.textContent='';const b=(label,fn,disabled)=>{const x=document.createElement('button');x.className='small secondary';x.type='button';x.textContent=label;x.disabled=disabled;x.onclick=fn;nav.append(x)};
   b('Newer',()=>{st.page--;draw()},st.page===0);const p=document.createElement('span');p.textContent='Page '+(st.page+1)+' of '+pages+' · '+rows.length+' records';nav.append(p);b('Older',()=>{st.page++;draw()},st.page>=pages-1);

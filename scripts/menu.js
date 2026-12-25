@@ -472,7 +472,7 @@
     if (sub) sub.textContent = homeC().name;
     const rl = document.getElementById("rulerLine");
     if (rl) {
-      rl.textContent = S.ruler.name + " · " + seatName() + " · age " + S.ruler.age + " · " + dateLabel();
+      rl.textContent = axranDisplayCopy(S.ruler.name) + " · " + seatName() + " · age " + S.ruler.age + " · " + dateLabel();
     }
     document.querySelectorAll("#stats .stat").forEach(st => { const s = st.querySelector("span"); if (s && s.textContent === "Council favour") s.textContent = "Court favour"; });
     const port = document.querySelector("header .portrait");
@@ -481,7 +481,7 @@
       const still = k && S.ruler.name && S.ruler.name.indexOf(k[1]) >= 0;
       if (still && RULERS5[k[0]]) port.style.backgroundImage = "url(" + RULERS5[k[0]] + ")";
       else port.style.backgroundImage = "url(" + (SQ[portraitKey5(Object.assign({}, S.ruler, { knight: false }))] || ART.council) + ")";
-      port.title = S.ruler.name;
+      port.title = axranDisplayCopy(S.ruler.name);
     }
     // council tab: the realm's own government and succession
     if (ui.tab === "council") {

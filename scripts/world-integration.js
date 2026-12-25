@@ -729,7 +729,7 @@ function reconcileRealmCards(){
  for(const card of document.querySelectorAll('.realm[data-rid]')){
   const c=BY_ID[card.dataset.rid],a=w.actors[c?.id];if(!c||!a)continue;
   const owner=W.ownerId(w,c.id),occupied=owner&&owner!==c.id,own=c.id===currentHome();
-  const title=occupied?'Controlled by '+desc(owner):a.active?(own?S.ruler.name:a.ruler?.name||'No recognised sovereign'):'No recognised sovereign';
+  const title=axranDisplayCopy(occupied?'Controlled by '+desc(owner):a.active?(own?S.ruler.name:a.ruler?.name||'No recognised sovereign'):'No recognised sovereign');
   const line=card.querySelector(':scope > summary .note');
   if(line)line.textContent=[title,c.capital&&!/^(none|n\/?a|tbd)$/i.test(c.capital)?c.capital:null,c.group==='Neighbouring states outside Axran'?'Outside Axran':null].filter(Boolean).join(' · ');
   const body=card.querySelector(':scope > .body'),kv=body?.querySelector(':scope > .kv');
