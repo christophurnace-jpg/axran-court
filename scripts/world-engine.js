@@ -80,6 +80,23 @@ function canonicalAncestry(input){
  const aliases={'elves':'elf','dwarves':'dwarf','dwarfs':'dwarf','humans':'human','kobolds':'kobold','dragons':'dragon','white dragon':'dragon','white dragons':'dragon','crypt dragon':'dragon','crypt dragons':'dragon','halflings':'halfling','gnomes':'gnome','ratfolk':'ratfolk','half-elves':'half-elf','half-orcs':'half-orc','skin-walkers':'skinwalker','skinwalkers':'skinwalker','skin-walker':'skinwalker','centuars':'centaur','centaurs':'centaur','shabtis':'shabti','stone giants':'stone giant','goblins':'goblin','hobgoblins':'hobgoblin','orcs':'orc','ogres':'ogre','gaths':'gathlain','feys':'fey'};
  return aliases[n]||n||'unrecorded'
 }
+
+/* A population category is not an individual identity. Selection retains its
+   original demographic weight and does not consume an additional world RNG draw. */
+const generatedWereKinds=Object.freeze(['Werebat','Wererat','Werecat','Werewolf','Wereboar']);
+const singularPeople=Object.freeze({'awakened animals':'Awakened animal','intelligent plants':'Intelligent plant','magical beasts':'Magical beast','cryptids':'Cryptid','monstrosities':'Monstrosity'});
+function individualAncestry(value,realm,seed){
+ const a=canonicalAncestry(value);if(['were-creatures','werecreatures','were creatures','were-creature','werecreature','were creature'].includes(a)){
+  if(String(seed).toLowerCase().includes('horgus sunheart'))return 'Werebat';
+  return generatedWereKinds[hash(String(realm||'')+'|'+String(seed??'')+'|individual-lycanthrope')%generatedWereKinds.length];
+ }
+ return singularPeople[a]||value||'Unrecorded';
+}
+function migrateAncestryLabels(w,countries){
+ if(!w||w.ancestryLabelsVersion===1)return w;const visit=(p,realm)=>{if(!p)return;const raw=p.ancestry||p.npc?.ancestry;if(!raw)return;const next=individualAncestry(raw,p.home||p.realm||realm,p.name||p.id||p.axId);if(next!==raw){p.ancestry=next;if(p.npc)p.npc.ancestry=next;}};
+ for(const c of countries){const a=w.actors[c.id];if(!a)continue;for(const p of [a.ruler,...(a.council||[]),a.house?.spouse,...(a.house?.children||[]),...(a.house?.siblings||[]),...(a.house?.kin||[]),...(a.former||[])])visit(p,c.id);}
+ for(const p of w.localArchive||[])visit(p,w.home);w.ancestryLabelsVersion=1;return w;
+}
 function rosterFor(c,roster={}){
  const mapped=roster[c.id];if(mapped?.length){
   const sub=(c.species||'').toLowerCase();const specific=['stone giant','hill giant','cloud giant','frost giant','storm giant','cliff giant','river giant','slag giant'].find(x=>sub.includes(x));
@@ -93,6 +110,7 @@ function rosterFor(c,roster={}){
 }
 function ageProfile(ancestry){
  const a=canonicalAncestry(ancestry);
+ if(generatedWereKinds.some(x=>x.toLowerCase()===a))return {...ageEstimates['were-creatures'],estimate:true,source:'Lycanthrope subtype; existing were-creature simulation estimate, not a verified ancestry lifespan'};
  if(ages[a])return {...ages[a],source:'Pathfinder 1e Advanced Race Guide'};
  if(noFixedDeath.has(a))return {adult:18,middle:null,old:null,venerable:null,dice:0,sides:0,noNaturalDeath:true,source:'No fixed natural death; supernatural life cycle'};
  if(a==='dragon')return {...pf(101,201,401,1201,1,400),source:'PF1 dragon age categories; later natural lifespan is a simulation estimate'};
@@ -152,7 +170,7 @@ function childAncestry(a,b,r){
  if(ageProfile(x).unknown&&!ageProfile(y).unknown)return b;if(ageProfile(y).unknown&&!ageProfile(x).unknown)return a;return r()<.5?a:b;
 }
 function makePerson(w,c,r,opts,providers){
- const a=opts.ancestry||ancestry(c,r,providers.ancestry||{},opts.canon?opts.name:'');
+ const raw=opts.ancestry||ancestry(c,r,providers.ancestry||{},opts.canon?opts.name:'');const a=individualAncestry(raw,c.id,opts.name||('p'+(w.serial+1)));
  const p=ageProfile(a),start=opts.age!=null?opts.age:bounded(p.adult+((p.middle??(p.adult+25))-p.adult)*0.12+r()*Math.max(8,((p.old??60)-p.adult)*.55),p.adult,p.old??300);
  const t=choose(r,traits),other=choose(r,traits.filter(x=>x!==t));
  return {id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id};
@@ -240,7 +258,7 @@ function reconcile(w,countries,providers){
  globalThis.AxranScope?.detachWorld(w);
  if(w&&!w.startingFamilyVersion){const changed=SF?.ensureExisting(w,countries,startingFamilyAPI(providers),rng(w));w.startingFamilyVersion=SF?.VERSION||1;if(changed)D?.ensure(w,Object.fromEntries(countries.map(c=>[c.id,c])));}
  if(w&&!w.governmentVersion){const defs=Object.fromEntries(countries.map(c=>[c.id,c]));G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,rng(w),{role},providers),loyalty:50,resentment:0}));}
- migrateAges(w,countries);
+ migrateAges(w,countries);migrateAncestryLabels(w,countries);
  if(w&&!w.mysteries)M?.ensure(w,Object.fromEntries(countries.map(c=>[c.id,c])));
  if(w&&!w.dynastyVersion)D?.ensure(w,Object.fromEntries(countries.map(c=>[c.id,c])));
  if(!w||!countries.some(c=>!w.actors[c.id]||validRuler(c)&&!w.actors[c.id].annexedBy&&(!w.actors[c.id].active||!w.actors[c.id].ruler)))return w;
@@ -1024,6 +1042,6 @@ function step(w,defs,home,turn,providers,options={}){
  for(const a of Object.values(w.actors))if(a.active&&a.mounts?.personal?.animals?.some(m=>m.status==='active'&&m.rider))PM.reconcile(w,a,personalMountAPI,turn);
  return {notifications:w.notifications.slice(),counts:{...w.counts}};
 }
-return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
+return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,individualAncestry,migrateAncestryLabels,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
 });
 

@@ -7,6 +7,12 @@ const PREFIX='assets/realm-banners/';
 const sceneNames=Object.freeze({council:'Council',house:'House and succession',roads:'Roads and travel',intrigue:'Intrigue',diplomacy:'Diplomacy',faith:'Faith'});
 const sceneAliases=Object.freeze({court:'council',succession:'house',travel:'roads',orders:'council'});
 const local=Object.freeze({
+ "oprana-nation-under-songs":{setting:"oprana",title:{"council": "The court of the Ten Houses", "house": "Houses and disputed crown", "roads": "Roads beneath the songs", "intrigue": "Intrigue among the Ten Houses", "diplomacy": "Envoys of Oprana"}},
+ "zwergerkin-free-holds":{setting:"zwergerkin",title:{"council": "Council of the Free Holds", "house": "Houses and elected crown", "roads": "Roads of the Free Holds", "intrigue": "Debates and intrigues", "diplomacy": "Envoys of the Free Holds"}},
+ "the-ugsr":{setting:"ugsr",title:{"council": "The Gobbo Father’s court", "house": "The ruling household", "roads": "Roads of the UGSR", "intrigue": "Intrigue in Gobopaloozagrad", "diplomacy": "Envoys of the UGSR"}},
+ "veth-territories-the-twilight-fleet":{setting:"veth",title:{"council": "The Chief’s fleet", "house": "Household and chiefship", "roads": "Routes of the Twilight Fleet", "intrigue": "Whispers among the fleet", "diplomacy": "Envoys of the Veth Territories"}},
+ "the-kingdom-of-skarr-shee":{setting:"skarr-shee",title:{"council": "The court of King Gribbit", "house": "Royal household and succession", "roads": "Ways of Skarr-Shee", "intrigue": "Court intrigues of Skarr-Shee", "diplomacy": "Envoys of Skarr-Shee"}},
+ "sabrans-end":{setting:"sabrans-end",title:{"council": "The Ascension Council", "house": "Orders and succession", "roads": "Roads of Sabran’s End", "intrigue": "Intrigues of the orders", "diplomacy": "Envoys to the Ascension Council"}},
  "tarwell-the-wheat-kingdom":{setting:"tarwell",title:{"council": "The court of Tarkalar", "house": "The inherited name", "roads": "Roads through the Wheat Kingdom", "intrigue": "Whispers among the bakers", "diplomacy": "Envoys of the Wheat Kingdom"}},
  "snowmore-winter-fae-court":{setting:"snowmore",title:{"council": "The Crimson Queen’s court", "house": "The household of Castle Norn", "roads": "Roads of Snowmore", "intrigue": "Intrigue at Castle Norn", "diplomacy": "Winter court envoys"}},
  "vrana-the-crow-lords":{setting:"vrana",title:{"council": "Council of the Murder Lords", "house": "Towers and charter", "roads": "Roads and crossings of Vrana", "intrigue": "Arcane intrigues", "diplomacy": "Envoys of the Crow Lords"}},
@@ -20,7 +26,7 @@ const local=Object.freeze({
  'greimat-the-sun-empire':{setting:'griemat',title:{council:'The solar court',house:'Imperial house and succession',roads:'Roads of Griemat',intrigue:'Intrigue in the Sun Empire',diplomacy:'Imperial envoys and alliances'}}
 });
 const completeScenes=['council','house','roads','intrigue','diplomacy'];
-const directScenes={"tarwell":completeScenes,"snowmore":completeScenes,"vrana":completeScenes,"fall-court":completeScenes,"yin-boare":completeScenes,"avalon":completeScenes,aluzare:completeScenes,sehlen:completeScenes,bastion:completeScenes,chamma:completeScenes,griemat:completeScenes};
+const directScenes={"oprana":completeScenes,"zwergerkin":completeScenes,"ugsr":completeScenes,"veth":completeScenes,"skarr-shee":completeScenes,"sabrans-end":completeScenes,"tarwell":completeScenes,"snowmore":completeScenes,"vrana":completeScenes,"fall-court":completeScenes,"yin-boare":completeScenes,"avalon":completeScenes,aluzare:completeScenes,sehlen:completeScenes,bastion:completeScenes,chamma:completeScenes,griemat:completeScenes};
 const colorTable=Object.freeze({
  'sky blue':'#72a4c5','light blue':'#87afc7','ice blue':'#9cc0d1','navy blue':'#253c69','dark blue':'#30436f','midnight blue':'#292d4e',
  'off white':'#e8ddc3','snow white':'#f6f3e9','forest green':'#395642','bright green':'#548e48','dark green':'#31523d',

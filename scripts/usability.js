@@ -159,7 +159,7 @@ function ledgerCouncil(main){
    const roster=document.createElement('div');roster.className='ax-council-people';
    for(const p of council.filter(x=>x.alive!==false)){
     const b=document.createElement('button');b.type='button';b.className='ax-council-person secondary';b.title='Read '+p.name+'’s history';
-    const art=globalThis.AXRAN_ART?.portrait(p,{realmId:S.home||KUL,stage:AxranWorld.stagedAge(p)});if(art){const img=document.createElement('img');img.src=art.file;img.alt=p.name;img.loading='lazy';b.append(img);}
+    const art=globalThis.AXRAN_ART?.portrait(p,{realmId:S.home||KUL,stage:AxranWorld.stagedAge(p)});if(art){const img=document.createElement('img');img.src=art.file;img.alt=p.name;img.loading='lazy';if(art.variantStyle){img.style.cssText=art.variantStyle;img.dataset.axPortraitVariant=art.variantId;}b.append(img);}
     const text=document.createElement('span'),name=document.createElement('b'),role=document.createElement('small');name.textContent=axranDisplayCopy(p.name);role.textContent=axranDisplayCopy(p.role||'Council member')+' · Confidence '+p.loyalty;text.append(name,role);b.append(text);
     b.onclick=()=>{globalThis.axPeopleFocus=p.axId||'world-'+p.id;ui.tab='house';render()};roster.append(b);
    }
@@ -177,7 +177,7 @@ function ledgerCouncil(main){
    const previous=[...succession.children].find(x=>x.tagName==='P'&&x.textContent.startsWith('Current ruler:'));
    if(previous)previous.replaceWith(person);else succession.querySelector('h2')?.after(person);
  }
- 
+
 }
 const chronicleState={};
 function organizeChronicle(main){

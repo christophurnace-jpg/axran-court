@@ -1677,7 +1677,7 @@ gameName = function() { return countryName(S?.home||KUL); };
 
 function ancestryFor(id) {
   const list = globalThis.AxranWorld?.rosterFor(BY_ID[id]||{id,species:''},NPC_DATA.ancestry)||NPC_DATA.ancestry[id];
-  if (list && list.length) return pick(list);
+  if (list && list.length) {const chosen=pick(list);return globalThis.AxranWorld?.individualAncestry(chosen,id,rngState)||chosen;}
   const c = BY_ID[id];
   const sp = (c && c.species || "").split(/,| and /).map(s => s.trim()).filter(s => s && s.length < 30);
   return sp.length ? pick(sp) : "";

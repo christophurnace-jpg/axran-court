@@ -18,7 +18,7 @@ const stage=p=>W.stagedAge({ancestry:ancestryName(p),age:personAge(p)});
 function localAge(p,generated=false){
  if(!p)return;
  if(!p.axId)p.axId='local-'+(++S.world.localSerial);
- if(!p.ancestry)p.ancestry=p.npc?.ancestry||'Unrecorded';p.ancestry=W.canonicalAncestry(p.ancestry).replace(/^./,x=>x.toUpperCase());if(p.npc)p.npc.ancestry=p.ancestry;
+ if(!p.ancestry)p.ancestry=p.npc?.ancestry||'Unrecorded';p.ancestry=W.canonicalAncestry(W.individualAncestry(p.ancestry,p.home||p.realm||currentHome(),p.name||p.id||p.axId)).replace(/^./,x=>x.toUpperCase());if(p.npc)p.npc.ancestry=p.ancestry;
  const ap=W.ageProfile(p.ancestry);
  if(p.born==null&&p.age==null)p.age=politicalAdult(p)+3+Math.floor(W.rng(S.world)()*12);
  if(generated&&p.born==null&&p.age!=null&&p.age<politicalAdult(p))p.age=politicalAdult(p)+Math.max(0,p.age-18);
@@ -47,7 +47,7 @@ function ensure(){
   globalThis.AxranStartingFamilies?.hydrateLocal(S.world,home,S);
   W.syncPlayer(S.world,home,S,BY_ID,S.turn,false);
  }
- let w=S.world;if(!w.startingFamilyVersion)W.reconcile(w,COUNTRIES,providers);globalThis.AxranStartingFamilies?.hydrateLocal(w,home,S);w.settings=w.settings||{};w.settings.customPeace=true;T?.ensure(w);
+ let w=S.world;W.migrateAncestryLabels(w,COUNTRIES);if(!w.startingFamilyVersion)W.reconcile(w,COUNTRIES,providers);globalThis.AxranStartingFamilies?.hydrateLocal(w,home,S);w.settings=w.settings||{};w.settings.customPeace=true;T?.ensure(w);
  const missing=COUNTRIES.some(c=>!w.actors[c.id]||W.validRuler(c)&&!w.actors[c.id].annexedBy&&(!w.actors[c.id].active||!w.actors[c.id].ruler));
  if(missing){W.reconcile(w,COUNTRIES,providers);S.realms=S.realms||{};for(const c of COUNTRIES)if(c.id!==home&&!S.realms[c.id])S.realms[c.id]={rel:50,ally:false,rival:false,pact:null,known:false,ruler:c.ruler,reigns:0,gen:0};W.project(w,home,S,BY_ID);}
  w.localSerial=w.localSerial||0;w.courtLinks=w.courtLinks||{};w.eventMemory=w.eventMemory||[];w.deferredLore=w.deferredLore||[];w.loreSeen=w.loreSeen||{};w.localArchive=w.localArchive||[];w.worldNotices=w.worldNotices||[];w.playerTrade=w.playerTrade||{turn:S.turn,count:0};
@@ -436,7 +436,7 @@ const newArt=globalThis.AXRAN_ART;
 function displayAncestry(value){const s=String(value||'');return /^unrecorded$/i.test(s)?'Ancestry undisclosed':s.replace(/ \(unrecorded\)$/i,'');} function ageText(p){return p.unknownAge?'Age uncertain':(p.ageMinimum?'at least ':'')+p.age+' years'}
 function identityBasisHtml(p){return p?.heritage?'<p><b>Heritage:</b> '+esc(p.heritage)+'</p>':'';}
 function artFor(p,id,reign=0){if(!newArt||!p)return null;return newArt.namedRuler(id,p,reign)||newArt.portrait(p,{realmId:id,stage:personAge(p)<politicalAdult(p)?'child':W.stagedAge({ancestry:ancestryName(p),age:personAge(p)})})}
-function artHtml(p,id,reign=0,cls='ax-person-art'){const a=artFor(p,id,reign);return a?'<img class="'+cls+'" src="'+esc(a.file)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span class="'+cls+' ax-blank-portrait" aria-label="Unillustrated character">'+esc(String(p?.name||'?').slice(0,1))+'</span>'}
+function artHtml(p,id,reign=0,cls='ax-person-art'){const a=artFor(p,id,reign);return a?'<img class="'+cls+'" src="'+esc(a.file)+'" alt="'+esc(p.name)+'" loading="lazy"'+(a.variantStyle?' data-ax-portrait-variant="'+a.variantId+'" style="'+a.variantStyle+'"':'')+'>':'<span class="'+cls+' ax-blank-portrait" aria-label="Unillustrated character">'+esc(String(p?.name||'?').slice(0,1))+'</span>'}
 const oldLineArt=personLine;
 personLine=function(p){const html=oldLineArt(p);if(!p||!S?.world)return html;const id=p.home||currentHome();const reign=p===S.ruler?Math.max(0,S.reigns.length-1):999;let pic=artHtml(p,id,reign,'ax-inline-portrait');return html.replace(/<span class="sqport[^"]*"[^>]*><\/span>/,pic)+(M?.personBadge(p,esc,true)||'')};
 const oldEventArt=eventHtml;
@@ -770,7 +770,7 @@ render=function(){
  if(ui.tab!=='world'&&Special.challengeQuote(ensure().actors[currentHome()],BY_ID[currentHome()],{ageProfile:W.ageProfile})){m.insertAdjacentHTML('afterbegin',Special.panel(ensure().actors[currentHome()],BY_ID[currentHome()],esc,{ageProfile:W.ageProfile},canAct()));bindDucalChallenge();}
  if(S.over)m.insertAdjacentHTML('afterbegin','<section class="card banner"><h2>The reign has ended</h2><p>Your reign has ended through conquest or a prolonged political crisis. Your chronicle remains available; start another reign from Menu.</p></section>');
  if(globalThis.axSaveError)m.insertAdjacentHTML('afterbegin','<section class="card banner">'+esc(globalThis.axSaveError)+'</section>');
- const hero=document.querySelector('header .portrait');if(hero&&newArt){const pic=artFor(S.ruler,currentHome(),Math.max(0,S.reigns.length-1));if(pic){hero.style.backgroundImage='url('+pic.file+')';hero.textContent='';}else if(S.reigns.length>1){hero.style.backgroundImage='none';hero.textContent=String(S.ruler.name||'?').slice(0,1)}else hero.textContent='';}
+ const hero=document.querySelector('header .portrait');if(hero&&newArt){const pic=artFor(S.ruler,currentHome(),Math.max(0,S.reigns.length-1));if(pic){hero.style.backgroundImage='url('+pic.file+')';hero.style.filter=pic.variantFilter||'';hero.style.transform=pic.variantTransform||'';hero.style.backgroundPosition=pic.variantPosition||'';hero.dataset.axPortraitVariant=pic.variantId||'';hero.textContent='';}else if(S.reigns.length>1){hero.style.backgroundImage='none';hero.textContent=String(S.ruler.name||'?').slice(0,1)}else hero.textContent='';}
  if(ui.tab==='court'){const trade=m.querySelector('[data-act=sellHorses]');if(trade&&Trade){const w=ensure(),id=currentHome(),q=Trade.bestSale(w,id,BY_ID,providers,W,S.turn),d=Trade.duesQuote(w,id,BY_ID,providers,W,S.turn);trade.innerHTML='Collect trade revenue<small>'+ (q?.ok&&q.net>=4?'Best current convoy: estimated net '+q.net+' gold. '+esc(Trade.GOODS[q.kind].name)+' to '+esc(BY_ID[q.buyer].name)+'.':d.ok?'Local market dues '+d.amount+' gold.':'Trade funds or demand exhausted for this season.')+'</small>';if((!q?.ok||q.net<4)&&!d.ok)trade.disabled=true;}else if(trade){const n=S.world.playerTrade?.turn===S.turn?S.world.playerTrade.count:0;trade.innerHTML='Sell exports<small>Gain '+W.tradeRevenue(n)+' gold.</small>'}}
  if(ui.tab==='court')m.insertAdjacentHTML('beforeend','<section class="card"><h2>Seasonal upkeep</h2><p class="note">Force maintenance: '+Math.round((W.armyUpkeep(ensure().actors[currentHome()],BY_ID[currentHome()])+W.courtUpkeep(ensure().actors[currentHome()]))*W.difficulty(ensure(),'pressure'))+' gold per season; both your realm and foreign courts pay it. Expected seasonal taxes: '+W.taxIncome(ensure(),currentHome())+' gold, before trade and alliances.</p></section>');
  if(Road&&(ui.tab==='roads'||ui.tab==='world')){const w=ensure(),id=currentHome();Road.syncLocal(w,id,S);m.insertAdjacentHTML('beforeend',Road.panel(w,id,BY_ID,W.roadAPI(providers),esc,canAct(),S.turn));bindRoadLaw();}
