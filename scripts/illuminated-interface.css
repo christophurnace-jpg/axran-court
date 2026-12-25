@@ -223,3 +223,5 @@ main section.card>h2::before,main section.card>h2::after,.cc-content section.car
 .ax-catalogue-nav{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.5rem 0}.ax-catalogue-nav input{flex:1 1 160px;min-width:0}.ax-catalogue-nav span{font-size:.9rem}.ax-mount-card[hidden]{display:none!important}
 
 .ax-pending-offers{border-left:4px solid #963d39!important}.ax-pending-offers h2{color:#8e3430}.ax-offers-shortcut{margin-bottom:.25rem}
+
+.ax-season-intro{margin-top:.35rem}.ax-season-intro summary{cursor:pointer;font-weight:600}.ax-season-intro:not([open]){margin-bottom:0}.ax-season-forecast{margin:.1rem 0 .3rem}.ax-season-guide>.ax-season-steps{display:flex;gap:.35rem;flex-wrap:wrap}.ax-season-guide>.ax-season-steps>button{flex:0 1 auto}
