@@ -19,8 +19,8 @@ const TYPES={
  direwolf:["Dire wolves","beast",6,5],
  coldhorse:["Cold-resistant horses","cavalry",7,6],
  giantdragonfly:["Giant dragonflies","aerial",7,4],
- warhorse:["Darazoine heavy warhorses","cavalry",4,5]};
-const MOUNT_SPECIES_EXPANSION={"bulette":10,"bull":6,"triceratops":3,"ankylosaurus":2,"pachycephalosaurus":2,"pteranodon":2,"iguanodon":2,"giantwasp":2,"stagbeetle":3,"giantmantis":2,"direboar":3,"bison":3,"mastodon":2,"axebeak":3,"direwolf":3,"coldhorse":6,"giantdragonfly":2,"warhorse":12};
+ warhorse:["Darazoine heavy warhorses","cavalry",4,5],courser:["Maxrallian tournament coursers","cavalry",5,4]};
+const MOUNT_SPECIES_EXPANSION={"bulette":10,"bull":6,"triceratops":3,"ankylosaurus":2,"pachycephalosaurus":2,"pteranodon":2,"iguanodon":2,"giantwasp":2,"stagbeetle":3,"giantmantis":2,"direboar":3,"bison":3,"mastodon":2,"axebeak":3,"direwolf":3,"coldhorse":6,"giantdragonfly":2,"warhorse":12,"courser":6};
 const SOURCE=[
  [/^bulren-clanholds/,["bulette"],"Bulren’s hills sustain many tamed bulettes and the clans compete to raise impressive specimens."],
  [/^snowmore/,["coldhorse"],"Snowmore’s cold riders range through winter on supernatural steeds. Cold-resistant horses stand among the stablemaster’s stock."],
@@ -31,7 +31,7 @@ const SOURCE=[
  [/^tuvia/,['pegasus'],'The Unified Chivalric Order has the largest population of pegasi in Axran.'],
  [/^kotantyr/,['blackguard','griffin','pegasus'],'Kotantyr’s stables hold griffins, created pegasi and fleshwarped warhorses.'],
  [/^subperro/,['dog','wolf','direwolf'],'Halfling-sized riding dogs are bred alongside giant riding dogs and dire wolves.'],
- [/^maxral/,['horse','riding','bull','direboar','bison','axebeak'],'Grand Stables and Derby; robust horses and other riding mammals. The Derby features bull riding, while handlers tend great elk, dire boars, bison and axe beaks in smaller numbers.'],
+ [/^maxral/,['horse','courser','riding','bull','direboar','bison','axebeak'],'Grand Stables and Derby; robust horses and tournament coursers, as well as other riding animals. The Derby features bull riding, while handlers tend great elk, dire boars, bison and axe beaks in smaller numbers.'],
  [/^southwall/,['hardy'],'Hardy horses are exported from the borderlands.'],
  [/^ingeralia/,['celestial'],'Horses with evident celestial influence are documented.'],
  [/^darazoi/,['warhorse'],'The Kohlschwarz Riders use enormous heavy warhorses; Darazoi has formidable cavalry and exports mounts.'],
@@ -39,7 +39,7 @@ const SOURCE=[
  [/^kurvia/,['remoraz','bison','mastodon'],'Remoraz are known in these lands; their suitability as mounts is still uncertain. Riding bison and mastodons are kept in small numbers among the great herd animals.']];
 const CATS=['cavalry','beast','aerial'];
 function profile(c){let p=SOURCE.find(x=>x[0].test(c?.id||''));return p?{species:p[1],source:p[2],documented:true}:{species:[],source:'No distinct breeding tradition is recorded; the stablemaster keeps a tally of the existing stock.',documented:false};}
-function ensure(a,c,units=a?.army?.units||{}){if(!a?.active)return null;if(a.mounts){if(/^hygriva/.test(a.id)&&!a.mounts.hippogriffMigration){const stock=a.mounts.stock||(a.mounts.stock={});if(stock.winged){stock.hippogriff=(stock.hippogriff||0)+stock.winged;delete stock.winged;}if(stock.hippogriff==null)stock.hippogriff=8;a.mounts.hippogriffMigration=true;}if(!a.mounts.speciesExpansionMigration){const stock=a.mounts.stock||(a.mounts.stock={});for(const k of profile(c||a).species)if(MOUNT_SPECIES_EXPANSION[k]!=null&&stock[k]==null)stock[k]=MOUNT_SPECIES_EXPANSION[k];a.mounts.speciesExpansionMigration=true;}return a.mounts;}const p=profile(c||a),stocks={};for(const k of p.species)stocks[k]=MOUNT_SPECIES_EXPANSION[k]??12;for(const cat of CATS){const n=units[cat]||0;if(!n)continue;const kind=p.species.find(k=>TYPES[k][1]===cat)||({cavalry:'horse',beast:'special',aerial:'winged'}[cat]);stocks[kind]=(stocks[kind]||0)+n;}return a.mounts={stock:stocks,broods:[],history:[],lastTick:0,lastAction:-1,hippogriffMigration:/^hygriva/.test(a.id),speciesExpansionMigration:true};}
+function ensure(a,c,units=a?.army?.units||{}){if(!a?.active)return null;if(a.mounts){if(!a.mounts.courserMigration){if(/^maxral/.test(a.id)){const stock=a.mounts.stock||(a.mounts.stock={});if(stock.courser==null)stock.courser=6;}a.mounts.courserMigration=true;}if(/^hygriva/.test(a.id)&&!a.mounts.hippogriffMigration){const stock=a.mounts.stock||(a.mounts.stock={});if(stock.winged){stock.hippogriff=(stock.hippogriff||0)+stock.winged;delete stock.winged;}if(stock.hippogriff==null)stock.hippogriff=8;a.mounts.hippogriffMigration=true;}if(!a.mounts.speciesExpansionMigration){const stock=a.mounts.stock||(a.mounts.stock={});for(const k of profile(c||a).species)if(MOUNT_SPECIES_EXPANSION[k]!=null&&stock[k]==null)stock[k]=MOUNT_SPECIES_EXPANSION[k];a.mounts.speciesExpansionMigration=true;}return a.mounts;}const p=profile(c||a),stocks={};for(const k of p.species)stocks[k]=MOUNT_SPECIES_EXPANSION[k]??12;for(const cat of CATS){const n=units[cat]||0;if(!n)continue;const kind=p.species.find(k=>TYPES[k][1]===cat)||({cavalry:'horse',beast:'special',aerial:'winged'}[cat]);stocks[kind]=(stocks[kind]||0)+n;}return a.mounts={stock:stocks,broods:[],history:[],lastTick:0,lastAction:-1,hippogriffMigration:/^hygriva/.test(a.id),speciesExpansionMigration:true,courserMigration:true};}
 function qty(a,k){return a?.mounts?.stock?.[k]||0}
 function total(a,cat){return Object.entries(a?.mounts?.stock||{}).filter(([k])=>TYPES[k]?.[1]===cat).reduce((n,[k,v])=>n+v,0)}
 function free(a,k){const cat=TYPES[k][1],other=total(a,cat)-qty(a,k),used=a.army?.units?.[cat]||0;return Math.min(qty(a,k),Math.max(0,other+qty(a,k)-used));}

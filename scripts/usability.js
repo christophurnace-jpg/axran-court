@@ -52,7 +52,7 @@ function decorateTabs(){
 }
 function visibleRealmIdentity(main){
  if(!S?.ruler||S.company)return;
- const p=S.ruler,line=document.getElementById('rulerLine');
+ const p=S.ruler,line=document.getElementById('rulerLine');const sub=document.querySelector('header .sub');if(sub)sub.textContent=BY_ID[S.home||KUL]?.name||'Kulvarian Bastion';
  if(line){
   if(p.collectiveOffice)line.textContent=p.name+' · Governing body · '+dateLabel();
   else if(p.unknownAge)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age uncertain',dateLabel()].join(' · ');
@@ -96,6 +96,7 @@ function guideCourt(main){
  const remaining=document.createElement('b');remaining.className='ax-actions-count';remaining.textContent=S.actionsLeft+' action'+(S.actionsLeft===1?'':'s')+' left';head.append(remaining);root.append(head);
  let text=S.event?'Resolve the event before spending your actions.':S.election?'Settle the succession before continuing.':S.actionsLeft<=0?'All actions are spent. End the season when ready.':'Choose how to spend your actions, in any order. The other courts act when you end the season.';
  const p=document.createElement('p');p.textContent=text;root.append(p);if(lastCourtAction?.state===S&&lastCourtAction.turn===S.turn){const out=document.createElement('p');out.className='ax-court-result note';out.setAttribute('role','status');out.textContent='Last action: '+lastCourtAction.title+' — '+lastCourtAction.changes.join(' · ')+(lastCourtAction.detail?' · '+lastCourtAction.detail:'');root.append(out);}
+ const social=globalThis.AxranSocialActivities;if(social){const settings=document.createElement('div');settings.className='ax-social-preferences';settings.innerHTML=social.html(a,esc);for(const input of settings.querySelectorAll('[data-social-participation]')){input.onchange=()=>{social.set(a,input.dataset.socialParticipation,input.checked);save();};}root.append(settings);const latest=Object.entries(a.activities?.socialLast||{}).filter(([k,v])=>v.turn===S.turn).at(-1);if(latest){const [k,v]=latest,existing=root.querySelector('.ax-court-result');if(!existing?.textContent.includes(v.winner?.name||v.detail)){const t=document.createElement('p');t.className='note ax-social-result';t.setAttribute('role','status');t.textContent=(k==='tournament'?'Tournament':k==='festival'?'Feast':'Hunt')+' · '+v.participants.length+' participants. '+v.detail;root.append(t);}}}
  const steps=document.createElement('div');steps.className='ax-season-steps';
  const c=BY_ID[a.id];
  const mini=document.createElement('div');mini.className='ax-season-steps';
@@ -230,6 +231,8 @@ function organizeRealmProfile(main){
  for(const k of groups){const b=document.createElement('button');b.className='small secondary';b.type='button';b.dataset.realmProfileTab=k;b.setAttribute('role','tab');b.textContent=labels[k];b.onclick=()=>{ui.realmProfileTab=k;draw()};nav.append(b);}
  body.append(nav,...groups.map(k=>panels[k]));draw();
 }
+function prioritizeOffers(main){if(!main||!S.offers?.length||!['court','diplomacy'].includes(ui.tab))return;const card=[...main.querySelectorAll('section.card')].find(e=>e.querySelector('h2')&&/^(Offers waiting|Offers from other realms)$/.test(e.querySelector('h2').textContent.trim()));if(!card)return;card.classList.add('ax-pending-offers');const heading=card.querySelector('h2');heading.textContent='Incoming diplomatic offers ('+S.offers.length+')';const event=main.querySelector(':scope>section.event');if(event)event.after(card);else main.prepend(card);if(ui.tab==='court'){const guide=main.querySelector('.ax-season-guide');if(guide&&!guide.querySelector('.ax-offers-shortcut')){const b=document.createElement('button');b.type='button';b.className='small secondary ax-offers-shortcut';b.textContent='Review '+S.offers.length+' diplomatic offer'+(S.offers.length!==1?'s':'');b.onclick=()=>{ui.tab='diplomacy';render();window.scrollTo({top:0});};guide.prepend(b);}}
+}
 function explainRoadActions(main){
  if(!main||ui.tab!=='roads')return;const card=[...main.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='The roads');if(!card)return;
  const rd=S.roads,warden=S.positions.roads,repair=10+(warden?Math.round(skill(warden,'stewardship')/3):0),maxed=rd.condition>=100;
@@ -263,6 +266,10 @@ function explainWorldPanels(main){
  help('Dispatches from abroad','When you end this season, foreign courts act and their recorded decisions appear here.',[['Return to your court',()=>nav('court')]],t=>/not completed their first season/.test(t));
  help('Wonders, relics & bloodlines','Build friendly relations to learn about distant mysteries. Not every reign will encounter a relic or unusual bloodline.',[['Open diplomacy',()=>nav('diplomacy')]],t=>/No leads at present/.test(t));
 }
+function organizeBestiaries(main){
+ if(!main)return;for(const cat of main.querySelectorAll('.ax-mount-bestiary,.ax-equipment-catalogue')){if(cat.querySelector('.ax-catalogue-nav'))continue;const grid=cat.querySelector('.ax-mount-stock');if(!grid)continue;const rows=[...grid.children];if(!rows.length)continue;let page=0;const nav=document.createElement('div');nav.className='ax-catalogue-nav';const search=document.createElement('input');search.type='search';search.placeholder='Find a breed or item';search.setAttribute('aria-label','Search catalogue');const previous=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');previous.className=next.className='small secondary';previous.type=next.type='button';previous.textContent='Previous';next.textContent='Next';nav.append(search,previous,count,next);grid.before(nav);
+ const draw=()=>{const q=search.value.toLowerCase().trim(),matches=rows.filter(r=>r.textContent.toLowerCase().includes(q)),n=8,max=Math.max(0,Math.ceil(matches.length/n)-1);page=Math.min(page,max);rows.forEach(r=>r.hidden=!matches.slice(page*n,page*n+n).includes(r));count.textContent=matches.length?'Page '+(page+1)+' of '+(max+1)+' · '+matches.length+' entries':'No matching entries.';previous.disabled=page===0;next.disabled=page===max;};search.oninput=()=>{page=0;draw()};previous.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};draw();}
+}
 function collapsibleInformation(main){
  if(!main||!['court','council','house','roads','intrigue','diplomacy','world','chronicle'].includes(ui.tab))return;
  ui.collapsedSections=ui.collapsedSections||{};const home=S.home||KUL;
@@ -275,6 +282,10 @@ function collapsibleInformation(main){
   b.onclick=()=>{ui.collapsedSections[key]=!ui.collapsedSections[key];draw()};card.append(b);draw();
  }
 }
+let universalResult=null,universalInFlight=false;
+function resultSnapshot(){const a=S.world?.actors[S.home||KUL];const rd=S.roads||{};return {gold:S.gold,actions:S.actionsLeft,prestige:S.prestige,court:councilUnity(),forces:S.knights,unrest:a?.unrest,roads:rd.condition,patrol:rd.patrol,safety:typeof roadSafety==='function'?roadSafety():undefined,health:globalThis.AxranCharacter?.ensure(S.ruler)?.health,stress:globalThis.AxranCharacter?.ensure(S.ruler)?.stress};}
+function displayUniversalResult(){if(universalInFlight||!universalResult||universalResult.state!==S||universalResult.turn!==S.turn||S.company)return;const main=document.getElementById('main');if(!main)return;main.querySelector('.ax-universal-result')?.remove();const existing=main.querySelector('.ax-court-result');if(ui.tab==='court'&&existing){if(universalResult.lines.some(line=>existing.textContent.includes(line))||existing.textContent.startsWith('Last action: '+universalResult.label+' '))return;existing.remove();}const p=document.createElement('aside');p.className='ax-universal-result card';p.setAttribute('role','status');const title=document.createElement('b');title.textContent='Last action: '+universalResult.label;const text=document.createElement('p');text.textContent=[universalResult.changes.join(' · '),...universalResult.lines].filter(Boolean).join(' · ');p.append(title,text);const nav=main.querySelector(':scope>.ax-section-tabs');if(nav)nav.after(p);else main.prepend(p);}
+document.addEventListener('click',event=>{const button=event.target?.closest?.('button');if(!button||button.disabled||typeof S==='undefined'||!S?.ruler||S.company||!button.closest('#main'))return;const state=S,turn=S.turn,before=resultSnapshot(),logBefore=S.log?.[0],label=(button.firstChild?.textContent||button.textContent||'Court action').trim().replace(/ /g,'').slice(0,100);universalInFlight=true;setTimeout(()=>{universalInFlight=false;if(S!==state||S.turn!==turn||S.company)return;const after=resultSnapshot(),logs=S.log||[],newCount=logBefore?logs.indexOf(logBefore):logs.length,spent=after.actions<before.actions;const changes=Object.keys(before).filter(k=>Number.isFinite(before[k])&&Number.isFinite(after[k])&&before[k]!==after[k]);if(!spent&&!changes.length&&newCount<=0)return;if(!label)return;const titles={gold:'Gold',actions:'Actions remaining',prestige:'Prestige',court:'Court favour',forces:'Forces',unrest:'Unrest',roads:'Road condition',patrol:'Patrols',safety:'Road safety',health:'Health',stress:'Stress'};const lines=newCount>0?logs.slice(0,Math.min(3,newCount)).map(x=>x.m).filter(Boolean):[];universalResult={state,turn,label,changes:changes.map(k=>titles[k]+' '+(after[k]>before[k]?'+':'')+(after[k]-before[k])),lines};displayUniversalResult();},0);},true);
 const previous=render;render=function(){
  const result=previous.apply(this,arguments);
  if(typeof S==='undefined'||!S)return result;
@@ -291,8 +302,8 @@ const previous=render;render=function(){
  if(typeof ui!=='undefined'&&['world','house','intrigue'].includes(ui.tab)){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
- explainRoadActions(document.getElementById('main'));explainWorldPanels(document.getElementById('main'));organizeSocieties(document.getElementById('main'));
- collapsibleInformation(document.getElementById('main'));
+ prioritizeOffers(document.getElementById('main'));explainRoadActions(document.getElementById('main'));explainWorldPanels(document.getElementById('main'));organizeSocieties(document.getElementById('main'));organizeBestiaries(document.getElementById('main'));
+ collapsibleInformation(document.getElementById('main'));displayUniversalResult();
  }
  return result;
 };

@@ -6,6 +6,7 @@
  const A=factory(); if(typeof module==='object'&&module.exports)module.exports=A;else root.AxranActivities=A;
 })(globalThis,function(){
 'use strict';
+const Social=globalThis.AxranSocialActivities||(typeof module==='object'&&module.exports?require('./axran-social-activities.js'):null);
 const PM=globalThis.AxranPersonalMounts||(typeof module==='object'&&module.exports?require('./axran-personal-mounts.js'):null);
 const Road=globalThis.AxranRoadLaw||(typeof module==='object'&&module.exports?require('./road-law.js'):null);
 const Equip=globalThis.AxranEquipment||(typeof module==='object'&&module.exports?require('./equipment-engine.js'):null);
@@ -121,7 +122,7 @@ function outcome(w,a,kind,dest,defs,api,turn,r){
  if((kind==='court-visit'||kind==='festival')&&trait(a,'Deceitful'))chance-=.06;
  if(a.unrest>45)chance-=.1;
  if(b)chance+=((tie(w,a.id,dest)?.rel??50)-50)/330;
- chance+=(PM?.activityChance(a,kind)||0);const win=r()<Math.max(.28,Math.min(.92,chance));
+ if(kind!=='tournament')chance+=(PM?.activityChance(a,kind)||0);const win=r()<Math.max(.28,Math.min(.92,chance));
  let effects,extra='',rel=0;
  if(kind==='festival'){
   effects=win?{prestige:3,legitimacy:3,unrest:-2,loyalty:3,stress:-8}:{prestige:1,legitimacy:1,unrest:1,stress:3};extra=win?'The court left the feast united.':'An argument spoiled the feast.';
@@ -144,7 +145,8 @@ function outcome(w,a,kind,dest,defs,api,turn,r){
   effects=win?{prestige:4,legitimacy:3,stress:-4}:{prestige:1,legitimacy:1,stress:2};rel=win?5:1;extra=win?'The visitors held fruitful scholarly discussions.':'The consultations uncovered little that was new.';
  }
  const renown=win?(LOCAL_RECOGNITION[a.id]?.[kind]||0):0;if(renown){effects.prestige=(effects.prestige||0)+renown;extra+=' Local traditions brought '+renown+' additional prestige.';}
- const mounted=PM?.activityEffects(w,a,kind,win,effects,rel,api,turn);if(mounted){rel=mounted.rel;extra+=mounted.note;}
+ if(kind==='tournament')extra+=Social.tournament(w,a,defs,api,turn,r,effects);else extra+=Social.social(w,a,kind,defs,api,turn,r,effects,win);
+ const mounted=kind==='tournament'?null:PM?.activityEffects(w,a,kind,win,effects,rel,api,turn);if(mounted){rel=mounted.rel;extra+=mounted.note;}
  const detail=n+' — '+(b?ACT[kind].title+' to '+titleOf(api,defs,dest)+'. ':ACT[kind].title+'. ')+extra;
  if(effects.health<0)effects.health=Math.min(0,effects.health+(Equip?.bonus(p,'protection')||0));
  adjust(w,a,effects,turn,kind,api);
@@ -152,7 +154,7 @@ function outcome(w,a,kind,dest,defs,api,turn,r){
  memory(p,turn,'activity',detail);if(b?.ruler)memory(b.ruler,turn,'visit',detail);
  addHistory(a,turn,kind,detail,win?'success':'mixed');
  record(api,w,turn,a.id,kind,dest,detail,!!b||a.id===w.home||(!win&&kind==='hunt'));
- const award=Equip?.awardActivity(w,a,kind,dest,defs,api,turn,r,win);
+ const award=kind==='tournament'?null:Equip?.awardActivity(w,a,kind,dest,defs,api,turn,r,win);
  return {ok:true,detail:detail+(award?.ok?' '+award.detail:''),outcome:win?'success':'mixed',effects};
 }
 function start(w,id,kind,dest,mode,defs,providers,api,turn=w.turn,r=api?.rng?.(w)){
@@ -285,7 +287,7 @@ function activityHtml(w,id,defs,providers,api,selected={},canAct=true,turn=w.tur
  '<p>'+e(ACT[kind].desc)+' '+(q.duration?e(q.band+' · '+q.duration+' season(s) per leg · about '+Math.round(q.risk*100)+'% disruption risk per leg.'+(q.roadEscort?' Local road or relay support reduces journey risk.':'')+' Round trip: '+q.cost+' gold.'):'')+'</p>'+
  (q.mountNote?'<p class="note">'+e(q.mountNote)+'</p>':'')+'<button data-ax-activity-travel="1"'+(!canAct||!q.ok?' disabled':'')+'>Depart</button>'+(!q.ok?'<p class="note">'+e(q.why)+'</p>':'')+'<p class="note">Choose a journey, destination and retinue, then review the travel time, risk and cost before Depart. Guarded travel costs more but reduces risk. Wars or deteriorating relations can interrupt a tour.</p>';
  const history=x.history.slice(-5).reverse().map(h=>'<p class="note">Season '+h.turn+' · '+e(h.detail)+'</p>').join('');
- return '<section class="card"><h2>Activities and journeys</h2><p class="note">Choose a local undertaking or a journey. Each uses one seasonal action and the quoted gold. Local activities resolve here; travel occupies the ruler for the quoted seasons while the council administers the realm.</p>'+local+'<h3>Travel abroad</h3>'+trip+(history?'<h3>Recent activities</h3>'+history:'')+'</section>';
+ return '<section class="card"><h2>Activities and journeys</h2><p class="note">Choose a local undertaking or a journey. Each uses one seasonal action and the quoted gold. Local activities resolve here; travel occupies the ruler for the quoted seasons while the council administers the realm.</p>'+local+Social.html(a,e)+'<h3>Travel abroad</h3>'+trip+(history?'<h3>Recent activities</h3>'+history:'')+'</section>';
 }
-return {ACT,KINDS,LOCAL,TRAVEL,init,quote,start,outcome,tickWorld,amendScores,planAI,applyPlayerEffects,activityHtml};
+return {ACT,KINDS,LOCAL,TRAVEL,init,quote,start,outcome,tickWorld,amendScores,planAI,applyPlayerEffects,activityHtml,setParticipation:Social.set};
 });

@@ -617,7 +617,7 @@ function act(w,a,kind,defs,r,home,options={}){
  }
  if(A?.ACT[kind]){
   const plan=A.planAI(w,a,kind,defs,options.providers,activityAPI,w.turn,r,home,options.playerNoticesRemaining);if(!plan)return false;
-  const res=A.start(w,a.id,kind,plan.dest,plan.mode,defs,options.providers,activityAPI,w.turn,r);if(!res.ok)return false;if(kind==='tournament')Special.tournament(w,a,defs[a.id],{ageProfile,record},r,w.turn,true);
+  const res=A.start(w,a.id,kind,plan.dest,plan.mode,defs,options.providers,activityAPI,w.turn,r);if(!res.ok)return false;/* Named activity resolves Fracal qualification in the existing tournament action. */
   a.actionsLeft--;a.actionsTaken++;a.counts[kind]=(a.counts[kind]||0)+1;
   a.lastActions.push({kind,target:plan.dest,detail:res.detail});if(a.lastActions.length>3)a.lastActions.shift();
   if(plan.dest===home)options.playerNoticesRemaining--;return true;

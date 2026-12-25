@@ -574,12 +574,13 @@ function doRealmActivity(kind,dest=null,mode='ordinary'){
  if(!A||!canAct())return;const w=ensure(),id=currentHome();W.syncPlayer(w,id,S,BY_ID,S.turn,false);
  const result=A.start(w,id,kind,dest,mode,BY_ID,providers,actAPI,S.turn,W.rng(w));
  if(!result.ok){log(result.why);render();return}
- if(kind==='tournament'){const q=Special.tournament(w,w.actors[id],BY_ID[id],{ageProfile:W.ageProfile,record:W.record},W.rng(w),S.turn,true);if(q.ok)log(q.detail);}
+ // Named contest resolution already handles Fracal qualifying victories exactly once.
  spend();A.applyPlayerEffects(w.actors[id],S);W.project(w,id,S,BY_ID);addMemory(S.ruler,'activity',result.detail);log(result.detail);globalThis.axranCharacterPlayer?.mark?.(kind);finishAction();
 }
 function activitiesHtml(w,home){return A?A.activityHtml(w,home,BY_ID,providers,W,activitySelected,canAct(),S.turn):''}
 function bindDucalChallenge(){document.querySelectorAll('[data-ax-ducal-answer]').forEach(b=>b.onclick=()=>{if(!canAct())return;const w=ensure(),id=currentHome();W.syncPlayer(w,id,S,BY_ID,S.turn,false);const result=Special.resolveChallenge(w,w.actors[id],BY_ID[id],{ageProfile:W.ageProfile,record:W.record},W.rng(w),b.dataset.axDucalAnswer);if(!result.ok){log(result.why);render();return;}spend();S.prestige=w.actors[id].prestige;log(result.detail);if(result.lost){startElection(result.pending.reason);return;}finishAction();})}
 function bindActivities(){
+ document.querySelectorAll('[data-social-participation]').forEach(b=>b.onchange=()=>{A.setParticipation(ensure().actors[currentHome()],b.dataset.socialParticipation,b.checked);save();});
  document.querySelectorAll('[data-ax-activity]').forEach(b=>b.onclick=()=>doRealmActivity(b.dataset.axActivity));
  const kind=document.getElementById('ax-activity-kind'),dest=document.getElementById('ax-activity-destination'),mode=document.getElementById('ax-activity-mode');
  if(kind)kind.onchange=()=>{activitySelected={kind:kind.value,mode:mode?.value};render()};
