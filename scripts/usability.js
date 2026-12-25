@@ -287,7 +287,7 @@ function collapsibleInformation(main){
 }
 let universalResult=null,universalInFlight=false;
 function resultSnapshot(){const a=S.world?.actors[S.home||KUL];const rd=S.roads||{};return {gold:S.gold,actions:S.actionsLeft,prestige:S.prestige,court:councilUnity(),forces:S.knights,unrest:a?.unrest,roads:rd.condition,patrol:rd.patrol,safety:typeof roadSafety==='function'?roadSafety():undefined,health:globalThis.AxranCharacter?.ensure(S.ruler)?.health,stress:globalThis.AxranCharacter?.ensure(S.ruler)?.stress};}
-function displayUniversalResult(){if(universalInFlight||!universalResult||universalResult.state!==S||universalResult.turn!==S.turn||S.company)return;const main=document.getElementById('main');if(!main)return;main.querySelector('.ax-universal-result')?.remove();const existing=main.querySelector('.ax-court-result');if(ui.tab==='court'&&existing){if(universalResult.lines.some(line=>existing.textContent.includes(line))||existing.textContent.startsWith('Last action: '+universalResult.label+' '))return;existing.remove();}const p=document.createElement('aside');p.className='ax-universal-result card';p.setAttribute('role','status');const title=document.createElement('b');title.textContent='Last action: '+universalResult.label;const text=document.createElement('p');text.textContent=[universalResult.changes.join(' · '),...universalResult.lines].filter(Boolean).join(' · ');p.append(title,text);const grid=ui.tab==='court'?main.querySelector('[data-act=endSeason]')?.closest('.actions'):null;const anchor=ui.tab===universalResult.tab&&universalResult.anchor?.length?Array.from(main.querySelectorAll('button')).find(b=>b.getClientRects().length&&universalResult.anchor.every(([k,v])=>b.getAttribute(k)===v)):null;const local=anchor?.closest('.row,.btnrow,.actions');if(!grid&&local&&local.closest('section.card')){local.after(p);}else if(grid){p.className='ax-universal-result note';const slot=main.querySelector('.ax-court-receipt-slot');if(slot){slot.replaceChildren(p);wireCourtReceipt(slot);}else grid.before(p);}else{const nav=main.querySelector(':scope>.ax-section-tabs');if(nav)nav.after(p);else main.prepend(p);}}
+function displayUniversalResult(){if(universalInFlight||!universalResult||universalResult.state!==S||universalResult.turn!==S.turn||S.company)return;const main=document.getElementById('main');if(!main)return;main.querySelector('.ax-universal-result')?.remove();const existing=main.querySelector('.ax-court-result');if(ui.tab==='court'&&existing){if(universalResult.lines.some(line=>existing.textContent.includes(line))||existing.textContent.startsWith('Last action: '+universalResult.label+' '))return;existing.remove();}const p=document.createElement('aside');p.className='ax-universal-result card';p.setAttribute('role','status');const title=document.createElement('b');title.textContent='Last action: '+universalResult.label;const text=document.createElement('p');text.textContent=[universalResult.changes.join(' · '),...universalResult.lines].filter(Boolean).join(' · ');p.append(title,text);const grid=ui.tab==='court'?main.querySelector('[data-act=endSeason]')?.closest('.actions'):null;const anchor=ui.tab===universalResult.tab&&universalResult.anchor?.length?Array.from(main.querySelectorAll('button')).find(b=>b.getClientRects().length&&universalResult.anchor.every(([k,v])=>b.getAttribute(k)===v)):null;const local=anchor?.closest('.row,.btnrow,.actions');if(!grid&&local&&local.closest('section.card')){local.after(p);}else if(grid){p.className='ax-universal-result note';const slot=main.querySelector('.ax-court-receipt-slot');if(slot){slot.replaceChildren(p);wireCourtReceipt(slot);}else grid.before(p);}else{const nav=main.querySelector(':scope>.ax-section-tabs');if(nav)nav.after(p);else {const banner=main.querySelector(':scope>figure.axran-realm-banner');if(banner)banner.after(p);else main.prepend(p);}}}
 document.addEventListener('click',event=>{const button=event.target?.closest?.('button');if(!button||button.disabled||typeof S==='undefined'||!S?.ruler||S.company||!button.closest('#main'))return;const tab=ui.tab,anchor=Array.from(button.attributes).filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]),state=S,turn=S.turn,before=resultSnapshot(),logBefore=S.log?.[0],label=(button.firstChild?.textContent||button.textContent||'Court action').trim().replace(/ /g,'').slice(0,100);universalInFlight=true;setTimeout(()=>{universalInFlight=false;if(S!==state||S.turn!==turn||S.company)return;const after=resultSnapshot(),logs=S.log||[],newCount=logBefore?logs.indexOf(logBefore):logs.length,spent=after.actions<before.actions;const changes=Object.keys(before).filter(k=>Number.isFinite(before[k])&&Number.isFinite(after[k])&&before[k]!==after[k]);if(!spent&&!changes.length&&newCount<=0)return;if(!label)return;const titles={gold:'Gold',actions:'Actions remaining',prestige:'Prestige',court:'Court favour',forces:'Forces',unrest:'Unrest',roads:'Road condition',patrol:'Patrols',safety:'Road safety',health:'Health',stress:'Stress'};const lines=newCount>0?logs.slice(0,Math.min(3,newCount)).map(x=>x.m).filter(Boolean):[];universalResult={state,turn,label,tab,anchor,changes:changes.map(k=>titles[k]+' '+(after[k]>before[k]?'+':'')+(after[k]-before[k])),lines};displayUniversalResult();},0);},true);
 
 function wireCourtReceipt(slot){
@@ -311,10 +311,24 @@ function compactLedger(main){
  const draw=()=>{for(const [i,c] of secondary.entries()){const on=selected===i;c.hidden=!on;nav.children[i].setAttribute('aria-expanded',String(on));nav.children[i].classList.toggle('ax-section-active',on);}};
  for(const [i,c] of secondary.entries()){const title=c.querySelector('h2,h3')?.textContent.trim()||'Court record';const b=document.createElement('button');b.type='button';b.className='small secondary';b.textContent=title;b.onclick=()=>{selected=selected===i?null:i;ui.compactCourtDetail=selected;draw();};nav.append(b);right.append(c);}draw();
 }
+function persistentRealmArt(){
+ const tabs=document.getElementById('tabs'),main=document.getElementById('main');if(!tabs||!main)return;
+ let strip=document.getElementById('ax-persistent-banner');if(!strip){strip=document.createElement('div');strip.id='ax-persistent-banner';strip.hidden=true;tabs.after(strip);}
+ if(typeof S==='undefined'||!S?.ruler||S.company){strip.hidden=true;return;}
+ const realm=BY_ID[S.home||KUL],api=globalThis.AXRAN_REALM_BANNERS;if(!realm||!api){strip.hidden=true;return;}
+ // All illustrated realm screens use the header's own permanent art slot.
+ const scenes={court:'council',council:'council',house:'house',roads:'roads',intrigue:'intrigue',diplomacy:'diplomacy',world:'council',realms:'diplomacy',map:'roads',chronicle:'house'};
+ const scene=scenes[ui.tab]||'council',key=realm.id+'|'+scene;
+ for(const old of main.querySelectorAll(':scope>figure.axran-realm-banner,:scope>.tabart'))old.remove();
+ if(strip.dataset.artKey!==key||!strip.firstElementChild){strip.innerHTML=api.bannerHtml(realm,scene);strip.dataset.artKey=key;}
+ if(ui.tab==='court'){for(const button of main.querySelectorAll('.ax-season-actions .actions button')){const detail=button.querySelector('small');if(detail)button.title=detail.textContent.trim();}}
+ strip.hidden=!strip.firstElementChild;
+}
 const previous=render;render=function(){
  const result=previous.apply(this,arguments);
- if(typeof S==='undefined'||!S)return result;
+ if(typeof S==='undefined'||!S){persistentRealmArt();return result;}
  if(S.company){
+ persistentRealmArt();
  const app=document.getElementById('ax-company-app'),body=app?.querySelector('.cc-content');
  if(body)makeJump(body,app,'cc-jump-nav');
  }else {
@@ -328,7 +342,7 @@ const previous=render;render=function(){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
  prioritizeOffers(document.getElementById('main'));explainRoadActions(document.getElementById('main'));explainWorldPanels(document.getElementById('main'));organizeSocieties(document.getElementById('main'));organizeBestiaries(document.getElementById('main'));
- collapsibleInformation(document.getElementById('main'));compactLedger(document.getElementById('main'));displayUniversalResult();
+ collapsibleInformation(document.getElementById('main'));compactLedger(document.getElementById('main'));displayUniversalResult();persistentRealmArt();
  }
  return result;
 };

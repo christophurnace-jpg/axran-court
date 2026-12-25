@@ -229,11 +229,23 @@ function childAncestry(a,b,r){
  const set=new Set([x,y]);if(set.has('human')&&(set.has('elf')||set.has('drow')))return 'Half-elf';if(set.has('human')&&set.has('orc'))return 'Half-orc';
  if(ageProfile(x).unknown&&!ageProfile(y).unknown)return b;if(ageProfile(y).unknown&&!ageProfile(x).unknown)return a;return r()<.5?a:b;
 }
+
+/* PF1 source-backed individual generation defaults. Existing saved people and
+   established named identities are not reclassified, and no RNG is consumed. */
+const generatedFemaleKinds=new Set(['medusa','thriae','hag','baobhan sith']);
+function applyNewIndividualGender(p,opts={}){
+ if(!p)return p;
+ if(p.gender==null&&opts.gender!=null)p.gender=opts.gender;
+ if(p.sex==null&&opts.sex!=null)p.sex=opts.sex;
+ if(opts.canon||p.generated===false||p.collectiveOffice||p.gender!=null||p.sex!=null||p.npc?.gender!=null)return p;
+ if(generatedFemaleKinds.has(canonicalAncestry(p.ancestry||p.npc?.ancestry)))p.gender='female';
+ return p;
+}
 function makePerson(w,c,r,opts,providers){
  const raw=opts.ancestry||ancestry(c,r,providers.ancestry||{},opts.canon?opts.name:'');const a=individualAncestry(raw,c.id,opts.name||('p'+(w.serial+1)));
  const p=ageProfile(a),start=opts.age!=null?opts.age:bounded(p.adult+((p.middle??(p.adult+25))-p.adult)*0.12+r()*Math.max(8,((p.old??60)-p.adult)*.55),p.adult,p.old??300);
  const t=choose(r,traits),other=choose(r,traits.filter(x=>x!==t));
- return ensureAnimalForm({id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id},c.id);
+ return applyNewIndividualGender(ensureAnimalForm({id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id},c.id),opts);
 }
 function relation(w,a,b,defs,initial){
  const k=key(a,b);if(w.ties[k])return w.ties[k];
@@ -340,6 +352,7 @@ function syncPlayer(w,home,s,defs,turn,recordChanges=false){
      a.reigns++;
      if(tarwell(defs[home])&&s.ruler.name!=='Tarkalar Tarkalarson')a.naming='undecided';
    }else if(a.ruler){a.ruler.name=s.ruler.name;a.ruler.age=s.ruler.age;a.ruler.traits=s.ruler.traits?.slice()||a.ruler.traits;a.ruler.ancestry=s.ruler.ancestry||s.ruler.npc?.ancestry||a.ruler.ancestry;}
+   if(a.ruler){if(s.ruler.gender!=null)a.ruler.gender=s.ruler.gender;else if(changed)delete a.ruler.gender;if(s.ruler.sex!=null)a.ruler.sex=s.ruler.sex;else if(changed)delete a.ruler.sex;}
  }
  if(a.ruler&&s.ruler){if(s.ruler.collectiveOffice){a.ruler.ancestry=null;delete a.ruler.animalForm;}else if(s.ruler.animalForm)a.ruler.animalForm=s.ruler.animalForm;else ensureAnimalForm(a.ruler,home);C?.syncPlayer(a.ruler,s.ruler);}M?.syncPlayer(w,home,s,defs);Equip?.syncLocal(w,home,s);
  for(const [id,x] of Object.entries(s.realms||{})){
@@ -1106,6 +1119,6 @@ function step(w,defs,home,turn,providers,options={}){
  for(const a of Object.values(w.actors))if(a.active&&a.mounts?.personal?.animals?.some(m=>m.status==='active'&&m.rider))PM.reconcile(w,a,personalMountAPI,turn);
  return {notifications:w.notifications.slice(),counts:{...w.counts}};
 }
-return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,individualAncestry,ensureAnimalForm,migrateAncestryLabels,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
+return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,individualAncestry,ensureAnimalForm,applyNewIndividualGender,migrateAncestryLabels,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
 });
 

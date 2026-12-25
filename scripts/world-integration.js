@@ -66,7 +66,7 @@ genPerson=function(age,extra){
    const majority=politicalAdult(p);p.age=Math.min(majority-1,Math.max(1,Math.round(age*majority/18)));p.born=S.year-p.age;localAge(p,false);
   }else localAge(p,true);
  }
- return p;
+ return W.applyNewIndividualGender(p,extra||{});
 };
 const oldNewGame=newGame;
 newGame=function(id){oldNewGame(id);ui.realmFocus=null;ui.realmPage=0;lastMapHome=null;ensure();save();return S};
