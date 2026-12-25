@@ -10,9 +10,9 @@ On the longest night, the people of Axran light lanterns along the imperial road
 
 I wanted to make something for the group, and especially to thank Ian for creating Axran and running the game for us all these years.
 
-I've never actually played Crusader Kings. I told the homunculus to make a game. It asked me what kind of game.
+I told the homunculus to make a game. It asked me what kind.
 
-"Crusader Kings," I said.
+"Crusader Kings," I said, having never played it.
 
 So here we are.
 
