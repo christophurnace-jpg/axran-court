@@ -1,17 +1,23 @@
+<h1 align="center">Sabran’s Vigil</h1>
+
 <p align="center">
-  <img src="assets/banners-cover.jpg" alt="Matilda the Radiant and the Constellation Cavalry overlooking the Fractured Empire" width="100%">
+  <img src="assets/sabrans-vigil.jpg" alt="Lanterns along the snowy imperial roads, gifts exchanged, and travellers welcomed to a shared feast" width="100%">
 </p>
 
-<h1 align="center">Banners of Axran</h1>
+On the longest night, the people of Axran light lanterns along the imperial roads. Gifts are exchanged, and a place is left at the table for any traveller. Every realm observes the Vigil in its own way.
 
-<h2 align="center">Merry Christmas, everyone!</h2>
+**Merry Christmas, everyone!**
 
-I wanted to make something for our RPG group, and especially to thank Ian for creating Axran and running the game for us all these years.
+I wanted to make something for the group, and especially to thank Ian for creating Axran and running the game for us all these years.
 
-I've never actually played Crusader Kings, but I tried to learn how it works and made the homunculus make this: **Crusader Kings, but in Axran.**
+I've never actually played Crusader Kings. I told the homunculus to make a game. It asked me what kind of game.
+
+"Crusader Kings," I said.
+
+So here we are.
 
 <p align="center">
-  <a href="https://christophurnace-jpg.github.io/axran-court/"><strong>❖ PLAY BANNERS OF AXRAN ❖</strong></a>
+  <a href="https://christophurnace-jpg.github.io/axran-court/"><strong>PLAY BANNERS OF AXRAN</strong></a>
   <br><em>Playable on computer or phone.</em>
 </p>
 
