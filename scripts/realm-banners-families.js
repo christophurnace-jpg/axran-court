@@ -205,11 +205,11 @@ const THEMES=Object.freeze({
   "wetland": {
     "fallback": "amipalu-the-welcoming-fen",
     "art": [
-      "scene-council",
-      "manuscript-house",
-      "scene-roads",
-      "scene-intrigue",
-      "manuscript-court",
+      "family-wetland-council",
+      "family-wetland-house",
+      "family-wetland-roads",
+      "family-wetland-intrigue",
+      "family-wetland-diplomacy",
       "scene-faith"
     ],
     "shade": "fen"
