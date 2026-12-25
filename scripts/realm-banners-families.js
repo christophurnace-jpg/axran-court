@@ -337,11 +337,11 @@ const THEMES=Object.freeze({
   "winter": {
     "fallback": "snowmore-winter-fae-court",
     "art": [
-      "scene-council",
-      "scene-house",
-      "manuscript-seasons",
-      "scene-intrigue",
-      "scene-diplomacy",
+      "family-winter-council",
+      "family-winter-house",
+      "family-winter-roads",
+      "family-winter-intrigue",
+      "family-winter-diplomacy",
       "manuscript-faith"
     ],
     "shade": "frost"
