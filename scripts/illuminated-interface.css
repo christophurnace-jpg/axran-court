@@ -166,3 +166,14 @@ main section.card>h2::before,main section.card>h2::after,.cc-content section.car
 #menu10 .m10sb{flex-wrap:wrap}
 #menu10 .m10-import{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%;font-size:.9rem;color:#4f3722}
 #menu10 .m10-import input{max-width:min(100%,260px)}
+
+.event.named-event .eventart{height:clamp(92px,12vw,150px)}
+.ax-event-cast{margin:7px 0 8px;padding:6px 8px;border:1px solid #bfa15f;background:#eddfbf}
+.ax-event-cast-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ax-event-cast-person{display:flex;align-items:center;min-width:0;gap:8px}
+.ax-event-person-portrait{width:42px;height:48px;flex:0 0 42px;object-fit:cover;object-position:center 25%;border:1px solid #bfa15f;background:#23304e}
+.ax-event-cast-person b,.ax-event-cast-person small,.ax-event-cast-person span{display:block;overflow-wrap:anywhere}
+.ax-event-cast-person small{font-size:11px;color:#4b402e}.ax-event-cast-person span{font-size:11px;color:#6e2632}
+.ax-event-tie{display:block;margin-top:3px;color:#5b482b;font-size:11px}
+@media(max-width:480px){.ax-event-cast-person{gap:5px}.ax-event-person-portrait{width:34px;height:40px;flex-basis:34px}.ax-event-cast-person b{font-size:12px}.ax-event-cast-person span,.ax-event-cast-person small{font-size:10px}}
+.ax-event-cast{clear:both}

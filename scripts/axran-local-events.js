@@ -621,6 +621,123 @@ SPEC.push(
  O('Back the competitor whose supporters paid most for the spectacle',{gold:8,council:-3,unrest:3})]))
 );
 
+/* Named court incidents. Sources: Countries of Axran, specific customs and
+   institutions; the protagonists and their choices are generated in the reign. */
+const N=(id,cat,title,traits,scene,choices,cond=null)=>({...T(id,cat,title,scene,choices,cond),personal:true,traits});
+const C=(label,bond,grievance,e={},after=null)=>O(label,{...e,personal:{bond,grievance}},after);
+SPEC.push(
+ ...P('kulvarian-bastion',
+ N('kul-order-debt','court','A name missing from the rolls',[['Just','Honest'],['Proud','Diligent']],c=>c.speaker+' has found a claim for the children of a knight lost during a recent expedition. '+c.second+' insists that the old rolls of the knightly orders do not recognise that household. Both invoke the Bastion’s obligation to those who serve.',[
+ C(c=>'Ask '+c.speaker+' to hear the household with '+c.second,6,-4,{gold:-5,prestige:2}),C(c=>'Uphold '+c.second+'’s reading of the rolls',-5,5,{prestige:2,council:-1}),C('Fund the household privately without changing the rolls',1,1,{gold:-3}),C('Leave the petition unanswered',-1,3,{unrest:2})]),
+ N('kul-unity-delegation','diplomacy','The shape of a reunited empire',[['Zealous','Bold'],['Cautious','Just']],c=>c.speaker+' wants the next delegation to speak plainly of restoring Sabran’s empire. '+c.second+' has brought a different draft that promises cooperation without asking smaller crowns to surrender anything. Both claim to honour the same ideal.',[
+ C(c=>'Send '+c.speaker+' with the first draft',-4,4,{prestige:3,council:1}),C(c=>'Send '+c.second+' with the second draft',-3,4,{prestige:2,unrest:-1}),C('Have the two prepare a common declaration',6,-4,{gold:-4,prestige:2}),C('Send no declaration',0,2,{})]),
+ N('kul-old-standard','culture','A standard from the old empire',[['Proud','Zealous'],['Generous','Honest']],c=>c.speaker+' wants an old embroidered standard displayed above the meeting of the orders. '+c.second+' wishes it to tour the smaller houses first, so families without a place at court can see it too.',[
+ C('Let the standard travel through the smaller houses',-2,3,{prestige:2,council:1}),C('Give the standard its place at the gathering',-3,3,{prestige:3}),C('Arrange a public procession before the gathering',5,-3,{gold:-5,prestige:3})])),
+ ...P('vrana-the-crow-lords',
+ N('vrana-vault-dispute','intrigue','A vote to open the vault',[['Ambitious','Bold'],['Cautious','Diligent']],c=>c.speaker+' has entered a proposal in the CRAW’s contest and wants the council to purchase its research before a rival bidder can intervene. '+c.second+' asks that it be archived rather than demonstrated, citing the old vaults and their history. The assembly waits for a ruling.',[
+ C('Commission independent scrutiny before the vote',6,-4,{gold:-5,council:2}),C(c=>'Give '+c.speaker+' credit and table the proposal',-5,4,{prestige:3}),C(c=>'Accept '+c.second+'’s request to seal the proposal',-4,5,{council:2}),C('Let the assembly defer its vote',0,2,{})]),
+ N('vrana-crow-contract','trade','A murder with two employers',[['Honest','Just'],['Ambitious','Deceitful']],c=>c.speaker+' has noticed that two patrons are attempting to hire rival groups of travelling Crows for the same dispute. '+c.second+' argues that honouring both contracts, with the no-conflict clause intact, is more profitable than refusing either client. They disagree over whether the risk is worth the fee.',[
+ C('Cancel both assignments and return the deposits',6,-3,{gold:-4,prestige:3}),C(c=>'Support '+c.second+'’s reading and accept one commission only',-4,4,{gold:6}),C('Publish a warning to the other tower owners',4,-2,{prestige:2})])),
+ ...P('iwaar-the-stone-guard',
+ N('iwaar-waking-promise','court','A promise made before petrification',[['Just','Honest'],['Cautious','Diligent']],c=>c.speaker+' has discovered a willing patient’s contract in the Stone Guard’s records. A relative insists the condition for revival has been met. '+c.second+' has asked for further evidence before the Guard disturbs the statue.',[
+ C('Ask independent witnesses to examine the condition',7,-4,{gold:-5,council:2}),C(c=>'Accept '+c.speaker+'’s appeal and order a formal review now',-4,4,{prestige:2}),C(c=>'Let '+c.second+' require stronger proof first',-3,4,{council:1}),C('Permit the family to visit while the records are reviewed',3,-2,{})]),
+ N('iwaar-crystal-offer','trade','The visitor who wants a crystal',[['Zealous','Just'],['Ambitious','Deceitful']],c=>c.speaker+' has refused a foreign collector’s invitation to discuss the crystals left by divine petrification. '+c.second+' thinks the visitor might be redirected towards the Guard’s legitimate preserved-blood trade. The collector has already called again.',[
+ C('Refuse access and offer a sanctioned trade audience',5,-3,{prestige:2}),C(c=>'Let '+c.second+' negotiate a legitimate export',-2,3,{gold:5}),C(c=>'Let '+c.speaker+' send the collector away',-3,3,{council:2})])),
+ ...P('deiros-the-land-of-living-gods',
+ N('deiros-lalet-view','court','A difficult reading of the Lalet Accord',[['Zealous','Stubborn'],['Just','Calm']],c=>c.speaker+' has brought a grievance from a temple whose procession crosses another sect’s sacred ground. '+c.second+' quotes the Lalet Accord and insists that the Council of Little Divinities must prevent the quarrel from becoming violent, even if a resolution takes months.',[
+ C('Send the two to seek a settlement through the Accord',7,-5,{gold:-4,prestige:2}),C(c=>'Back '+c.speaker+'’s request for precedence',-6,5,{prestige:2,unrest:2}),C('Move both processions to different streets',2,-2,{council:1})]),
+ N('deiros-foundation','intrigue','Something beneath Godfall',[['Ambitious','Bold'],['Cautious','Zealous']],c=>c.speaker+' has heard of an unusual object glimpsed during authorised repairs in Godfall. '+c.second+' has reminded the council why digging around the divine graveyard is so strictly restricted, and fears a rumour could attract relic seekers.',[
+ C('Seal the area and have both examine the existing report',5,-3,{gold:-5,council:3}),C(c=>'Give '+c.speaker+' permission to interview the witnesses',-3,3,{prestige:3}),C('Issue a notice reaffirming the prohibition',2,-2,{prestige:1})])),
+ ...P('maradan-the-crown-mountains',
+ N('maradan-secret-yield','economy','The duke’s guarded account',[['Ambitious','Diligent'],['Cautious','Honest']],c=>c.speaker+' has brought the duke a profitable order that would increase the year’s metal exports beyond their accustomed limit. '+c.second+' insists the production records must stay consistent with the known mines. Only in private does the duke speak of the court’s reason for limiting the river of precious metals.',[
+ C('Confide the limit and find a smaller order',6,-4,{gold:4,prestige:1}),C(c=>'Grant '+c.speaker+'’s exceptional allotment',-5,5,{gold:10,unrest:2}),C(c=>'Let '+c.second+' refuse the order on behalf of the guild',-2,3,{council:2})]),
+ N('maradan-apprentice','culture','A patron for the apprentice',[['Generous','Just'],['Proud','Ambitious']],c=>c.speaker+' has sponsored an apprentice in one of Maradan’s metallurgy schools. '+c.second+' wants the apprentice attached to an established master instead, arguing that the duchy’s great smithing tradition is not a shortcut to a title.',[
+ C('Have both patrons jointly sponsor the apprentice',7,-4,{gold:-5,prestige:3}),C(c=>'Accept '+c.speaker+'’s independent sponsorship',-4,3,{prestige:2}),C(c=>'Approve '+c.second+'’s apprenticeship terms',-3,3,{council:2})])),
+ ...P('alacruth-of-shifting-form',
+ N('alacruth-mask','court','The mask behind the claim',[['Honest','Just'],['Cautious','Proud']],c=>c.speaker+' identifies a guest by the distinctive mask of a great noble house. '+c.second+' has observed that the guest’s form changes but the mask does not. In Alacruth, falsely claiming a noble house’s authority is a serious offence; a mistake could be humiliating.',[
+ C('Ask the house to authenticate its own mask discreetly',6,-4,{gold:-3,prestige:2}),C(c=>'Let '+c.speaker+' extend hospitality while verification is sought',-4,3,{prestige:2}),C(c=>'Follow '+c.second+'’s advice and postpone the audience',-3,3,{council:2})]),
+ N('alacruth-prodigy','culture','A promising stranger with no house',[['Generous','Ambitious'],['Proud','Stubborn']],c=>c.speaker+' saw an exceptionally capable young shapeshifter at a public duel and proposes introducing the newcomer to an interested noble house. '+c.second+' urges restraint: an adoption is a serious matter even after the age of the Baying Ghosts.',[
+ C('Arrange an introduction, without promising adoption',7,-4,{gold:-4,prestige:3}),C(c=>'Ask '+c.speaker+' to sponsor another public demonstration',-3,3,{prestige:2}),C(c=>'Let '+c.second+' decline the introduction',-4,4,{council:2})])),
+ ...P('ula-home-of-sabrans-sage',
+ N('ula-two-histories','culture','The story Ula remembers',[['Honest','Diligent'],['Zealous','Proud']],c=>c.speaker+' has compared a widely circulated account of Sabran’s life with a lecture preserved by Ula’s students. '+c.second+' worries that publicly disputing the better-known version would restart one of the old arguments with foreign theologians.',[
+ C('Preserve both accounts with the source of each',6,-4,{gold:-3,prestige:3}),C(c=>'Give '+c.speaker+' room to publish the comparison',-4,3,{prestige:3}),C(c=>'Accept '+c.second+'’s request for a private lesson instead',-3,3,{council:2})]),
+ N('ula-emperor-petition','diplomacy','A student with an imperial ambition',[['Cautious','Calm'],['Ambitious','Proud']],c=>c.speaker+' has received a visitor who wants Ula’s wisdom in support of a claimant to a distant crown. '+c.second+' believes the person might still benefit from studying without political patronage. Ula has retired from emperor-making.',[
+ C('Offer study explicitly without political endorsement',6,-4,{prestige:3}),C(c=>'Ask '+c.second+' to meet the visitor under those conditions',-2,2,{council:2}),C(c=>'Let '+c.speaker+' refuse the petition outright',-3,3,{prestige:1})])),
+ ...P('ostrovo-the-guardians-of-the-isle',
+ N('ostrovo-frozen-watch','security','The river before the solstice',[['Diligent','Cautious'],['Generous','Just']],c=>c.speaker+' requests another inspection of the blessed river before the winter watch. '+c.second+' argues that the farmers must also have enough hands to finish their preparations. Everyone remembers why the Order of Forgiving Light guards the waters around Obsgrave.',[
+ C('Fund a shared rotation for both duties',6,-4,{gold:-6,knights:2,unrest:-2}),C(c=>'Give '+c.speaker+' the additional river watch',-4,3,{knights:2,prestige:2}),C(c=>'Give '+c.second+' more hands for the farms',-4,3,{gold:5,unrest:-1}),C('Keep the existing watch unchanged',0,2,{})]),
+ N('ostrovo-ob-memory','culture','The old victory and its cost',[['Proud','Zealous'],['Honest','Just']],c=>c.speaker+' wants a new celebration of the royal family’s victory over Ob. '+c.second+' asks that it also record the vows of the Order of Forgiving Light and the duty that followed the victory. Both recall that the island never ceased to be dangerous.',[
+ C('Commission an account honouring both victory and duty',6,-4,{gold:-4,prestige:3}),C(c=>'Celebrate '+c.speaker+'’s account alone',-4,4,{prestige:3}),C(c=>'Give '+c.second+' the ceremony in the fortress temple',-3,3,{council:2})])),
+ ...P('yoral-the-phoenix-home',
+ N('yoral-rebirth-nest','court','A nest that must not be disturbed',[['Zealous','Cautious'],['Generous','Diligent']],c=>c.speaker+' has asked that visitors keep clear of one of Yoral’s nesting sanctuaries during preparations for a phoenix’s renewal. '+c.second+' hopes to let local families observe from a respected distance, as a reminder of the old bond between the cities and the birds.',[
+ C('Arrange a reserved observation area with the keepers',6,-4,{gold:-4,prestige:3}),C(c=>'Follow '+c.speaker+'’s request for complete seclusion',-3,3,{prestige:2}),C(c=>'Trust '+c.second+' to arrange a small supervised visit',-3,3,{council:2})]),
+ N('yoral-gift-return','culture','A tale of the first promise',[['Honest','Diligent'],['Zealous','Proud']],c=>c.speaker+' has collected two conflicting versions of the story of the priest and the phoenix egg that founded Yoral’s ancient bond. '+c.second+' prefers the oldest version from their home city and fears it is being forgotten.',[
+ C('Preserve both city traditions at the next observance',7,-4,{gold:-3,prestige:3}),C(c=>'Give '+c.speaker+' the task of comparing the accounts',-3,3,{prestige:2}),C(c=>'Ask '+c.second+' to recite their home city’s version',-3,3,{council:2})])),
+ ...P('urozul-the-blessed-wild',
+ N('urozul-path-limit','economy','A village has outgrown its clearing',[['Diligent','Generous'],['Cautious','Zealous']],c=>c.speaker+' has a request for more homes at the edge of one of Urozul’s few settlements. '+c.second+' fears the clearing will grow beyond the limits that have allowed the settlements and the Green God to coexist.',[
+ C('Help households move within the existing settlements',6,-4,{gold:-5,unrest:-2}),C(c=>'Ask '+c.speaker+' to negotiate a smaller expansion',-4,4,{gold:4,unrest:2}),C(c=>'Accept '+c.second+'’s request to refuse any new clearing',-3,3,{prestige:2})]),
+ N('urozul-herb-offer','trade','The herb and the patient',[['Generous','Just'],['Cautious','Diligent']],c=>c.speaker+' wishes to reserve a rare healing herb for a stranger who has arrived seeking aid. '+c.second+' has already promised the same harvest to the healers of a nearby settlement. No one knows whether the Green God will grant any more.',[
+ C('Ask the healers to judge the most urgent need together',6,-4,{gold:-3,prestige:2}),C(c=>'Grant '+c.speaker+'’s appeal for the stranger',-4,4,{prestige:3}),C(c=>'Honour '+c.second+'’s promise to the healers',-3,3,{council:2})])),
+ ...P('ronem-the-ensouled-refuge',
+ N('ronem-new-shell','court','When a body is not a person',[['Just','Honest'],['Diligent','Cautious']],c=>c.speaker+' has asked for a repaired construct body to be made available to an ensouled citizen. '+c.second+' wants a precise accounting of the shell and its materials. Neither disputes that the soul, rather than the construction, is the citizen.',[
+ C('Separate the citizen’s rights from the materials account',6,-4,{gold:-4,prestige:3}),C(c=>'Give '+c.speaker+' priority for the repair',-3,3,{council:2}),C(c=>'Accept '+c.second+'’s request for an earlier inspection',-3,3,{prestige:1})]),
+ N('ronem-living-guests','culture','An invitation to the living',[['Gregarious','Generous'],['Cautious','Diligent']],c=>c.speaker+' proposes a gathering with the living households that have found a home in Ronem. '+c.second+' worries that calling it a reception for visitors makes those households sound like guests rather than neighbours.',[
+ C('Invite both groups as neighbours, without distinction',7,-4,{gold:-4,prestige:3}),C(c=>'Let '+c.speaker+' host the celebration as planned',-3,3,{prestige:2}),C(c=>'Ask '+c.second+' to choose the wording',-2,2,{council:2})])),
+ ...P('odanta-the-all-god-abbey',
+ N('odanta-answer','culture','Which god answered?',[['Zealous','Proud'],['Diligent','Honest']],c=>c.speaker+' claims to recognise which god answered an aspirant during the God-speaking trial. '+c.second+' heard the aspirant’s account and finds the words too ambiguous to identify the deity. The question matters to the aspirant’s standing as an adult.',[
+ C('Recognise the completed rite and record both readings',7,-4,{prestige:3,council:2}),C(c=>'Accept '+c.speaker+'’s interpretation publicly',-4,4,{prestige:2}),C(c=>'Ask '+c.second+' to preserve the uncertainty in the record',-3,3,{council:2})]),
+ N('odanta-font-memory','intrigue','The part the aspirant forgot',[['Cautious','Just'],['Ambitious','Zealous']],c=>c.speaker+' counsels patience when an exhausted aspirant struggles to repeat the God Font’s answer. '+c.second+' wants a second examination of the memory while the experience is fresh. The priests have not yet decided what the answer meant.',[
+ C('Let the aspirant recover before a joint interview',6,-4,{gold:-3,prestige:2}),C(c=>'Let '+c.second+' lead a brief voluntary examination',-3,3,{prestige:2}),C(c=>'Follow '+c.speaker+'’s advice and accept the recollection',-4,4,{council:2})])),
+ ...P('rualed-the-enduring',
+ N('rualed-neutral-judge','court','A judge both tribes can accept',[['Just','Calm'],['Proud','Stubborn']],c=>c.speaker+' has proposed a neutral member of the Granite Way to judge a contest of endurance. '+c.second+' doubts neutrality because the priest once travelled with one of the competing tribes. Both are bound to the result if the judge is accepted.',[
+ C('Ask the High Temple to appoint a different judge',5,-4,{gold:-4,prestige:2}),C(c=>'Support '+c.speaker+'’s nominee',-4,4,{prestige:3}),C(c=>'Let '+c.second+' propose another priest subject to agreement',-3,3,{council:2})]),
+ N('rualed-returned-warrior','culture','What a traveller brought home',[['Gregarious','Ambitious'],['Cautious','Diligent']],c=>c.speaker+' has persuaded a returning traveller to demonstrate a technique learnt abroad. '+c.second+' says the tribes should judge its usefulness in an endurance contest before adopting it widely.',[
+ C('Sponsor a supervised contest with both as witnesses',7,-4,{gold:-4,prestige:3}),C(c=>'Let '+c.speaker+' introduce it to willing volunteers',-3,3,{prestige:1}),C(c=>'Respect '+c.second+'’s demand for more study',-3,3,{council:2})]))
+);
+
+SPEC.push(
+ ...P('baktis-the-arctic-explorers',
+ N('baktis-northern-stores','economy','Stores for the northern posts',[['Diligent','Cautious'],['Ambitious','Bold']],c=>c.speaker+' has warned that the supply manifests for Baktis’s northern colonies leave little reserve for a late ship. '+c.second+' hopes to add another exploratory voyage before the season turns. The admiralty cannot use the same stores twice.',[
+ C('Reserve the stores and permit a smaller expedition',6,-4,{gold:-4,prestige:2}),C(c=>'Accept '+c.second+'’s proposed voyage',-5,4,{prestige:4,unrest:2}),C(c=>'Give '+c.speaker+' control of the manifests',-3,3,{council:2})]),
+ N('baktis-xavik-past','diplomacy','Were the old allies told?',[['Honest','Just'],['Cautious','Deceitful']],c=>c.speaker+' argues that Baktis owes its old allies in Xavik a clear account of a new commercial arrangement. '+c.second+' fears that involving a third court in every negotiation would undermine the admiralty’s freedom. They both remember how much Baktis once depended on Xavik.',[
+ C('Send a limited account that respects the commercial terms',7,-4,{gold:-3,prestige:2}),C(c=>'Follow '+c.speaker+'’s request for an open explanation',-3,3,{prestige:3}),C(c=>'Accept '+c.second+'’s preference for discretion',-4,4,{council:2})])),
+ ...P('jinget-of-bloodmage-knights',
+ N('jinget-duel-consent','culture','The rules before the duel',[['Just','Honest'],['Bold','Proud']],c=>c.speaker+' has asked whether both contestants in a prestigious Jinget duel gave the same agreement before entering the contest. '+c.second+' argues that the old conventions were clear enough. The schools are divided over whether an honourable result can stand without a clear agreement.',[
+ C('Ask both contestants to restate their agreement before judging',7,-5,{gold:-3,prestige:2}),C(c=>'Uphold '+c.second+'’s reading of the old conventions',-5,4,{prestige:3}),C(c=>'Ask '+c.speaker+' to arrange a new contest',-3,3,{council:2})]),
+ N('jinget-two-schools','court','The school of the immense',[['Diligent','Generous'],['Ambitious','Proud']],c=>c.speaker+' wants one of the schools founded in the tradition of Jingal the Immense to admit promising students of modest means. '+c.second+' believes its scarce teaching places should fall to the established families that support it.',[
+ C('Fund a new place selected by open competition',6,-4,{gold:-5,prestige:3}),C(c=>'Support '+c.speaker+'’s broader admission proposal',-4,4,{prestige:3}),C(c=>'Let '+c.second+' honour the school’s existing patrons',-3,3,{council:2})])),
+ ...P('xavik-hunters-of-the-dark',
+ N('xavik-newcomer-greeting','culture','The unusual Xavik greeting',[['Bold','Stubborn'],['Just','Gregarious']],c=>c.speaker+' defended the old custom of a hunting squad lightly striking a newcomer as a precaution against aberrations. '+c.second+' has received a complaint from a visiting courtier who was never told what the greeting meant.',[
+ C('Explain the custom before admitting guests to the watch',7,-4,{prestige:2}),C(c=>'Uphold '+c.speaker+'’s account of the custom',-4,4,{council:2}),C(c=>'Ask '+c.second+' to receive foreign visitors separately',-3,3,{prestige:2})]),
+ N('xavik-hunters-village','security','A shrine and the next patrol',[['Zealous','Bold'],['Cautious','Generous']],c=>c.speaker+' wants the hunters to inspect old complaints about passages beneath the western mountains. '+c.second+' has petitions from families in the agricultural settlements that depend on the hunters for protection. The orders cannot be in both places at once.',[
+ C('Organise alternating patrols with the settlements',6,-4,{gold:-5,knights:2}),C(c=>'Give '+c.speaker+' the patrol requested',-4,4,{prestige:3}),C(c=>'Prioritise '+c.second+'’s petitions',-3,3,{unrest:-2}),C('Leave the patrol arrangements as they are',0,2,{})])),
+ ...P('laohcherr-1000-golden-guardians',
+ N('laohcherr-firstborn','court','The firstborn’s obligation',[['Zealous','Diligent'],['Generous','Just']],c=>c.speaker+' has reminded a noble family of the obligation to have a Shabti made for its firstborn. '+c.second+' asks that the family be given time to understand the duty and its connection to the Golden Guardians’ terrible burden.',[
+ C('Arrange a private explanation with the Guardian order',7,-4,{gold:-4,prestige:2}),C(c=>'Let '+c.speaker+' insist on the established obligation',-4,4,{prestige:2}),C(c=>'Accept '+c.second+'’s request for a short postponement',-3,3,{council:2})]),
+ N('laohcherr-guardian-return','security','The return of a Golden Guardian',[['Bold','Zealous'],['Cautious','Diligent']],c=>c.speaker+' has received news that a Guardian company is delayed on its return. '+c.second+' reminds the court how important it is to return the Guardians to safety without allowing their shared burden to endanger the realm. Neither wishes to abandon the company.',[
+ C('Fund a careful search and a welcome for the return',7,-4,{gold:-5,prestige:3}),C(c=>'Approve '+c.speaker+'’s request to send an immediate escort',-3,3,{gold:-3,knights:2}),C(c=>'Let '+c.second+' arrange a separate rendezvous',-3,3,{council:2}),C('Await the next report before committing funds',0,2,{unrest:1})])),
+ ...P('amipalu-the-welcoming-fen',
+ N('amipalu-equal','diplomacy','An equal place at the table',[['Proud','Just'],['Gregarious','Cautious']],c=>c.speaker+' has been invited to an assembly in Merphit, but the invitation places the delegation behind several newer allies. '+c.second+' suspects it is an innocent oversight. Amipalu’s peoples have spent generations insisting on the equal standing of their long partnership.',[
+ C('Send a courteous joint request to amend the seating',7,-4,{gold:-3,prestige:2}),C(c=>'Let '+c.speaker+' protest the invitation openly',-4,4,{prestige:3}),C(c=>'Accept '+c.second+'’s interpretation and attend',-3,3,{council:2})]),
+ N('amipalu-marsh','economy','A gift from the marshes',[['Generous','Gregarious'],['Diligent','Cautious']],c=>c.speaker+' wishes to send a substantial gift of marsh goods to longstanding partners in Merphit. '+c.second+' has calculated that this season’s harvest should first sustain the Grippli and Lizardfolk settlements at home.',[
+ C('Send a smaller gift from the confirmed surplus',6,-4,{gold:-3,prestige:2}),C(c=>'Honour '+c.speaker+'’s full proposal',-4,3,{gold:-5,prestige:4}),C(c=>'Retain the harvest on '+c.second+'’s advice',-3,3,{council:2}),C('Send greetings rather than goods',1,-1,{})])),
+ ...P('lobolar-the-exploring-wolves',
+ N('lobolar-colony-petition','diplomacy','A letter from the overseas settlements',[['Just','Gregarious'],['Diligent','Cautious']],c=>c.speaker+' has brought a petition asking for more freedom for the overseas settlements. '+c.second+' points to the mutual support that has kept Lobolar, New Lobolar, Kingsrock and Deruv tied to one another through generations.',[
+ C('Call for a conference to agree the terms of mutual support',6,-4,{gold:-4,prestige:3}),C(c=>'Let '+c.speaker+' argue the petition before the crown',-4,3,{prestige:2}),C(c=>'Accept '+c.second+'’s defence of the current terms',-3,3,{council:2})]),
+ N('lobolar-new-life','trade','A passenger with no patron',[['Generous','Gregarious'],['Proud','Diligent']],c=>c.speaker+' wishes to assist a newcomer seeking passage to the colonies for a new life. '+c.second+' represents patrons who paid towards earlier exploratory fleets and argues that all berths should be allotted on equal terms.',[
+ C('Fund a single berth from the court’s own purse',7,-4,{gold:-4,prestige:2}),C(c=>'Let '+c.speaker+' ask the captains for a sponsored passage',-3,3,{prestige:2}),C(c=>'Follow '+c.second+'’s normal allotment',-3,3,{council:2})])),
+ ...P('lunvert-tribes-of-fire-and-feather',
+ N('lunvert-council-hearing','court','Which chiefs will be heard?',[['Just','Calm'],['Proud','Stubborn']],c=>c.speaker+' has called for a hearing of one of the subjugated Troll tribes after a dispute over its obligations. '+c.second+' insists the balance between the ruling Fire Giant and Strix chiefs must remain intact. The confederation’s council has long struggled with internal disputes.',[
+ C('Hear the petition with representatives of both ruling peoples',7,-4,{gold:-4,unrest:-2}),C(c=>'Let '+c.speaker+' present the grievance directly',-4,4,{prestige:2}),C(c=>'Accept '+c.second+'’s insistence on existing procedures',-3,3,{council:2})]),
+ N('lunvert-volcano-road','economy','The road from the plains',[['Diligent','Generous'],['Proud','Cautious']],c=>c.speaker+' requests improvements to a road connecting the hills and the higher settlements. '+c.second+' fears its tolls and upkeep will renew old arguments over the obligations of the Troll tribes and the confederation’s chiefs.',[
+ C('Agree on a shared contribution before beginning the work',6,-4,{gold:-5,prestige:2}),C(c=>'Approve '+c.speaker+'’s improvement narrowly',-4,3,{gold:-3,unrest:-1}),C(c=>'Defer work on '+c.second+'’s advice',-3,3,{council:2}),C('Maintain the road as it stands',0,2,{})])),
+ ...P('veth-territories-the-twilight-fleet',
+ N('veth-four-captains','court','A captain’s place at the council',[['Proud','Ambitious'],['Just','Diligent']],c=>c.speaker+' proposes granting a visiting captain greater standing before the fleet commander. '+c.second+' points to the existing four fleet divisions and insists that the Chief’s own Darkest Before Dawn cannot become a prize in an argument between captains.',[
+ C('Recognise the captain’s service without altering the hierarchy',7,-4,{prestige:3}),C(c=>'Give '+c.speaker+'’s nominee a ceremonial place',-4,3,{prestige:2}),C(c=>'Uphold '+c.second+'’s reading of the fleet’s command',-3,3,{council:2})]),
+ N('veth-shore','economy','A letter from the shore settlements',[['Generous','Just'],['Diligent','Proud']],c=>c.speaker+' has brought a request from one of the small island settlements where those too young or old to serve the fleets live. '+c.second+' reminds the Chief that keeping the Twilight Fleet supplied is essential to the islands’ survival.',[
+ C('Set aside a modest share of the supplies for the shore',6,-4,{gold:-4,unrest:-2}),C(c=>'Support '+c.speaker+'’s larger allocation',-4,4,{gold:-6,prestige:2}),C(c=>'Prioritise fleet stores on '+c.second+'’s advice',-3,3,{council:2}),C('Keep the current allotments',0,2,{})]))
+);
+
 const GEN=[
  T('accounts-review','economy','A season’s accounts',c=>c.speaker+' has found an unresolved entry in '+c.name+'’s recent treasury accounts. '+c.representatives+' want a decision before more obligations are undertaken.',[
  O('Commission an additional accounting (4 gold)',{gold:-4,council:4,prestige:1},A(3,'The corrected accounts have prevented a disputed payment from being counted twice.',{gold:4})),
@@ -777,13 +894,24 @@ const txt=(x,c)=>typeof x==='function'?x(c):x;
 function isSpecific(card,c){
  return card.prefix==='stalemate'?!!c.rival:c.home.startsWith(card.prefix);
 }
+function namedCast(card,c,w,api){
+ const all=(api.court||[]).filter(p=>p?.axId&&p.name&&!p.deceased);
+ let best=null,score=-Infinity;
+ const fit=(p,wanted)=>(p.traits||[]).filter(t=>wanted.includes(t)).length;
+ for(const a of all)for(const b of all)if(a.axId!==b.axId){
+  const key=[a.axId,b.axId].sort().join('|'),rel=w.courtLinks?.[key],since=c.turn-(rel?.lastNamed||-99);
+  const n=fit(a,card.traits[0])*5+fit(b,card.traits[1])*5+Math.min(3,(rel?.encounters||0)*.4)+Math.min(2,(rel?.grievance||0)*.1)-Math.max(0,5-since)*1.5+hash(card.id+'|'+a.axId+'|'+b.axId+'|'+c.turn)/4294967296;
+  if(n>score){score=n;best={a,b,key,rel}}
+ }
+ return best;
+}
 function eligible(s,w,home,defs,api={}){
  const c=context(s,w,home,defs,api);
- return [...SPEC.filter(t=>isSpecific(t,c)),...GEN].filter(t=>!t.cond||t.cond(c));
+ return [...SPEC.filter(t=>isSpecific(t,c)),...(api.onlyNamed?[]:GEN)].filter(t=>(!api.onlyNamed||t.personal)&&(!t.personal||!!namedCast(t,c,w,api))&&(!t.cond||t.cond(c)));
 }
 function make(s,w,home,defs,api={}){
- const r=ledger(w,home),c=context(s,w,home,defs,api),all=eligible(s,w,home,defs,api);
- if(!all.length)throw new Error('No local life events'); // universal cards guarantee a pool.
+ const r=ledger(w,home),all=eligible(s,w,home,defs,api);let c=context(s,w,home,defs,api);
+ if(!all.length){if(api.onlyNamed)return null;throw new Error('No local life events');}
  const recent=new Set(r.recent.slice(-7).map(x=>x.id));
  let candidates=all.filter(t=>!recent.has(t.id));
  if(!candidates.length)candidates=all.filter(t=>r.seen[t.id]?.turn!==s.turn-1);
@@ -798,9 +926,13 @@ function make(s,w,home,defs,api={}){
  });
  let draw=rand()*scores.reduce((a,x)=>a+x[1],0),t=scores.at(-1)[0];
  for(const x of scores){draw-=x[1];if(draw<=0){t=x[0];break}}
+ const cast=t.personal?namedCast(t,c,w,api):null;
+ if(cast)c={...c,speaker:cast.a.name,second:cast.b.name};
  const serial=++r.serial,prev=r.seen[t.id],target=t.prefix==='stalemate'?c.rival:t.id==='envoy-exchange'||t.id==='language-treaty'?c.contact:null;
  r.seen[t.id]={...(prev||{}),count:(prev?.count||0)+1,turn:s.turn};r.recent.push({id:t.id,cat:t.cat,turn:s.turn});if(r.recent.length>12)r.recent.shift();
  let text=txt(t.text,c);text=text.slice(0,1).toUpperCase()+text.slice(1);
+ if(cast?.rel?.grievance>=15||cast?.rel?.bond<=-10)text+=' Their earlier quarrels have made this hearing particularly difficult.';
+ else if(cast?.rel?.bond>=12)text+=' It is unusual to see these two disagree in public.';
  // Recurring matters retain their own choice history, not a reset generic tale.
  if(prev?.count){
   const past=prev.lastChoice||r.history.slice().reverse().find(x=>x.id===t.id);
@@ -808,7 +940,8 @@ function make(s,w,home,defs,api={}){
   if(past&&prev.lastConsequence?.serial===past.serial)text+=' The subsequent report: '+prev.lastConsequence.text;
  }
  const effects=t.opts.map((o,i)=>{
-  const effect={...o,after:o.after?{...o.after,effects:{...o.after.effects}}:null};
+  const effect={...o,label:txt(o.label,c),after:o.after?{...o.after,text:txt(o.after.text,c),effects:{...o.after.effects}}:null};
+  if(t.personal&&effect.gold<0&&!effect.label.includes('gold'))effect.label+=' ('+(-effect.gold)+' gold)';
   if(t.id==='delegates'&&i===1){
    effect.label='Support '+c.speaker+'’s proposal';
    if(effect.after)effect.after.text=c.second+' has asked for the other proposal to be heard again.';
@@ -821,7 +954,7 @@ function make(s,w,home,defs,api={}){
  });
  const title=txt(t.title,c);
  const art={economy:'market',court:'council',trade:'market',intrigue:'intrigue',culture:'feast',security:'roads',diplomacy:'diplomacy'}[t.cat]||'council';
- return {title,text,choices:effects.map(e=>({label:e.label,cost:e.gold<0?-e.gold:undefined,apply:()=>{}})),art,axMoment:{type:'local-life',id:t.id,serial,target,home,effects,sourceSpecific:!!t.specific}};
+ return {title,text,choices:effects.map(e=>({label:e.label,cost:e.gold<0?-e.gold:undefined,apply:()=>{}})),art,axMoment:{type:'local-life',id:t.id,serial,target,home,effects,sourceSpecific:!!t.specific,...(cast?{people:[cast.a.axId,cast.b.axId],personalTopic:txt(t.title,c)}:{})}};
 }
 function effects(s,w,id,e,target,api={}){
  const a=w.actors?.[id];if(!a)return;
@@ -841,7 +974,8 @@ function resolve(s,w,home,ev,i,api={}){
  if(x?.type!=='local-life'||x.home!==home||!e||e.gold<0&&s.gold<-e.gold)return {ok:false,why:'The decision is not available.'};
  if(r.history.some(y=>y.serial===x.serial))return {ok:false,why:'The decision has already been recorded.'};
  effects(s,w,home,e,x.target,api);
- const recorded={serial:x.serial,id:x.id,turn:s.turn,choice:e.label,title:ev.title};
+ if(e.personal&&x.people?.length===2)api.personal?.(x.people,e.personal,ev.title,e.label);
+ const recorded={serial:x.serial,id:x.id,turn:s.turn,choice:e.label,title:ev.title,...(x.people?{people:x.people.slice()}: {})};
  r.history.push(recorded);if(r.history.length>48)r.history.shift();
  if(r.seen[x.id])r.seen[x.id].lastChoice={serial:x.serial,turn:s.turn,choice:e.label};
  if(e.after)r.pending.push({serial:x.serial,id:x.id,due:s.turn+e.after.delay,text:e.after.text,effects:e.after.effects,target:x.target,done:false});

@@ -74,8 +74,13 @@ function localPair(a,b){
  const w=ensure(),k=[a.axId,b.axId].sort().join('|');
  return w.courtLinks[k]||(w.courtLinks[k]={a:a.axId,b:b.axId,bond:0,grievance:0,encounters:0,last:0,memory:[]})
 }
+function courtPersons(){
+ const local=localPersons(),council=(S.world?.actors?.[currentHome()]?.council||[]).filter(p=>p.alive!==false);
+ for(const p of council){p.axId=p.axId||'world-'+p.id;p.memories=p.memories||[];}
+ return [...new Map([...local,...council].map(p=>[p.axId,p])).values()];
+}
 function activeCourt(){
- return localPersons().filter(p=>!p.deceased&&!p.marriedAway&&!p.peaceHostage&&personAge(p)>=politicalAdult(p)&&p!==S.ruler);
+ return courtPersons().filter(p=>p.alive!==false&&!p.deceased&&!p.marriedAway&&!p.peaceHostage&&personAge(p)>=politicalAdult(p)&&p!==S.ruler);
 }
 function courtTopic(a,b,e){
  const A=a.traits||[],B=b.traits||[],has=t=>A.includes(t)||B.includes(t);
@@ -108,12 +113,22 @@ function courtTick(){
  e.memory.push({turn:S.turn,delta,text,topic});if(e.memory.length>10)e.memory.shift();
  if(e.encounters===1||Math.abs(e.bond)>=12||e.grievance>=10){addMemory(a,'court relationship',text);addMemory(b,'court relationship',text);}
 }
+function namedCourtOutcome(ids,e,title,label){
+ const cast=ids.map(id=>activeCourt().find(p=>p.axId===id)),[a,b]=cast;
+ if(!a||!b)return; // old or deceased participants must never modify a replacement
+ const link=localPair(a,b);link.bond=clamp(link.bond+e.bond,-30,40);link.grievance=clamp(link.grievance+e.grievance,0,40);
+ link.encounters++;link.last=S.turn;link.lastNamed=S.turn;
+ const remark=e.bond>0?a.name+' and '+b.name+' found some common ground.':e.bond<0?a.name+' and '+b.name+' were further divided.':'The decision left '+a.name+' and '+b.name+' with their disagreement intact.';
+ const text=remark+' Your ruling on '+title.toLowerCase()+': '+label+'.';
+ link.memory.push({turn:S.turn,delta:e.bond,text,topic:title,ruling:true});if(link.memory.length>10)link.memory.shift();
+ addMemory(a,'ruling',text);addMemory(b,'ruling',text);log(remark);
+}
 const oldResolve=resolveEvent;
 function persistentChoice(ev,i){
  const choice=ev.choices[i];if(!choice||choice.cost&&S.gold<choice.cost){log('That choice needs '+(choice?.cost||0)+' gold.');render();return}
- const w=ensure(),x=ev.axMoment,ids=x.people||[], people=localPersons().filter(p=>ids.includes(p.axId)),a=people[0],b=people[1];
+ const w=ensure(),x=ev.axMoment,ids=x.people||[], people=courtPersons().filter(p=>ids.includes(p.axId)),a=people[0],b=people[1];
  if(x.type==='local-life'&&L){
-  const res=L.resolve(S,w,currentHome(),ev,i,{log,record:W.record,hoard:W.dragonHoard});if(!res.ok){log(res.why);render();return}
+  const res=L.resolve(S,w,currentHome(),ev,i,{log,record:W.record,hoard:W.dragonHoard,personal:namedCourtOutcome});if(!res.ok){log(res.why);render();return}
  }else if(x.type==='tarwell'){
   const ac=w.actors[currentHome()];if(i===0){W.applyRegnalName(w,currentHome(),true,BY_ID,S.turn);S.ruler.birthName=S.ruler.birthName||S.ruler.name;S.ruler.name=ac.regnalName;S.prestige+=4;S.orders.forEach(o=>o.favour=clamp(o.favour+3));S.reigns[S.reigns.length-1].name=S.ruler.name;log('The new sovereign took the name Tarkalar Tarkalarson, as prescribed by Tarwell’s tradition.');}
   else {W.applyRegnalName(w,currentHome(),false,BY_ID,S.turn);S.prestige=Math.max(0,S.prestige-4);S.orders.forEach(o=>o.favour=clamp(o.favour-3));log('The sovereign retained their own name. Tarwell’s subjects are displeased.');}
@@ -197,7 +212,8 @@ makeEvent=function(){
   const choices=repair?[['Give both time for reconciliation (4 gold)',4],['Endorse '+p.name+'’s position alone'],['Let them seek their own settlement']]:conflict?[['Hear both and seek a settlement (4 gold)',4],['Rule for '+p.name],['Decline to intervene']]:[['Recognise their shared efforts (4 gold)',4],['Credit '+p.name+' alone'],['Leave their efforts unrecognised']];
   return eventCard(title,text,choices,{type:'court',people:[p.axId,q.axId]});
  }
- if(L&&currentHome()!==KUL)return L.make(S,w,currentHome(),BY_ID,{G,rand,warFor:W.warFor});
+ if(L&&currentHome()!==KUL)return L.make(S,w,currentHome(),BY_ID,{G,rand,warFor:W.warFor,court:list});
+ if(L&&currentHome()===KUL&&list.length>=2&&rand()<.24){const local=L.make(S,w,currentHome(),BY_ID,{G,rand,warFor:W.warFor,court:list,onlyNamed:true});if(local)return local;}
  return oldEvent();
 };
 function notifyWorld(w, notices){
@@ -269,7 +285,7 @@ const oldBetrothalGov=offerBetrothal;
 offerBetrothal=function(id){if(consultSlowTreaty(id,'betrothal'))return;return oldBetrothalGov(id)};
 const oldAdvance=advanceTime;
 advanceTime=function(){
- const w=ensure(),home=currentHome();if(L&&home!==KUL)L.tick(S,w,home,S.turn,{log,record:W.record,hoard:W.dragonHoard});W.syncPlayer(w,home,S,BY_ID,S.turn,true);
+ const w=ensure(),home=currentHome();if(L)L.tick(S,w,home,S.turn,{log,record:W.record,hoard:W.dragonHoard});W.syncPlayer(w,home,S,BY_ID,S.turn,true);
  courtTick();
  const result=W.step(w,BY_ID,home,S.turn,providers,{noticeLimit:2,playerMarriageAvailable:!S.house.spouse&&!S.house.betrothal});
  const live=w.actors[home];S.gold=live.gold;S.knights=live.knights;S.prestige=live.prestige;A?.applyPlayerEffects(live,S);if(w.mysteryPlayerFavour){S.orders.forEach(o=>o.favour=clamp(o.favour+w.mysteryPlayerFavour));w.mysteryPlayerFavour=0;}if(w.culturePlayerFavour){S.orders.forEach(o=>o.favour=clamp(o.favour+w.culturePlayerFavour));w.culturePlayerFavour=0;}if(w.governmentPlayerFavour){S.orders.forEach(o=>o.favour=clamp(o.favour+w.governmentPlayerFavour));log('The realm’s governing institutions assessed the year: court favour '+(w.governmentPlayerFavour>0?'+':'')+w.governmentPlayerFavour+'.');w.governmentPlayerFavour=0;}
@@ -369,6 +385,17 @@ const oldLineArt=personLine;
 personLine=function(p){const html=oldLineArt(p);if(!p||!S?.world)return html;const id=p.home||currentHome();const reign=p===S.ruler?Math.max(0,S.reigns.length-1):999;let pic=artHtml(p,id,reign,'ax-inline-portrait');return html.replace(/<span class="sqport[^"]*"[^>]*><\/span>/,pic)+(M?.personBadge(p,esc,true)||'')};
 const oldEventArt=eventHtml;
 eventHtml=function(){const html=oldEventArt();if(!S.event||!newArt)return html;const title=(S.event.title+' '+S.event.text).toLowerCase();let type=/age|magic|curse|rock-wurm|deisom/.test(title)?'magical-oddity':/feast|tournament|bread|loaf|yeast/.test(title)?'feast':/merchant|wheat|industry|mill|trade|caravan/.test(title)?'market':/temple|order|vow|apsu|pilgrim/.test(title)?'monastery':'diplomacy';const scene=newArt.scene(type);const file=typeof scene==='string'?scene:scene?.file;return file?html.replace(/(<div class="eventart" style="background-image:url\()[^)]+/,'$1'+esc(file)):html;};
+const priorEventCast=eventHtml;
+eventHtml=function(){
+ const html=priorEventCast(),ids=S.event?.axMoment?.people||[];
+ if(ids.length!==2)return html;
+ const cast=ids.map(id=>courtPersons().find(p=>p.axId===id));
+ if(cast.some(x=>!x))return html;
+ const link=S.world.courtLinks?.[ids.slice().sort().join('|')];
+ const tie=link?.grievance>=15||link?.bond<=-10?'Estranged':link?.grievance>=8?'Strained':link?.bond>=12?'Friends':link?.bond>=2?'On good terms':'Acquainted';
+ const strip='<div class="ax-event-cast" aria-label="People involved"><div class="ax-event-cast-people">'+cast.map(p=>'<div class="ax-event-cast-person">'+artHtml(p,currentHome(),999,'ax-event-person-portrait')+'<div><b>'+esc(p.name)+'</b><small>'+esc(({holdings:'Estate holder',courtier:'Courtier',spouse:'Consort',heir:'Heir',ruler:'Ruler'})[p.role]||p.role||p.order||'Court member')+'</small><span>'+esc((p.traits||[]).join(' · '))+'</span></div></div>').join('')+'</div><small class="ax-event-tie">Their relationship: '+esc(tie)+'</small></div>';
+ return html.replace('class="card event"','class="card event named-event"').replace('</p><button class="choice"','</p>'+strip+'<button class="choice"');
+};
 function publicBrief(a){const p=a?.ruler;if(!p)return '';return '<div class="ax-actor-header">'+artHtml(p,a.id,a.reigns,'ax-ruler-art')+'</div><p><b>'+esc(p.name)+'</b> · '+esc(p.ancestry)+' · '+esc(ageText(p))+'</p>' +identityBasisHtml(p)+showProfile(a)+'<p><b>Military tradition:</b> '+esc(W.armyProfile(BY_ID[a.id]).title)+'</p>'+(Faith?Faith.brief(a,BY_ID[a.id]):'')+(Soc?Soc.brief(ensure(),a,currentHome()):'')+'<p class="note">Send an envoy to learn more of their affairs.</p>'}
 function foreignMilitaryBrief(a){const c=BY_ID[a.id],pr=W.armyProfile(c),d=W.armyData(a,c);return '<p><b>'+esc(pr.title)+'</b><br>'+Object.entries(d.units).filter(([k,n])=>n>0).map(([k,n])=>esc(pr.unitNames?.[k]||W.UNIT_TYPES[k].name)+' '+n).join(' · ')+'</p>'}
 function actorBrief(a){
@@ -563,10 +590,10 @@ function worldHtml(){
 }
 const oldRealmCard=realmCard;
 realmCard=function(c,open){let html=oldRealmCard(c,open);const a=ensure().actors[c.id];if(a?.ruler&&newArt)html=html.replace(/<div class="rulerfig">[\s\S]*?<\/div>/,'');html=html.replace('<div class="body">','<div class="body"><button class="small secondary" data-ax-map-locate="'+esc(c.id)+'">Locate on map</button>');if(!a?.active||c.id===currentHome())return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p>');if(!S.realms[c.id]?.known)return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Public court</h3>'+publicBrief(a));return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Living court</h3>'+actorBrief(a)+'<details><summary>Council members</summary>'+a.council.map(p=>'<p class="ax-actor-row">'+artHtml(p,a.id,999,'ax-inline-portrait')+'<b>'+esc(p.name)+'</b> · '+esc(p.role)+' · '+esc(p.ancestry)+' · '+p.age+'<br>'+p.traits.map(badge).join('')+' <small>Loyalty '+p.loyalty+'</small></p>').join('')+'</details>');};
-function localRelationshipHtml(){const w=ensure(),list=localPersons(),by=Object.fromEntries(list.map(p=>[p.axId,p]));const links=Object.values(w.courtLinks).filter(e=>by[e.a]&&by[e.b]).sort((a,b)=>b.encounters-a.encounters).slice(0,10);
+function localRelationshipHtml(){const w=ensure(),list=courtPersons(),by=Object.fromEntries(list.map(p=>[p.axId,p]));const links=Object.values(w.courtLinks).filter(e=>by[e.a]&&by[e.b]).sort((a,b)=>b.encounters-a.encounters).slice(0,10);
  const memoryLine=m=>'<p class="note">'+(Number.isFinite(m.turn)?'Season '+m.turn+' · ':'')+esc(m.text||'')+'</p>';
  const relation=e=>e.grievance>=15||e.bond<=-10?'Estranged':e.grievance>=8?'Strained':e.bond>8?'Friends':e.bond>=2?'On good terms':'Acquainted';
- const people=list.filter(p=>p!==S.ruler).map(p=>'<details class="realm"><summary>'+esc(p.name)+' · '+esc(ancestryName(p))+' · '+(p.unknownAge?'Age uncertain':personAge(p)+' years')+'</summary><div class="body">'+(p.unknownAge?'':('<p>'+esc(stage(p))+'</p>'))+((p.memories||[]).length?p.memories.slice(-6).reverse().map(memoryLine).join(''):'<p class="note">No noteworthy recollections yet.</p>')+'</div></details>').join('');
+ const people=list.filter(p=>p!==S.ruler).map(p=>'<details class="realm"><summary>'+esc(p.name)+(p.role?' · '+esc(p.role):'')+' · '+esc(ancestryName(p))+' · '+(p.unknownAge?'Age uncertain':personAge(p)+' years')+'</summary><div class="body">'+(p.unknownAge?'':('<p>'+esc(stage(p))+'</p>'))+((p.memories||[]).length?p.memories.slice(-6).reverse().map(memoryLine).join(''):'<p class="note">No noteworthy recollections yet.</p>')+'</div></details>').join('');
  return '<section class="card"><h2>People and their histories</h2>'+people+'<h3>Relationships</h3>'+(links.length?links.map(e=>'<details class="realm"><summary>'+esc(by[e.a].name)+' & '+esc(by[e.b].name)+' · '+relation(e)+'</summary><div class="body"><p>'+e.encounters+' shared encounters</p>'+(e.memory||[]).slice(-3).reverse().map(memoryLine).join('')+'</div></details>').join(''):'<p class="note">Relationships take shape as court life unfolds.</p>')+'<h3>Decisions remembered</h3>'+(w.eventMemory.length?w.eventMemory.slice(-8).reverse().map(x=>'<p class="note">Season '+x.turn+' · '+esc(x.title)+' — '+esc(x.choice)+'</p>').join(''):'<p class="note">No decisions entered in the chronicle yet.</p>')+'</section>';
 }
 
