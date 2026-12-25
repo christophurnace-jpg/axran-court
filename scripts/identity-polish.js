@@ -45,6 +45,7 @@ function countryName(id,sources,rnd){
  return cap('ax'+pick(['eren','ari','alon','orin','elir','imar']));
 }
 const profiles={
+ 'nodivia-the-moon-dukedom':{heritage:'Werebat',basis:'Source explicitly identifies Duke Horgus Sunheart as a werebat. Base ancestry and simulated lifespan stay unchanged.'},
  'new-aluzare-the-elemental-revolution':{ancestry:'Ifrit',age:120,basis:'Game portrait interpretation: fire planetouched; prior simulated age retained. Source names Galad but not exact ancestry or age.'},
  'greimat-the-sun-empire':{ancestry:'Drow',age:180,basis:'Reference ruler portrait and majority Drow culture suggest Drow; exact age is simulated.'},
  'kulvarian-bastion':{ancestry:'Human',age:45,basis:'Existing starting-game identity and reference ruler portrait; age is the established game start.'},

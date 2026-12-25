@@ -1958,13 +1958,13 @@ function viewIntrigue() {
 function positionsHtml() {
   const dis = disAttr();
   const cands = positionCandidates();
-  return '<section class="card"><h2>Court positions</h2><p class="note">Office holders contribute their skills to specific court duties. Choose an eligible adult or a new courtier beside an office and select Appoint; replacing or dismissing a holder costs one action. Invite a courtier for 4 gold and one action to expand the pool.</p>'
+  return '<section class="card"><h2>Court positions</h2><p class="note">Office holders use their skills for court duties. Adult children, siblings and wards who remain at court, plus invited courtiers, are eligible. Adulthood depends on ancestry. Each dropdown shows the relevant skill: choose a person or a new courtier and appoint for one action. Invite a courtier for 4 gold and one action to see their skills first.</p>'
     + POSITIONS.map(([k, name, desc]) => {
-      const p = S.positions[k];
+      const p = S.positions[k], key=({marshal:'martial',envoy:'diplomacy',steward:'stewardship',raven:'intrigue',roads:'stewardship'})[k]||'stewardship';
       return '<div class="row"><span><b>' + esc(name) + '</b><br><span class="note">' + esc(desc) + '</span>'
         + (p ? '<br>' + personLine(p) : '<br><span class="note">Vacant.</span>') + '</span>'
         + '<span style="text-align:right"><div class="btnrow" style="justify-content:flex-end">'
-        + '<select class="inline" data-pos-select="' + k + '"><option value="courtier">A new courtier</option>' + cands.map(c => '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>').join("") + '</select>'
+        + '<select class="inline" data-pos-select="' + k + '"><option value="courtier">A new courtier</option>' + cands.map(c => '<option value="' + esc(c.key) + '">' + esc(c.label) + ' · ' + key[0].toUpperCase()+key.slice(1)+' '+skill(c.p,key) + '</option>').join("") + '</select>'
         + '<button class="small" data-appoint="' + k + '" ' + dis + '>Appoint</button>'
         + (p ? '<button class="small secondary" data-dismiss="' + k + '" ' + dis + '>Dismiss</button>' : "")
         + '</div></span></div>';

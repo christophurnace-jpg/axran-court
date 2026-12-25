@@ -7,6 +7,12 @@ const PREFIX='assets/realm-banners/';
 const sceneNames=Object.freeze({council:'Council',house:'House and succession',roads:'Roads and travel',intrigue:'Intrigue',diplomacy:'Diplomacy',faith:'Faith'});
 const sceneAliases=Object.freeze({court:'council',succession:'house',travel:'roads',orders:'council'});
 const local=Object.freeze({
+ "tarwell-the-wheat-kingdom":{setting:"tarwell",title:{"council": "The court of Tarkalar", "house": "The inherited name", "roads": "Roads through the Wheat Kingdom", "intrigue": "Whispers among the bakers", "diplomacy": "Envoys of the Wheat Kingdom"}},
+ "snowmore-winter-fae-court":{setting:"snowmore",title:{"council": "The Crimson Queen’s court", "house": "The household of Castle Norn", "roads": "Roads of Snowmore", "intrigue": "Intrigue at Castle Norn", "diplomacy": "Winter court envoys"}},
+ "vrana-the-crow-lords":{setting:"vrana",title:{"council": "Council of the Murder Lords", "house": "Towers and charter", "roads": "Roads and crossings of Vrana", "intrigue": "Arcane intrigues", "diplomacy": "Envoys of the Crow Lords"}},
+ "fall-court":{setting:"fall-court",title:{"council": "The court of Lord British", "house": "The White Castle household", "roads": "Roads of the autumn court", "intrigue": "Autumn court intrigues", "diplomacy": "Envoys to the White Castle"}},
+ "yin-boare-summer-fae-court":{setting:"yin-boare",title:{"council": "The summer court", "house": "The house of the Glaistag", "roads": "Sacred roads of Arveng", "intrigue": "Whispers in the sacred grove", "diplomacy": "Summer court envoys"}},
+ "avalon-spring-fae-court":{setting:"avalon",title:{"council": "Gabriel’s spring court", "house": "Gabriel’s household", "roads": "Ways of Avalon", "intrigue": "Spring court intrigues", "diplomacy": "Envoys to Gabriel"}},
  'sehlen-fortress-of-the-dragon':{setting:'sehlen',title:{council:'Council of the Waywalkers',house:'The order and its succession',roads:'Roads and crossings of Sehlen',intrigue:'Whispers at Fortress Sehlen',diplomacy:'Envoys of the Waywalkers'}},
  'new-aluzare-the-elemental-revolution':{setting:'aluzare',title:{council:'Court of New Aluzare',house:'Office and succession',roads:'Roads of New Aluzare',intrigue:'Intrigue among the industrialists',diplomacy:'Commerce and diplomacy'}},
  'kulvarian-bastion':{setting:'bastion',title:{council:'Council of the knightly orders',house:'House and elected succession',roads:'Roads of the Bastion',intrigue:'Whispers among the orders',diplomacy:'Envoys and alliances'}},
@@ -14,7 +20,7 @@ const local=Object.freeze({
  'greimat-the-sun-empire':{setting:'griemat',title:{council:'The solar court',house:'Imperial house and succession',roads:'Roads of Griemat',intrigue:'Intrigue in the Sun Empire',diplomacy:'Imperial envoys and alliances'}}
 });
 const completeScenes=['council','house','roads','intrigue','diplomacy'];
-const directScenes={aluzare:completeScenes,sehlen:completeScenes,bastion:completeScenes,chamma:completeScenes,griemat:completeScenes};
+const directScenes={"tarwell":completeScenes,"snowmore":completeScenes,"vrana":completeScenes,"fall-court":completeScenes,"yin-boare":completeScenes,"avalon":completeScenes,aluzare:completeScenes,sehlen:completeScenes,bastion:completeScenes,chamma:completeScenes,griemat:completeScenes};
 const colorTable=Object.freeze({
  'sky blue':'#72a4c5','light blue':'#87afc7','ice blue':'#9cc0d1','navy blue':'#253c69','dark blue':'#30436f','midnight blue':'#292d4e',
  'off white':'#e8ddc3','snow white':'#f6f3e9','forest green':'#395642','bright green':'#548e48','dark green':'#31523d',
