@@ -58,7 +58,15 @@ function ensure(){
 const oldEnsurePerson=ensurePerson;
 ensurePerson=function(p){const result=oldEnsurePerson(p);if(S?.world&&p)localAge(p);return result;};
 const oldGenPerson=genPerson;
-genPerson=function(age,extra){const p=oldGenPerson(age,{...extra,from:extra?.from||currentHome()});if(S?.world)localAge(p,true);return p};
+genPerson=function(age,extra){
+ const p=oldGenPerson(age,{...extra,from:extra?.from||currentHome()});
+ if(S?.world){
+  if(Number.isFinite(age)&&age>0&&age<18&&p.born==null){
+   const majority=politicalAdult(p);p.age=Math.min(majority-1,Math.max(1,Math.round(age*majority/18)));p.born=S.year-p.age;localAge(p,false);
+  }else localAge(p,true);
+ }
+ return p;
+};
 const oldNewGame=newGame;
 newGame=function(id){oldNewGame(id);ensure();save();return S};
 const oldSave=save;
@@ -316,6 +324,21 @@ yearEnd=function(){
   if(personAge(person)===politicalAdult(person)&&!person.grownNoted){person.grownNoted=true;log(person.name+' reached the age of majority.');}
   if(person.ageLimit!=null&&personAge(person)>=person.ageLimit)person.deceased=true;
  }
+ // The world calendar skips the player actor, so its actual recurring council
+ // must age here alongside the ruler and family, once per year.
+ for(const m of (own.council||[]).slice()){
+  if(m.alive===false)continue;
+  m.axId=m.axId||'world-'+m.id;
+  if(!W.ageProfile(m.ancestry).noNaturalDeath)m.age++;
+  if(m.limit!=null&&m.age>=m.limit){
+   m.alive=false;m.deceased=true;
+   if(!w.localArchive.some(x=>x.axId===m.axId))w.localArchive.push({...m,died:S.year});
+   own.former.push({...m,until:S.turn});
+   const i=own.council.indexOf(m);
+   own.council[i]={...W.makePerson(w,BY_ID[currentHome()],W.rng(w),{role:m.role},providers),loyalty:50,resentment:0};
+   log(m.name+' died of old age. '+own.council[i].name+' took up the vacant office.');
+  }
+ }
  const archive=people.filter(x=>x.deceased);for(const x of archive)if(!w.localArchive.some(y=>y.axId===x.axId)){w.localArchive.push({...x,died:S.year});log(x.name+' died of old age.');}
  const alive=x=>!x.deceased;
  S.house.children=S.house.children.filter(alive);S.house.siblings=(S.house.siblings||[]).filter(alive);S.house.kin=(S.house.kin||[]).filter(alive);S.wards=(S.wards||[]).filter(alive);S.courtiers=(S.courtiers||[]).filter(alive);S.candidates=S.candidates.filter(alive);
@@ -379,7 +402,7 @@ function showProfile(a){return (G?'<p><b>Government:</b> '+esc(G.profile(BY_ID[a
 const newArt=globalThis.AXRAN_ART;
 function ageText(p){return p.unknownAge?'Age uncertain':(p.ageMinimum?'at least ':'')+p.age+' years'}
 function identityBasisHtml(p){return p?.heritage?'<p><b>Heritage:</b> '+esc(p.heritage)+'</p>':'';}
-function artFor(p,id,reign=0){if(!newArt||!p)return null;return newArt.namedRuler(id,p,reign)||newArt.portrait(p,{realmId:id,stage:W.stagedAge({ancestry:ancestryName(p),age:personAge(p)})})}
+function artFor(p,id,reign=0){if(!newArt||!p)return null;return newArt.namedRuler(id,p,reign)||newArt.portrait(p,{realmId:id,stage:personAge(p)<politicalAdult(p)?'child':W.stagedAge({ancestry:ancestryName(p),age:personAge(p)})})}
 function artHtml(p,id,reign=0,cls='ax-person-art'){const a=artFor(p,id,reign);return a?'<img class="'+cls+'" src="'+esc(a.file)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span class="'+cls+' ax-blank-portrait" aria-label="Unillustrated character">'+esc(String(p?.name||'?').slice(0,1))+'</span>'}
 const oldLineArt=personLine;
 personLine=function(p){const html=oldLineArt(p);if(!p||!S?.world)return html;const id=p.home||currentHome();const reign=p===S.ruler?Math.max(0,S.reigns.length-1):999;let pic=artHtml(p,id,reign,'ax-inline-portrait');return html.replace(/<span class="sqport[^"]*"[^>]*><\/span>/,pic)+(M?.personBadge(p,esc,true)||'')};
@@ -393,7 +416,7 @@ eventHtml=function(){
  if(cast.some(x=>!x))return html;
  const link=S.world.courtLinks?.[ids.slice().sort().join('|')];
  const tie=link?.grievance>=15||link?.bond<=-10?'Estranged':link?.grievance>=8?'Strained':link?.bond>=12?'Friends':link?.bond>=2?'On good terms':'Acquainted';
- const strip='<div class="ax-event-cast" aria-label="People involved"><div class="ax-event-cast-people">'+cast.map(p=>'<div class="ax-event-cast-person">'+artHtml(p,currentHome(),999,'ax-event-person-portrait')+'<div><b>'+esc(p.name)+'</b><small>'+esc(({holdings:'Estate holder',courtier:'Courtier',spouse:'Consort',heir:'Heir',ruler:'Ruler'})[p.role]||p.role||p.order||'Court member')+'</small><span>'+esc((p.traits||[]).join(' · '))+'</span></div></div>').join('')+'</div><small class="ax-event-tie">Their relationship: '+esc(tie)+'</small></div>';
+ const strip='<div class="ax-event-cast" aria-label="People involved"><div class="ax-event-cast-people">'+cast.map(p=>'<button type="button" class="ax-event-cast-person" data-ax-person-focus="'+esc(p.axId)+'" title="Read this person’s history">'+artHtml(p,currentHome(),999,'ax-event-person-portrait')+'<div><b>'+esc(p.name)+'</b><small>'+esc(courtRoleLabel(p))+'</small><span>'+esc((p.traits||[]).join(' · '))+'</span></div></button>').join('')+'</div><small class="ax-event-tie">Their relationship: '+esc(tie)+'</small></div>';
  return html.replace('class="card event"','class="card event named-event"').replace('</p><button class="choice"','</p>'+strip+'<button class="choice"');
 };
 function publicBrief(a){const p=a?.ruler;if(!p)return '';return '<div class="ax-actor-header">'+artHtml(p,a.id,a.reigns,'ax-ruler-art')+'</div><p><b>'+esc(p.name)+'</b> · '+esc(p.ancestry)+' · '+esc(ageText(p))+'</p>' +identityBasisHtml(p)+showProfile(a)+'<p><b>Military tradition:</b> '+esc(W.armyProfile(BY_ID[a.id]).title)+'</p>'+(Faith?Faith.brief(a,BY_ID[a.id]):'')+(Soc?Soc.brief(ensure(),a,currentHome()):'')+'<p class="note">Send an envoy to learn more of their affairs.</p>'}
@@ -590,13 +613,29 @@ function worldHtml(){
 }
 const oldRealmCard=realmCard;
 realmCard=function(c,open){let html=oldRealmCard(c,open);const a=ensure().actors[c.id];if(a?.ruler&&newArt)html=html.replace(/<div class="rulerfig">[\s\S]*?<\/div>/,'');html=html.replace('<div class="body">','<div class="body"><button class="small secondary" data-ax-map-locate="'+esc(c.id)+'">Locate on map</button>');if(!a?.active||c.id===currentHome())return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p>');if(!S.realms[c.id]?.known)return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Public court</h3>'+publicBrief(a));return html.replace('<div class="body">','<div class="body"><p><b>'+esc(politicalStatus(ensure(),c.id))+'</b></p><h3>Living court</h3>'+actorBrief(a)+'<details><summary>Council members</summary>'+a.council.map(p=>'<p class="ax-actor-row">'+artHtml(p,a.id,999,'ax-inline-portrait')+'<b>'+esc(p.name)+'</b> · '+esc(p.role)+' · '+esc(p.ancestry)+' · '+p.age+'<br>'+p.traits.map(badge).join('')+' <small>Loyalty '+p.loyalty+'</small></p>').join('')+'</details>');};
-function localRelationshipHtml(){const w=ensure(),list=courtPersons(),by=Object.fromEntries(list.map(p=>[p.axId,p]));const links=Object.values(w.courtLinks).filter(e=>by[e.a]&&by[e.b]).sort((a,b)=>b.encounters-a.encounters).slice(0,10);
+function courtRoleLabel(p){return p===S.ruler?'Sovereign':S.wards?.includes(p)?'Ward':S.house?.children?.includes(p)&&!p.role?'Child of the house':S.house?.siblings?.includes(p)&&!p.role?'Sibling of the sovereign':({holdings:'Estate holder',courtier:'Courtier',spouse:'Consort',heir:'Heir',ruler:'Former sovereign'})[p.role]||p.role||p.order||'Household member';}
+function localRelationshipHtml(){
+ const w=ensure(),list=courtPersons(),by=Object.fromEntries(list.map(p=>[p.axId,p]));
+ const links=Object.values(w.courtLinks).filter(e=>by[e.a]&&by[e.b]).sort((a,b)=>b.encounters-a.encounters);
  const memoryLine=m=>'<p class="note">'+(Number.isFinite(m.turn)?'Season '+m.turn+' · ':'')+esc(m.text||'')+'</p>';
  const relation=e=>e.grievance>=15||e.bond<=-10?'Estranged':e.grievance>=8?'Strained':e.bond>8?'Friends':e.bond>=2?'On good terms':'Acquainted';
- const people=list.filter(p=>p!==S.ruler).map(p=>'<details class="realm"><summary>'+esc(p.name)+(p.role?' · '+esc(p.role):'')+' · '+esc(ancestryName(p))+' · '+(p.unknownAge?'Age uncertain':personAge(p)+' years')+'</summary><div class="body">'+(p.unknownAge?'':('<p>'+esc(stage(p))+'</p>'))+((p.memories||[]).length?p.memories.slice(-6).reverse().map(memoryLine).join(''):'<p class="note">No noteworthy recollections yet.</p>')+'</div></details>').join('');
- return '<section class="card"><h2>People and their histories</h2>'+people+'<h3>Relationships</h3>'+(links.length?links.map(e=>'<details class="realm"><summary>'+esc(by[e.a].name)+' & '+esc(by[e.b].name)+' · '+relation(e)+'</summary><div class="body"><p>'+e.encounters+' shared encounters</p>'+(e.memory||[]).slice(-3).reverse().map(memoryLine).join('')+'</div></details>').join(''):'<p class="note">Relationships take shape as court life unfolds.</p>')+'<h3>Decisions remembered</h3>'+(w.eventMemory.length?w.eventMemory.slice(-8).reverse().map(x=>'<p class="note">Season '+x.turn+' · '+esc(x.title)+' — '+esc(x.choice)+'</p>').join(''):'<p class="note">No decisions entered in the chronicle yet.</p>')+'</section>';
+ const age=p=>p.unknownAge?'Age uncertain':personAge(p)+' years';
+ const ordered=[...list].sort((a,b)=>(a===S.ruler?-1:b===S.ruler?1:0)||String(courtRoleLabel(a)).localeCompare(courtRoleLabel(b))||a.name.localeCompare(b.name));
+ const entry=(p,archived=false)=>{
+  const role=archived&&!p.died?'Former sovereign':courtRoleLabel(p),label=p.deceased?'Deceased':p.marriedAway?'Living abroad':p.alive===false?'Deceased':role;
+  const traits=(p.traits||[]).join(' · ');
+  const remembered=(p.memories||[]).slice(-8).reverse();
+  const personal=links.filter(e=>e.a===p.axId||e.b===p.axId).slice(0,5);
+  return '<details class="realm ax-person-record" data-ax-person-id="'+esc(p.axId||p.id||p.name)+'" data-person-search="'+esc([p.name,role,ancestryName(p),traits].join(' ').toLowerCase())+'"><summary>'+artHtml(p,p.home||currentHome(),p===S.ruler?Math.max(0,S.reigns.length-1):999,'ax-people-portrait')+'<div><b>'+esc(p.name)+'</b><small>'+esc(label)+' · '+esc(ancestryName(p))+' · '+esc(age(p))+'</small><span>'+esc(traits)+'</span></div></summary><div class="body">'+(Number.isFinite(p.loyalty)?'<p><b>Loyalty:</b> '+esc(p.loyalty)+' / 100</p>':'')+(p.unknownAge?'':'<p>'+esc(personAge(p)<politicalAdult(p)?'Comes of age at '+politicalAdult(p)+' ('+(politicalAdult(p)-personAge(p))+' years from now)':stage(p))+'</p>')+'<h3>Memories</h3>'+(remembered.length?remembered.map(memoryLine).join(''):'<p class="note">No noteworthy recollections yet.</p>')+(personal.length?'<h3>Relationships</h3>'+personal.map(e=>{const other=by[e.a===p.axId?e.b:e.a];return '<button type="button" class="small secondary ax-person-link" data-ax-person-focus="'+esc(other.axId)+'">'+esc(other.name)+' · '+esc(relation(e))+'</button>'}).join(''):'')+'</div></details>';
+ };
+ const archive=(w.localArchive||[]).filter(p=>p?.name&&!list.some(q=>q.axId&&q.axId===p.axId)).slice(-12).reverse();
+ return '<section class="card ax-people-panel"><h2>People and their histories</h2><p class="note">The actual people of this court, their dispositions and the events they remember.</p><label class="ax-people-search">Find a person <input type="search" id="ax-people-search" placeholder="Name, title, ancestry or trait" autocomplete="off"></label><div class="ax-people-grid">'+ordered.map(p=>entry(p)).join('')+'</div><p class="note ax-people-empty" hidden>No person matches this search.</p>'+(archive.length?'<details class="realm ax-former-records"><summary>Past court members ('+archive.length+')</summary><div class="ax-people-grid">'+archive.map(p=>entry(p,true)).join('')+'</div></details>':'')+'<h3>Relationships</h3>'+(links.length?links.slice(0,10).map(e=>'<details class="realm"><summary>'+esc(by[e.a].name)+' & '+esc(by[e.b].name)+' · '+relation(e)+'</summary><div class="body"><p>'+e.encounters+' shared encounters</p>'+(e.memory||[]).slice(-3).reverse().map(memoryLine).join('')+'</div></details>').join(''):'<p class="note">Relationships take shape as court life unfolds.</p>')+'<h3>Decisions remembered</h3>'+(w.eventMemory.length?w.eventMemory.slice(-8).reverse().map(x=>'<p class="note">Season '+x.turn+' · '+esc(x.title)+' — '+esc(x.choice)+'</p>').join(''):'<p class="note">No decisions entered in the chronicle yet.</p>')+'</section>';
 }
-
+function bindPeople(){
+ const panel=document.querySelector('.ax-people-panel'),search=panel?.querySelector('#ax-people-search');
+ if(search)search.oninput=()=>{const q=search.value.trim().toLowerCase();let found=0;panel.querySelectorAll('[data-person-search]').forEach(e=>{e.hidden=!!q&&!e.dataset.personSearch.includes(q);if(!e.hidden)found++;});panel.querySelector('.ax-people-empty').hidden=!!found;};
+ document.querySelectorAll('[data-ax-person-focus]').forEach(b=>b.onclick=()=>{globalThis.axPeopleFocus=b.dataset.axPersonFocus||'*';ui.tab='house';render();});
+}
 const index=globalThis.AXRAN_MAP_INDEX||{};
 let mappedRealm=null,focusMapAfterRender=false;
 function locateRealm(id){
@@ -641,7 +680,31 @@ function attachMap(){
  document.querySelectorAll('#main [data-goto]').forEach(b=>{b.onclick=()=>select(b.dataset.goto,true)});
  if(mappedRealm){select(mappedRealm,focusMapAfterRender);focusMapAfterRender=false;}
 }
+function reconcileRealmCards(){
+ const w=S.world;
+ for(const card of document.querySelectorAll('.realm[data-rid]')){
+  const c=BY_ID[card.dataset.rid],a=w.actors[c?.id];if(!c||!a)continue;
+  const owner=W.ownerId(w,c.id),occupied=owner&&owner!==c.id,own=c.id===currentHome();
+  const title=occupied?'Controlled by '+desc(owner):a.active?(own?S.ruler.name:a.ruler?.name||'No sovereign recorded'):'No sovereign recorded';
+  const line=card.querySelector(':scope > summary .note');
+  if(line)line.textContent=[title,c.capital&&!/^(none|n\/?a|tbd)$/i.test(c.capital)?c.capital:null,c.group==='Neighbouring states outside Axran'?'Outside Axran':null].filter(Boolean).join(' · ');
+  const body=card.querySelector(':scope > .body'),kv=body?.querySelector(':scope > .kv');
+  if(!body)continue;
+  if(kv){const vals=[...kv.children];for(let i=0;i<vals.length;i+=2){const k=vals[i],v=vals[i+1];if(!v)continue;if(k.textContent==='Ruler'){k.textContent=occupied?'Territorial control':'Ruler';v.textContent=title;}else if(/^(tbd|tba|n\/?a|\?+)$/i.test(v.textContent.trim()))v.textContent='Not recorded';}}
+  for(const h of [...body.querySelectorAll(':scope > h3')]){
+   const p=h.nextElementSibling,heading=h.textContent.trim();if(!p||p.tagName!=='P')continue;
+   if(/^(tbd|tba|unknown|n\/?a|\?+)$/i.test(p.textContent.trim())){h.remove();p.remove();continue;}
+   if(heading==='Succession'&&G){p.textContent=G.ruleText(c);continue;}
+   if(heading==='Lore'||heading==='History'||heading==='Culture and orders'||heading==='Orders'||heading==='Houses'){
+    if(c.id.startsWith('xavik'))p.textContent=p.textContent.replace(/Custom for high ranking hunting squad to lightly hit a newcomer to see if they are indeed, an aberration\)/,'A senior hunting squad traditionally gives newcomers a light tap to check whether they are aberrations.');
+    if(p.textContent.length<300)continue;
+    const detail=document.createElement('details');detail.className='ax-lore-detail';const summary=document.createElement('summary');summary.textContent=heading==='Lore'?'Read the realm’s account':heading==='History'?'Read the history':heading;detail.append(summary);h.replaceWith(detail);detail.append(p);
+   }
+  }
+ }
+}
 function attachRealmLocate(){
+ reconcileRealmCards();
  document.querySelectorAll('[data-ax-map-locate]').forEach(b=>b.onclick=()=>locateRealm(b.dataset.axMapLocate));
 }
 globalThis.axranMapDebug={locate:locateRealm,index};
@@ -668,6 +731,7 @@ render=function(){
   m.insertAdjacentHTML('afterbegin','<section class="card banner"><h2>Disputed regnal name</h2><p>Tarwell’s unrest is '+S.world.actors[currentHome()].unrest+'. You may still adopt the traditional name.</p><button id="restore-regnal">Assume the name Tarkalar Tarkalarson</button></section>');
   document.getElementById('restore-regnal').onclick=()=>{if(!canAct())return;W.applyRegnalName(S.world,currentHome(),true,BY_ID,S.turn);S.ruler.birthName=S.ruler.name;S.ruler.name='Tarkalar Tarkalarson';S.reigns[S.reigns.length-1].name=S.ruler.name;S.orders.forEach(o=>o.favour=clamp(o.favour+3));spend();save();render()};
  }
+ bindPeople();
  const b=document.createElement('button');b.textContent='World Affairs';b.className=ui.tab==='world'?'on':'';b.onclick=()=>{ui.tab='world';render();window.scrollTo({top:0})};
  if(tabs&&!tabs.querySelector('[data-world-tab]')){b.dataset.worldTab='1';const menu=tabs.querySelector('.menu10btn');if(menu)tabs.insertBefore(b,menu);else tabs.appendChild(b);}
 };

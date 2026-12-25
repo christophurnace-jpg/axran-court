@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const short=new Map([
- ['World affairs','Overview'],['Unruled lands','Unruled lands'],['The Grand Stalemate','Stalemate'],['Chammadros’s hoard','Hoard'],['Mercenary companies','Mercenaries'],['Land, claims and campaigns','Wars & lands'],['Forces & command','Forces'],
+ ['People and their histories','People'],['The ruling house','Family'],['World affairs','Overview'],['Unruled lands','Unruled lands'],['The Grand Stalemate','Stalemate'],['Chammadros’s hoard','Hoard'],['Mercenary companies','Mercenaries'],['Land, claims and campaigns','Wars & lands'],['Forces & command','Forces'],
  ['Realm development','Holdings'],['Faith & culture','Faith & culture'],['Activities & travel','Travel'],
  ['Intrigue & leverage','Intrigue'],['Dynastic ambitions','Dynasty'],['Your realm’s political character','Realm'],
  ['Dispatches from abroad','Dispatches'],['Known courts','Known courts'],['Lifestyle & condition','Lifestyle'],
@@ -13,9 +13,9 @@ const short=new Map([
 const sectionMemory={};
 function makeJump(container,anchor,classname){
  if(!container||!anchor||anchor.querySelector?.('.'+classname))return;
- const sections=[...container.children].filter(e=>e.matches('section.card')&&e.querySelector('h2')&&!e.classList.contains('banner'));
+ const sections=[...container.children].filter(e=>e.matches('section.card')&&e.querySelector('h2')&&!e.classList.contains('banner')&&!e.classList.contains('event'));
  if(sections.length<2)return;
- const mode=classname==='cc-jump-nav'?'company':'world',key=mode+':'+(mode==='company'?(S.company?.mode||''):(S.home||KUL));
+ const mode=classname==='cc-jump-nav'?'company':ui.tab,key=mode+':'+(mode==='company'?(S.company?.mode||''):(S.home||KUL));
  const nav=document.createElement('nav');nav.className=classname+' ax-section-tabs';nav.setAttribute('aria-label','Page sections');nav.setAttribute('role','tablist');
  const entries=sections.map((section,i)=>{
  const heading=section.querySelector('h2'),title=heading.textContent.trim();
@@ -25,7 +25,7 @@ function makeJump(container,anchor,classname){
  button.textContent=label;button.title=title;button.setAttribute('role','tab');button.setAttribute('aria-controls',section.id);button.id='ax-tab-'+id;section.setAttribute('aria-labelledby',button.id);
  nav.append(button);return {section,button,label};
  });
- const preferred=sectionMemory[key],active=entries.find(e=>e.label===preferred)||entries[0];
+ const focus=mode==='house'&&globalThis.axPeopleFocus;const preferred=focus?'People':sectionMemory[key],active=entries.find(e=>e.label===preferred)||entries[0];
  function activate(entry,scroll=false){
  for(const row of entries){const selected=row===entry;row.section.hidden=!selected;row.button.classList.toggle('ax-section-active',selected);row.button.setAttribute('aria-selected',String(selected));}
  sectionMemory[key]=entry.label;
@@ -36,6 +36,7 @@ function makeJump(container,anchor,classname){
  anchor.insertBefore(nav,container===anchor?container.firstChild:container);
  container.classList.add('ax-tabbed-content');
  activate(active);
+ if(focus){const record=[...container.querySelectorAll('[data-ax-person-id]')].find(x=>x.dataset.axPersonId===focus);if(record){record.open=true;record.scrollIntoView({block:'center',behavior:'instant'});}else nav.scrollIntoView({block:'nearest',behavior:'instant'});globalThis.axPeopleFocus=null;}
 }
 const navTitles={court:['Court','Season decisions and immediate affairs'],council:['Council','Council, rulers and succession'],house:['House','Family, heirs and relationships'],roads:['Roads','Roads, security and disputes'],intrigue:['Intrigue','Court politics and schemes'],diplomacy:['Diplomacy','Relations, offers and agreements'],realms:['Realms','Explore other countries'],map:['Map','Political geography'],chronicle:['Chronicle','History and saved record']};
 function decorateTabs(){
@@ -73,7 +74,7 @@ function guideCourt(main){
 }
 function ledgerCouncil(main){
  if(!main||main.querySelector('.ax-ledger-grid'))return;
- const cards=[...main.children].filter(e=>e.matches('section.card')&&!e.classList.contains('event')&&!e.classList.contains('banner'));
+ const cards=[...main.children].filter(e=>e.matches('section.card')&&!e.classList.contains('event')&&!e.classList.contains('banner')&&!e.classList.contains('event'));
  if(cards.length<2)return;
  const grid=document.createElement('div');grid.className='ax-ledger-grid';
  const cols=[0,1,2].map(()=>{const c=document.createElement('div');c.className='ax-ledger-column';grid.append(c);return c;});
@@ -85,6 +86,7 @@ function ledgerCouncil(main){
  const goto=tab=>{ui.tab=tab;render();window.scrollTo({top:0});};
  add('Hold court',()=>doAct('holdCouncil'),!canAct()||S.over);
  add('Review household',()=>goto('house'),false,true);
+ add('People & histories',()=>{globalThis.axPeopleFocus='*';goto('house')},false,true);
  add('Review realm affairs',()=>goto('world'),false,true);
  add(S.event?'Read the decision':S.election?'Review succession':'End season',()=>{ui.tab='court';if(S.event||S.election){render();window.scrollTo({top:0});}else doAct('endSeason');},!!S.over);
  cols[2].append(quick);
@@ -123,6 +125,35 @@ function ledgerCouncil(main){
  }
  
 }
+const chronicleState={};
+function organizeChronicle(main){
+ const log=main?.querySelector('#log');if(!log)return;
+ const key=S.home||KUL,st=chronicleState[key]||(chronicleState[key]={mode:'story',query:'',page:0});
+ const section=log.closest('section'),title=section.querySelector('h2');
+ const controls=document.createElement('div');controls.className='ax-chronicle-tools';const modes=document.createElement('div');modes.className='ax-chronicle-modes';modes.setAttribute('aria-label','Chronicle filters');
+ const search=document.createElement('input');search.type='search';search.placeholder='Search the chronicle';search.setAttribute('aria-label','Search the chronicle');search.value=st.query;
+ const nav=document.createElement('div');nav.className='ax-chronicle-pages';
+ const names={story:'Notable events',decisions:'Decisions',economy:'Treasury',all:'All records'};
+ const routine=m=>/^(The realm.s forces and court cost|A new season begins\. Taxes|Realm size and developed holdings adjusted|Taxes brought in)/i.test(m);
+ const economy=m=>/\b(gold|treasury|taxes|upkeep|arrears|trade revenue|maintenance|income)\b/i.test(m);
+ const dateFrom=t=>SEASONS[((t-1)%4+4)%4]+', Year '+(Math.floor((t-1)/4)+1);
+ function draw(){
+  let rows=st.mode==='decisions'?(S.world?.eventMemory||[]).slice().reverse().map(x=>({t:dateFrom(x.turn),m:x.title,choice:x.choice})):S.log.slice();
+  if(st.mode==='story')rows=rows.filter(x=>!routine(x.m));if(st.mode==='economy')rows=rows.filter(x=>economy(x.m));
+  const q=st.query.trim().toLowerCase();if(q)rows=rows.filter(x=>[x.t,x.m,x.choice].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const groups=[];for(const x of rows){let g=groups.at(-1);if(!g||g.t!==x.t){g={t:x.t,rows:[]};groups.push(g)}g.rows.push(x);}
+  const pageSize=6,pages=Math.max(1,Math.ceil(groups.length/pageSize));st.page=Math.min(st.page,pages-1);log.textContent='';
+  for(const g of groups.slice(st.page*pageSize,(st.page+1)*pageSize)){const a=document.createElement('article');a.className='ax-chronicle-season';const h=document.createElement('h3');h.textContent=g.t;a.append(h);const ul=document.createElement('ul');for(const x of g.rows){const li=document.createElement('li');if(x.choice){const b=document.createElement('b');b.textContent=x.m;const p=document.createElement('div');p.textContent=x.choice;li.append(b,p);}else li.textContent=x.m;ul.append(li)}a.append(ul);log.append(a);}
+  if(!groups.length){const p=document.createElement('p');p.className='note';p.textContent='No matching records.';log.append(p);}
+  nav.textContent='';const b=(label,fn,disabled)=>{const x=document.createElement('button');x.className='small secondary';x.type='button';x.textContent=label;x.disabled=disabled;x.onclick=fn;nav.append(x)};
+  b('Newer',()=>{st.page--;draw()},st.page===0);const p=document.createElement('span');p.textContent='Page '+(st.page+1)+' of '+pages+' · '+rows.length+' records';nav.append(p);b('Older',()=>{st.page++;draw()},st.page>=pages-1);
+  for(const b of modes.children){b.classList.toggle('ax-section-active',b.dataset.mode===st.mode);b.setAttribute('aria-pressed',String(b.dataset.mode===st.mode));}
+ }
+ for(const [k,label] of Object.entries(names)){const b=document.createElement('button');b.type='button';b.className='small secondary';b.textContent=label;b.dataset.mode=k;b.onclick=()=>{st.mode=k;st.page=0;draw()};modes.append(b)}
+ search.oninput=()=>{st.query=search.value;st.page=0;draw()};controls.append(modes,search);title.after(controls);log.after(nav);draw();
+ const old=[...main.querySelectorAll(':scope > section.card')].find(e=>e.querySelector('h2')?.textContent==='Game options');
+ if(old){old.querySelector('h2').textContent='Save and load';const p=old.querySelector('p.note');if(p)p.textContent='Your current reign saves automatically. Use Game menu to archive, download, import or begin another reign.';for(const e of [...old.children].filter(e=>e.tagName!=='H2'&&e!==p))e.remove();const b=document.createElement('button');b.type='button';b.textContent='Open game menu';b.onclick=()=>document.querySelector('.menu10btn')?.click();old.append(b);}
+}
 const previous=render;render=function(){
  const result=previous.apply(this,arguments);
  if(typeof S==='undefined'||!S)return result;
@@ -133,8 +164,9 @@ const previous=render;render=function(){
  decorateTabs();
  document.getElementById('main')?.classList.remove('ax-tabbed-content');
  if(typeof ui!=='undefined'&&ui.tab==='court')guideCourt(document.getElementById('main'));
+ if(typeof ui!=='undefined'&&ui.tab==='chronicle')organizeChronicle(document.getElementById('main'));
  if(typeof ui!=='undefined'&&ui.tab==='council')ledgerCouncil(document.getElementById('main'));
- if(typeof ui!=='undefined'&&ui.tab==='world'){
+ if(typeof ui!=='undefined'&&['world','house','intrigue'].includes(ui.tab)){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
  }

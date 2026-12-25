@@ -177,3 +177,22 @@ main section.card>h2::before,main section.card>h2::after,.cc-content section.car
 .ax-event-tie{display:block;margin-top:3px;color:#5b482b;font-size:11px}
 @media(max-width:480px){.ax-event-cast-person{gap:5px}.ax-event-person-portrait{width:34px;height:40px;flex-basis:34px}.ax-event-cast-person b{font-size:12px}.ax-event-cast-person span,.ax-event-cast-person small{font-size:10px}}
 .ax-event-cast{clear:both}
+
+.ax-event-cast-person{color:#33281e;text-align:left;background:transparent;border:1px solid transparent;box-shadow:none;padding:2px;cursor:pointer;line-height:1.18;width:100%}
+.ax-event-cast-person:hover,.ax-event-cast-person:focus-visible{background:#f8edd3;border-color:#bfa15f;color:#33281e}
+.ax-people-search{display:flex;align-items:center;gap:8px;margin:8px 0 12px}.ax-people-search input{flex:1;min-width:80px}
+.ax-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.ax-person-record{margin:0;min-width:0;border:1px solid #c5a967;background:#f7edd5}
+.ax-person-record[hidden],.ax-people-empty[hidden]{display:none!important}
+.ax-person-record summary{display:flex;align-items:center;gap:9px;padding:7px;cursor:pointer}
+.ax-person-record summary div{min-width:0;overflow-wrap:anywhere}.ax-person-record b,.ax-person-record small,.ax-person-record summary span{display:block}
+.ax-person-record small{color:#4b402e;font-size:11px}.ax-person-record summary span{font-size:11px;color:#7a293a}
+.ax-people-portrait{width:56px;height:66px;flex:0 0 56px;object-fit:cover;object-position:center 25%;border:1px solid #bfa15f;background:#23304e;color:#f6e5b9}
+.ax-person-record .body{padding:8px}.ax-person-link{margin:2px}.ax-former-records{margin:10px 0}
+@media(max-width:700px){.ax-people-grid{grid-template-columns:1fr}.ax-people-portrait{width:48px;height:58px;flex-basis:48px}}
+.ax-people-grid{grid-auto-flow:dense}.ax-person-record[open]{grid-column:1/-1}
+
+.rb-titleband .rb-copy small{color:inherit!important;opacity:.98}
+.ax-chronicle-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.ax-chronicle-modes{display:flex;gap:5px;flex-wrap:wrap}.ax-chronicle-tools input{flex:1;min-width:160px}
+.ax-chronicle-season{margin:8px 0;padding:4px 10px 6px;border-left:2px solid #bda062;background:#eee1bf}.ax-chronicle-season h3{font-size:.86rem;color:#752a34;margin:1px 0 4px}.ax-chronicle-season ul{margin:2px 0;padding-left:20px}.ax-chronicle-season li{padding:3px 0}.ax-chronicle-season li+li{border-top:1px solid #d6c5a2}
+.ax-chronicle-pages{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:7px 0 0;font-size:.82rem}
