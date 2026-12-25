@@ -248,6 +248,17 @@ function organizeSocieties(main){
  const draw=()=>{const q=search.value.trim().toLowerCase(),matches=rows.filter(x=>x.textContent.toLowerCase().includes(q)),max=Math.max(0,Math.ceil(matches.length/8)-1);page=Math.min(max,page);for(const x of rows)x.hidden=!matches.slice(page*8,page*8+8).includes(x);prev.disabled=page===0;next.disabled=page===max;count.textContent=matches.length?'Page '+(page+1)+' of '+(max+1)+' · '+matches.length+' institutions':'No matching public institutions.'};
  search.oninput=()=>{page=0;draw()};prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};draw();
 }
+function explainWorldPanels(main){
+ if(ui.tab!=='world'||!main)return;
+ const nav=(tab)=>{ui.tab=tab;render();window.scrollTo({top:0})};
+ const card=(title)=>[...main.querySelectorAll('section.card')].find(e=>e.querySelector('h2')?.textContent.trim()===title);
+ const help=(title,desc,links,condition=()=>true)=>{const c=card(title);if(!c||!condition(c.textContent))return;const p=document.createElement('p');p.className='note';p.textContent=desc;const row=document.createElement('div');row.className='btnrow';for(const [label,fn] of links){const b=document.createElement('button');b.type='button';b.className='small secondary';b.textContent=label;b.onclick=fn;row.append(b);}c.append(p,row);};
+ help('World affairs','Other rulers make their own choices at the end of each season. Review your location and neighbours, or approach a foreign court.',[['Locate my realm',()=>globalThis.axranMapDebug.locate(S.home)],['Open diplomacy',()=>nav('diplomacy')]]);
+ help('Government & succession','Review council confidence and family prospects before changing political arrangements.',[['Review council',()=>nav('council')],['Review ruling house',()=>nav('house')]]);
+ help('Known courts','Send an envoy to establish contact with an unfamiliar court. A known court can become a trading partner, rival or ally.',[['Open diplomacy',()=>nav('diplomacy')],['Explore the map',()=>nav('map')]],t=>/No foreign court is known yet/.test(t));
+ help('Dispatches from abroad','When you end this season, foreign courts act and their recorded decisions appear here.',[['Return to your court',()=>nav('court')]],t=>/not completed their first season/.test(t));
+ help('Wonders, relics & bloodlines','Build friendly relations to learn about distant mysteries. Not every reign will encounter a relic or unusual bloodline.',[['Open diplomacy',()=>nav('diplomacy')]],t=>/No leads at present/.test(t));
+}
 function collapsibleInformation(main){
  if(!main||!['court','council','house','roads','intrigue','diplomacy','world','chronicle'].includes(ui.tab))return;
  ui.collapsedSections=ui.collapsedSections||{};const home=S.home||KUL;
@@ -276,7 +287,7 @@ const previous=render;render=function(){
  if(typeof ui!=='undefined'&&['world','house','intrigue'].includes(ui.tab)){
  const main=document.getElementById('main');if(main)makeJump(main,main,'ax-jump-nav');
  }
- explainRoadActions(document.getElementById('main'));organizeSocieties(document.getElementById('main'));
+ explainRoadActions(document.getElementById('main'));explainWorldPanels(document.getElementById('main'));organizeSocieties(document.getElementById('main'));
  collapsibleInformation(document.getElementById('main'));
  }
  return result;
