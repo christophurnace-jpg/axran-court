@@ -253,11 +253,11 @@ const THEMES=Object.freeze({
   "subterranean": {
     "fallback": "kren-the-gnawed-mountains",
     "art": [
-      "manuscript-council",
-      "manuscript-house",
-      "scene-roads",
-      "scene-intrigue",
-      "manuscript-court",
+      "family-subterranean-council",
+      "family-subterranean-house",
+      "family-subterranean-roads",
+      "family-subterranean-intrigue",
+      "family-subterranean-diplomacy",
       "manuscript-faith"
     ],
     "shade": "cavern"
@@ -265,11 +265,11 @@ const THEMES=Object.freeze({
   "desert": {
     "fallback": "suvine",
     "art": [
-      "scene-council",
-      "scene-house",
-      "scene-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-desert-council",
+      "family-desert-house",
+      "family-desert-roads",
+      "family-desert-intrigue",
+      "family-desert-diplomacy",
       "scene-faith"
     ],
     "shade": "sand"
@@ -277,11 +277,11 @@ const THEMES=Object.freeze({
   "volcanic": {
     "fallback": "cindervale-the-burning-testament",
     "art": [
-      "manuscript-council",
-      "scene-house",
-      "manuscript-roads",
-      "scene-intrigue",
-      "manuscript-court",
+      "family-volcanic-council",
+      "family-volcanic-house",
+      "family-volcanic-roads",
+      "family-volcanic-intrigue",
+      "family-volcanic-diplomacy",
       "manuscript-faith"
     ],
     "shade": "ember"
