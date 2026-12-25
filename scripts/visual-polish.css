@@ -1,0 +1,53 @@
+/* Visual refinement — preserves artwork, map geometry, all game interactions. */
+.axran-realm-banner{
+  grid-template-rows:minmax(0,1fr) auto;
+  height:clamp(155px,15.7vw,230px);
+}
+.axran-realm-banner .rb-titleband{
+  position:relative;left:auto;right:auto;bottom:auto;grid-column:1/-1;
+  min-width:0;
+}
+.axran-realm-banner .rb-setting,.axran-realm-banner .rb-scene{
+  grid-row:1;min-height:0;
+}
+.axran-realm-banner.rb-direct .rb-scene{background-position:center 24%;}
+.axran-realm-banner:not(.rb-direct) .rb-scene{background-position:center 47%;}
+.axran-realm-banner .rb-titleband{z-index:4;}
+/* Restrain vertical image growth: use existing picture's actual subject focal point. */
+.event .eventart{background-position:center 25%;}
+.event.named-event .eventart{background-position:center 30%;}
+/* Fewer cramped columns give the original illustrations breathing room without adding pages. */
+.ax-mount-stock{grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:.55rem;}
+.ax-mount-card{gap:.75rem;padding:.45rem;}
+.ax-mount-card img{width:94px;height:94px;background:#f0e0bd;}
+.ax-mount-card b{display:block;line-height:1.19;}
+.ax-mount-card small{margin-top:.18rem;line-height:1.28;}
+.ax-equipment-thumb{background:#f0e0bd;}
+.ax-catalogue-nav span{white-space:nowrap;text-align:center;}
+/* One mobile search row, one symmetrical pagination row; no controls added or hidden. */
+@media(max-width:620px){
+  .axran-realm-banner{height:clamp(146px,39.5vw,180px);}
+  .axran-realm-banner .rb-titleband{padding:4px 6px;gap:5px;}
+  .axran-realm-banner .rb-copy strong{font-size:.8rem;}
+  .axran-realm-banner .rb-copy small{font-size:.72rem;}
+  .event .eventart,.event.named-event .eventart{background-position:center 40%;}
+  .event .evbody h2{font-size:1.28rem!important;letter-spacing:.035em!important;line-height:1.14!important;padding:5px 4px!important;}
+  .event .evbody{padding:8px 10px 10px;}
+  .ax-mount-stock{grid-template-columns:1fr;}
+  .ax-mount-card img{width:78px;height:78px;}
+  .ax-mount-card{gap:.65rem;padding:.4rem;}
+  .ax-catalogue-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;}
+  .ax-catalogue-nav input{grid-column:1/-1;width:100%;box-sizing:border-box;}
+  .ax-catalogue-nav span{font-size:.8rem;white-space:normal;}
+  .ax-catalogue-nav button{min-width:64px;}
+}
+@media(max-width:350px){
+  .ax-mount-card img{width:68px;height:68px;}
+  .ax-mount-card{gap:.5rem;}
+}
+
+
+/* Focal correction for the exceptional large-dragon composition; preserve the actual face. */
+.axran-realm-banner.rb-direct .rb-scene[style*="chamma-council"]{background-position:center 46%;}
+/* Legacy dark-brown html backdrop must not show beneath short ledger pages. */
+html{background-color:var(--ledger-dark,#18203b);}
