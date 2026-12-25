@@ -11,39 +11,54 @@ function deterministic(seed){let t=seed>>>0;return()=>{t=(t+0x6D2B79F5)>>>0;let 
 function syllables(word){const w=clean(word).replace(/['’\-]/g,'');if(!w)return [];const out=[];let i=0;while(i<w.length){let onset='',vow='',cons='';while(i<w.length&&!vowels.includes(w[i]))onset+=w[i++];while(i<w.length&&vowels.includes(w[i]))vow+=w[i++];let j=i;while(j<w.length&&!vowels.includes(w[j]))cons+=w[j++];let cur=onset+vow;if(j>=w.length){cur+=cons;i=j}else if(cons.length>1){cur+=cons.slice(0,-1);i+=cons.length-1}if(cur)out.push(cur);}return out}
 const repeat=s=>/(.{2,5})\1/i.test(s);
 const valid=(s,src)=>s.length>=4&&s.length<=12&&/[aeiouyàáâäèéêëìíîïòóôöùúûü]/i.test(s)&&!repeat(s)&&!/(.)\1\1/i.test(s)&&!src.includes(s)&&!/[^aeiouyàáâäèéêëìíîïòóôöùúûü'’\-]{5,}/i.test(s);
+/* Local sound systems: recombine phonemes as well as whole syllables.
+   Existing and source-named people remain unchanged. */
+const nameNoise=new Set(('rank lord lords murder headmistress headmaster fabricator archguardian guardian archpriest archpriestess archdean archwarden archcountess archdruid margrave landgrave baroness roostmaster paylord horselord councillor officer chiefs metallic masters keymaster clanhold midnight sea territories map government established group shapeshifters ally together members typically generally eldest serve sorcerer reformed lodge wild free holds league thorns reach deathless sage time fleeting court darkness british scattered pioneer bands ruler industry road bread house houses city grove circle captain storm storms blood blades law conquest temple imperial tyrant arch sword sanguine gentle dusk sky gold blade rank ranks last lordship duchy stars portal republic nation of in not was are but the and for xxxvi xxxxxiiv').split(/\s+/));
+const localSeeds={
+ 'oprana-nation-under-songs':['Vefcaster','Chilwell','Ylotfast','Indence','Ekawood','Aresburg','Inmore','Aslard','Braka','Hoxmouth','Madicri','Elric','Ansel','Marret','Brannoc','Cerys','Esmere','Harlon','Corwin','Adeline','Aldren','Veyra','Winric','Branna','Osren','Roderic','Rella','Cedrin','Emmet','Hester','Anwen'],
+ 'the-vault-of-ea':['Ea','Aion','Elar','Avel','Ione'],
+ 'the-ugsr':['Gobbo','Grib','Brog','Gub','Zok'],
+ 'the-kingdom-of-skarr-shee':['Skarr','Shee','Gribbit','Debibbet'],
+ 'sabrans-end':['Sabran','Sabral','Aelia','Palama'],
+ 'the-tower-of-arghast':['Arghast','Ardan','Gareth','Asher'],
+ 'rahad-rohad':['Rahad','Rohad','Sabran','Riel']
+};
 function countryName(id,sources,rnd){
- const original=(sources||[]).map(clean).filter(Boolean),src=original.filter(s=>!omitted.has(s));
- if(!src.length)src.push(...(String(id||'axran').split('-').map(clean).filter(s=>s&&!omitted.has(s)).slice(0,2)));
- if(!src.length)src.push('axran');
- const all=[...new Set(src.flatMap(syllables).filter(s=>/[aeiouyàáâäèéêëìíîïòóôöùúûü]/i.test(s)))];
- const pick=a=>a[Math.floor(rnd()*a.length)];
- const starts=all.filter(s=>!vowels.includes(s[0])),tokens=all.length?all:['ax','ran'];
- const roots=starts.length?starts:tokens;
- const tails=[...new Set(src.flatMap(s=>[s.slice(-2),syllables(s).at(-1)]).filter(x=>x&&/[aeiouyàáâäèéêëìíîïòóôöùúûü]/i.test(x)))];
- const originalVowels=[...new Set(src.join('').split('').filter(x=>vowels.includes(x)))];
- const syllableEnds=[...new Set(src.join('').split('').filter(x=>/[a-z]/.test(x)&&!vowels.includes(x)))].slice(0,9);
- const variants=[...new Set((originalVowels.length?originalVowels:['a','e']).flatMap(v=>[v,...(syllableEnds.length?syllableEnds:['n','r','l']).map(c=>v+c)]))];
- for(let tries=0;tries<28;tries++){
-  let n=rnd()<.43?2:(rnd()<.83?3:4);const first=pick(roots),parts=[first];
-  while(parts.length<n){const candidates=tokens.filter(t=>!parts.includes(t));if(!candidates.length)break;parts.push(pick(candidates))}
-  let name=parts.join('');
-  if(parts.length<n||rnd()<.28){const tail=tails.filter(t=>!parts.includes(t)&&!name.endsWith(t));if(tail.length)name+=pick(tail)}
-  if(rnd()<.38){const end=pick(variants);const derived=name.replace(/[aeiouy]$/,'')+end;if(valid(derived,original))return cap(derived);}
-  if(valid(name,original))return cap(name);
+ const original=(sources||[]).map(clean).filter(Boolean);
+ const grounded=id==='oprana-nation-under-songs'?['Alwin','Ansel','Aldren','Ardel','Brannoc','Branna','Beric','Cerys','Cedrin','Corwin','Darian','Edren','Elric','Esmere','Everin','Fenna','Garran','Harlon','Hester','Idren','Isolde','Jorren','Laris','Liora','Madel','Marret','Neric','Norwyn','Osren','Rella','Roderic','Selwin','Tavin','Veyra','Wenna','Winric','Ysolde']:null;
+ if(grounded&&rnd()<.40)return grounded[Math.floor(rnd()*grounded.length)];
+ const source=[...new Set([...original,...(localSeeds[id]||[]).map(clean)])];
+ let src=source.filter(s=>!omitted.has(s)&&!nameNoise.has(s)&&s.length>=2&&!/^[ivxlcdm]{3,}$/.test(s)&&!/^(?:head|arch)(?:master|warden|dean|priest|wizard|countess|druid)$/.test(s));
+ if(!src.length)src=String(id||'axran').split('-').map(clean).filter(s=>s.length>=2&&!omitted.has(s)&&!nameNoise.has(s)).slice(0,2);
+ if(!src.length)src=['axran'];
+ const simple=src.filter(s=>!/(?:heart|tooth|blade|gander|foot|flame|bloom|breath|guard|leaf|vein|brow|hollow|dream|striker|strong|scars|spring|sworn|hands|sword|wood|blood|light|hold|claw|fang|shield|worth)$/.test(s));
+ if(simple.length)src=simple;
+ const chunks=[...new Set(src.flatMap(syllables).filter(s=>[...s].some(c=>vowels.includes(c))))];
+ const phonemes=chunks.map(s=>{let i=0,j;while(i<s.length&&!vowels.includes(s[i]))i++;j=i;while(j<s.length&&vowels.includes(s[j]))j++;return {o:s.slice(0,i),v:s.slice(i,j),c:s.slice(j)}});
+ const uniq=a=>[...new Set(a.filter(Boolean))],pick=a=>a[Math.min(a.length-1,Math.floor(rnd()*a.length))];
+ const originalV=uniq(phonemes.flatMap(x=>[x.v.length<=2?x.v:x.v.slice(0,2),...x.v]));const vv=uniq([...originalV,...(originalV.length<3?['a','e','i']:[])]);
+ const originalO=uniq(phonemes.map(x=>x.o));const consonants=uniq(src.join('').split('').filter(x=>/[a-z]/.test(x)&&!vowels.includes(x)));
+ const onsets=uniq([...originalO,...consonants,...(originalO.length<4?['r','l','n','m','v','d']:[])]);
+ const codas=uniq(phonemes.map(x=>x.c).filter(x=>x.length<=2));const soft=uniq([...codas,...consonants.filter(c=>/[rlmnstdk]/.test(c)), 'n','r','l','s']);
+ const vowel=()=>pick(rnd()<.82&&originalV.length?originalV:vv.length?vv:['a','e','i']);
+ const onset=()=>pick(rnd()<.57&&originalO.length?originalO:onsets.length?onsets:['r','l','n','m']);
+ const foreign=original.concat(src);
+ for(let tries=0;tries<50;tries++){
+  const n=rnd()<.70?2:3,parts=[];
+  for(let i=0;i<n;i++){
+   let o=(i===0&&rnd()<.14)?'':onset(),v=vowel(),c=(i===n-1&&rnd()<.52)?pick(soft):'';
+   if(i<n-1&&rnd()<.16&&codas.some(x=>/^[rlnm]$/.test(x)))c=pick(codas.filter(x=>/^[rlnm]$/.test(x)));
+   if(i===0&&rnd()<.30&&phonemes.length){const p=pick(phonemes);o=p.o;v=(p.v||v).slice(0,2);}
+   if(i===n-1&&rnd()<.22&&phonemes.length){const p=pick(phonemes.filter(x=>x.c.length<=1).length?phonemes.filter(x=>x.c.length<=1):phonemes);v=(p.v||v).slice(0,2);c=p.c.length<=1?p.c:c;}
+   parts.push(o+v+c);
+  }
+  let name=parts.join('').replace(/(.)\1\1+/g,'$1$1');
+  if(name.length>=4&&name.length<=10&&valid(name,foreign)&&!/(?:fuck|shit|cunt|piss|whore|bitch|rape)/i.test(name)&&!/[^aeiouyàáâäèéêëìíîïòóôöùúûü]{4,}/i.test(name)&&!/[aeiouy]{3,}/i.test(name)&&!/(.)\1{2,}/i.test(name))return cap(name);
  }
- // Tiny source vocabularies: preserve the local root, use same-language vowels
- // with short non-repeated endings instead of mechanically repeating a syllable.
- const v=originalVowels.length?originalVowels:['a','e','i','o'];
- const ending=[...new Set(v.flatMap(x=>[x+'n',x+'r',x+'s',x+'l',x+'m',x+'th']))];
- const rootset=[...new Set([...src,...tokens])];
- const first=pick(rootset),offset=Math.floor(rnd()*ending.length);
- for(let j=0;j<ending.length;j++){const name=first.replace(/[^a-zà-ÿ]/g,'').slice(0,8)+ending[(offset+j)%ending.length];if(valid(name,original))return cap(name);}
- for(const base of rootset)for(const e of ending){const name=e+base.slice(0,8);if(valid(name,original))return cap(name);}
- // Last-resort source-derived variant only; no syllable repetition or generic Human style.
- const fallback=clean(String(id||'axran').split('-')[0]).slice(0,6);
- for(const e of ['en','ar','is','on','el','ia'])if(valid(fallback+e,original))return cap(fallback+e);
+ const first=onsets[0]||'r',v=vv[0]||'a';for(const e of ['ren','lin','mar','ven','dar','nis','ria','lor','sen','var']){const n=first+v+e;if(valid(n,foreign))return cap(n);}
  return cap('ax'+pick(['eren','ari','alon','orin','elir','imar']));
 }
+
 const profiles={
  'nodivia-the-moon-dukedom':{heritage:'Werebat',basis:'Source explicitly identifies Duke Horgus Sunheart as a werebat. Base ancestry and simulated lifespan stay unchanged.'},
  'new-aluzare-the-elemental-revolution':{ancestry:'Ifrit',age:120,basis:'Game portrait interpretation: fire planetouched; prior simulated age retained. Source names Galad but not exact ancestry or age.'},

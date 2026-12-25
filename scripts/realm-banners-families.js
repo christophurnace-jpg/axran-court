@@ -193,11 +193,11 @@ const THEMES=Object.freeze({
   "woodland": {
     "fallback": "grove-of-the-first-circle",
     "art": [
-      "manuscript-council",
-      "scene-house",
-      "manuscript-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-woodland-council",
+      "family-woodland-house",
+      "family-woodland-roads",
+      "family-woodland-intrigue",
+      "family-woodland-diplomacy",
       "scene-faith"
     ],
     "shade": "green"
@@ -217,11 +217,11 @@ const THEMES=Object.freeze({
   "maritime": {
     "fallback": "veth-territories-the-twilight-fleet",
     "art": [
-      "scene-council",
-      "manuscript-house",
-      "scene-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-maritime-council",
+      "family-maritime-house",
+      "family-maritime-roads",
+      "family-maritime-intrigue",
+      "family-maritime-diplomacy",
       "manuscript-faith"
     ],
     "shade": "sea"
@@ -229,11 +229,11 @@ const THEMES=Object.freeze({
   "mountain": {
     "fallback": "ladurwa-the-crown-of-goats",
     "art": [
-      "manuscript-council",
-      "scene-house",
-      "scene-roads",
-      "scene-intrigue",
-      "manuscript-court",
+      "family-mountain-council",
+      "family-mountain-house",
+      "family-mountain-roads",
+      "family-mountain-intrigue",
+      "family-mountain-diplomacy",
       "scene-faith"
     ],
     "shade": "stone"
@@ -241,11 +241,11 @@ const THEMES=Object.freeze({
   "aerial": {
     "fallback": "hygriva-the-sky-sanctuary",
     "art": [
-      "manuscript-magical-oddity",
-      "scene-house",
-      "scene-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-aerial-council",
+      "family-aerial-house",
+      "family-aerial-roads",
+      "family-aerial-intrigue",
+      "family-aerial-diplomacy",
       "manuscript-faith"
     ],
     "shade": "sky"
@@ -289,11 +289,11 @@ const THEMES=Object.freeze({
   "sacred": {
     "fallback": "general",
     "art": [
-      "manuscript-council",
-      "scene-house",
-      "scene-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-sacred-council",
+      "family-sacred-house",
+      "family-sacred-roads",
+      "family-sacred-intrigue",
+      "family-sacred-diplomacy",
       "manuscript-faith"
     ],
     "shade": "gold"
@@ -301,11 +301,11 @@ const THEMES=Object.freeze({
   "arcane": {
     "fallback": "xadal-the-beloved-augury",
     "art": [
-      "manuscript-magical-oddity",
-      "manuscript-house",
-      "scene-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-arcane-council",
+      "family-arcane-house",
+      "family-arcane-roads",
+      "family-arcane-intrigue",
+      "family-arcane-diplomacy",
       "scene-faith"
     ],
     "shade": "violet"
@@ -313,11 +313,11 @@ const THEMES=Object.freeze({
   "civic": {
     "fallback": "the-free-city-of-folone",
     "art": [
-      "manuscript-election",
-      "manuscript-house",
-      "manuscript-market",
-      "scene-intrigue",
-      "scene-diplomacy",
+      "family-civic-council",
+      "family-civic-house",
+      "family-civic-roads",
+      "family-civic-intrigue",
+      "family-civic-diplomacy",
       "scene-faith"
     ],
     "shade": "civic"
