@@ -9,7 +9,7 @@ const pic=(key,cls='ax-equipment-thumb')=>E.TYPES[key]?'<img class="'+cls+'" src
 const localPersons=w=>E.people(w.actors[h()]);
 function renderPanel(w){
  const id=h(),a=w.actors[id],people=localPersons(w);if(!people.length)return '';
- if(!people.some(p=>p.id===chosen))chosen=a.ruler.id;
+ if(!people.some(p=>p.id===chosen))chosen=people.find(p=>p.id===a.ruler.id)?.id||people[0].id;
  const person=E.person(w,id,chosen),state=E.state(w),targets=Object.values(w.actors).filter(x=>x.id!==id&&E.sourceAvailable(w,id,x.id,BY_ID)).sort((x,y)=>BY_ID[x.id].name.localeCompare(BY_ID[y.id].name));
  if(!targets.some(x=>x.id===recipient))recipient=targets[0]?.id||null;
  const opts=(rows,selected)=>rows.map(([val,txt])=>'<option value="'+esc(val)+'"'+(val===selected?' selected':'')+'>'+esc(txt)+'</option>').join('');
