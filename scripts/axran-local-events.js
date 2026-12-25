@@ -738,7 +738,143 @@ SPEC.push(
  C('Set aside a modest share of the supplies for the shore',6,-4,{gold:-4,unrest:-2}),C(c=>'Support '+c.speaker+'’s larger allocation',-4,4,{gold:-6,prestige:2}),C(c=>'Prioritise fleet stores on '+c.second+'’s advice',-3,3,{council:2}),C('Keep the current allotments',0,2,{})]))
 );
 
+// Seasonal variety: contextual, finite choices using the existing affair ledger.
+const V=(id,cat,title,text,opts,cond,target=null)=>({...T('var-'+id,cat,title,text,opts,cond),variety:true,target});
+const VN=(id,cat,title,traits,text,opts,cond)=>({...N('var-'+id,cat,title,traits,text,opts,cond),variety:true});
+const VARIETY=[
+ V('district-retention','economy',c=>c.district.name+' is withholding its dues',c=>c.districtHolder+' has closed the account book. “My people have paid enough,” comes the message. The district’s loyalty is '+c.district.loyalty+'; pressing for remittance could widen the breach.',[
+ O('Pay for an independent accounting and settlement',{gold:-6,districtLoyalty:13,unrest:-2}),
+ O('Demand a partial emergency remittance',{gold:7,districtLoyalty:-9,unrest:3},A(2,'The district sent its payment, but the next assessor encountered new complaints.',{districtLoyalty:-4})),
+ O('Suspend the demand until the next collection',{prestige:-2,districtLoyalty:4})],c=>!!c.district?.holder&&c.district.loyalty<55),
+ V('district-masons','economy',c=>'Builders at '+c.district.name,c=>c.districtHolder+' has brought samples of material which local builders offer in place of a cash grant. The steward argues the reserve will help a later development; the holder would rather keep the resources at home.',[
+ O('Pay the builders for usable construction materials',{gold:-5,materials:3,districtLoyalty:4}),
+ O('Allow the district to retain its material and complete its own repairs',{districtLoyalty:9,prestige:-1}),
+ O('Require cash instead of a material contribution',{gold:5,districtLoyalty:-7})],c=>!!c.district?.holder&&c.district.loyalty>=55&&c.materials<=3),
+ V('district-vacancy','court',c=>'A seal without a hand: '+c.district.name,c=>'No living holder has yet been appointed to '+c.district.name+'. Petitioners have travelled from the district, each carrying a different claim to settle. The treasury already receives less from an empty office.',[
+ O('Send paid clerks to settle immediate petitions',{gold:-5,unrest:-4,council:2}),
+ O('Hear the petitions yourself and promise an appointment',{stress:7,prestige:3,council:2}),
+ O('Wait for an eligible office-holder',{unrest:4,council:-2})],c=>!!c.district&&!c.district.holder),
+ V('district-rations','security',c=>'Rations from '+c.district.name,c=>c.districtHolder+' would provide the host with supplies, but asks for payment from the treasury rather than compulsory requisition. The officers warn that war will not wait for a full settlement.',[
+ O('Purchase emergency rations',{gold:-6,supply:2,districtLoyalty:5}),
+ O('Requisition supplies against the district’s objections',{supply:2,districtLoyalty:-12,unrest:3}),
+ O('Leave the district alone and reduce the force’s call on it',{knights:-2,districtLoyalty:7,prestige:-1})],c=>c.war&&c.supply<=2&&!!c.district?.holder&&c.knights>=8),
+ V('district-appeal','court',c=>'A rival petition against '+c.districtHolder,c=>c.districtHolder+' stands accused of turning away a petition from '+c.district.name+'. The petitioners say the office belongs to the realm; the holder insists that one defeat in court would undermine every future collection.',[
+ O('Hear the petitioners in public and require a correction',{districtLoyalty:-6,council:4,unrest:-5}),
+ O('Back the holder’s authority and pay for private mediation',{gold:-4,districtLoyalty:8,council:-2}),
+ O('Refer both parties to an independent hearing',{gold:-3,prestige:2},A(2,'The independent hearing reached a narrow settlement.',{districtLoyalty:3,unrest:-2}))],c=>!!c.district?.holder&&c.unrest>=18),
+ V('district-levy','security',c=>'A levy list from '+c.district.name,c=>c.districtHolder+' asks to keep several experienced retainers at home. The marshal wants them in the host; the holder says the district will remember a crown that leaves it undefended.',[
+ O('Fund substitute recruits instead',{gold:-8,knights:3,districtLoyalty:5}),
+ O('Call up the retainers immediately',{knights:4,districtLoyalty:-10,unrest:2}),
+ O('Exempt the retainers this season',{districtLoyalty:9,prestige:-2})],c=>!!c.district?.holder&&c.district.loyalty>=40&&c.knights<55),
+ V('arrears-demand','economy','The creditors are at the door',c=>'The steward has counted '+c.arrears+' gold in unpaid upkeep. Suppliers have come to court together rather than extend further credit. One asks that at least a portion be paid before the season closes.',[
+ O('Pay six gold against the arrears',{gold:-6,arrears:-6,council:5,unrest:-3}),
+ O('Accept new supplies on deferred terms',{gold:5,arrears:8,council:-3,unrest:2},A(3,'The creditors renewed their demand for payment.',{unrest:4})),
+ O('Order an austerity reduction in the host',{knights:-4,arrears:-3,prestige:-3})],c=>c.arrears>=6),
+ V('thin-treasury','economy','The empty payroll chest',c=>c.speaker+' has laid the treasury tally next to the payroll list: '+c.gold+' gold remains. The court must find a way to pay its obligations without pretending the shortage does not exist.',[
+ O('Raise a short emergency contribution',{gold:7,council:-5,unrest:4}),
+ O('Sell part of the ceremonial stores',{gold:5,prestige:-4}),
+ O('Defer the payroll and recognise the unpaid obligation',{gold:3,arrears:5,council:-2},A(2,'The deferred payment has become a subject of court complaints.',{unrest:3}))],c=>c.gold<14),
+ V('treasury-windfall','economy','Who should enjoy the surplus?',c=>'A prosperous season has left the treasury with '+c.gold+' gold. '+c.speaker+' proposes buying supplies while prices are tolerable. A rival representative wants relief directed toward households instead.',[
+ O('Stock the construction reserve',{gold:-9,materials:4,council:1}),
+ O('Fund local relief',{gold:-12,unrest:-8,council:5}),
+ O('Keep the surplus in the treasury despite the petitions',{council:-4,prestige:-2})],c=>c.gold>=120&&c.materials<=2&&c.unrest>=12),
+ V('materials-surplus','trade','A buyer for the stored timber and stone',c=>'The merchant factors offer to buy two units of the crown’s construction reserve. The steward warns that the stock will reduce the cost of later developments if it is kept.',[
+ O('Sell two units of construction material',{materials:-2,gold:6,tradeTrust:2}),
+ O('Distribute two units to the current district’s workshops',{materials:-2,districtLoyalty:12,council:1}),
+ O('Keep the reserve for future works',{tradeTrust:-2,prestige:1})],c=>c.materials>=2&&!!c.district?.holder&&!!c.market),
+ V('supplies-shortage','security','The host has no spare stores',c=>'The quartermaster reports that the military supply reserve is empty. An offer from merchants would help meet upkeep for a few seasons; the alternative is to reduce the host or ask households to contribute.',[
+ O('Buy four units of military supply',{gold:-9,supply:4,tradeTrust:2}),
+ O('Demand a contribution from local households',{supply:2,unrest:5,council:-3}),
+ O('Reduce the host rather than spend the remaining treasury',{knights:-4,prestige:-2,unrest:-1})],c=>c.supply===0&&c.knights>=35&&!!c.market),
+ V('surplus-rations','trade','The quartermaster’s surplus',c=>'Your quartermaster has found enough reserve supply to tempt merchants. The steward reminds the court that these stores reduce future military upkeep and cannot be both retained and sold.',[
+ O('Sell two units of reserve supply',{supply:-2,gold:5,tradeTrust:2}),
+ O('Use two units for relief among the hungry',{supply:-2,unrest:-7,council:3}),
+ O('Hold the reserves for the host',{prestige:1,council:-1})],c=>c.supply>=2&&c.unrest>=15&&!!c.market),
+ V('merchant-confidence','trade','The merchants ask for assurances',c=>'The merchant institution reports trust of only '+c.market.trust+'. Traders have delayed putting their own money at risk. The crown can restore confidence, demand more, or decline to bargain.',[
+ O('Underwrite a carefully limited consignment',{gold:-7,tradeTrust:12,tradeInfluence:3}),
+ O('Concede favourable terms without a treasury subsidy',{tradeTrust:7,tradeInfluence:7,prestige:-2}),
+ O('Turn to a compulsory contribution instead',{gold:7,tradeTrust:-12,unrest:3})],c=>!!c.market&&c.market.trust<56),
+ V('merchant-influence','economy','The guildmaster’s seat at the table',c=>'The local merchant institution has amassed influence of '+c.market.influence+'. Its factors offer more funds if their advice is heard first. '+c.speaker+' fears they will become harder to oppose later.',[
+ O('Accept their payment and expanded influence',{gold:9,tradeInfluence:9,tradeTrust:4,council:-4}),
+ O('Buy back some of their leverage through a settlement',{gold:-7,tradeInfluence:-10,tradeTrust:3,council:2}),
+ O('Reject the offer and assert the court’s independence',{tradeInfluence:-5,tradeTrust:-7,prestige:3})],c=>!!c.market&&c.market.influence>=55),
+ V('merchant-opportunity','trade','The unfinished merchants’ road',c=>'A factor has heard of unusually keen buyers for '+c.materialGood+'. There is a genuine opportunity, but the buyers will only place the opening order if the treasury pays for preparation or agrees to accept reduced terms.',[
+ O('Pay for preparation and sell under the offered terms',{gold:-6,tradeTrust:5,stock:-1},A(3,'The commissioned merchants returned with the payment for their consignment.',{gold:10,tradeTrust:2})),
+ O('Take a smaller advance and forgo the later premium',{gold:4,tradeTrust:1,tradeInfluence:3,stock:-1}),
+ O('Keep the court out of the deal',{prestige:1,tradeTrust:-2})],c=>!!c.market&&!!c.materialGood&&c.market.trust>=60),
+ V('food-unrest','economy','Bread before ceremony',c=>'A petition has arrived from the households. Unrest is '+c.unrest+'; they argue that relief should take precedence over another official ceremony. The treasury cannot satisfy everyone without real cost.',[
+ O('Purchase food for the households',{gold:-9,unrest:-9,council:4}),
+ O('Use the treasury to subsidise relief on a narrow scale',{gold:-4,unrest:-4,prestige:-1}),
+ O('Insist on household self-provision',{unrest:6,council:-4,prestige:1})],c=>c.unrest>=30),
+ V('contact-contract','diplomacy',c=>'The counterparty from '+c.contactName,c=>'A known court, '+c.contactName+', has sent an offer for a limited exchange. '+c.speaker+' suspects the other court will remember an unfair bargain long after its value has been spent.',[
+ O('Send a modest paid contribution to strengthen the exchange',{gold:-6,foreignGold:4,relation:8,prestige:1}),
+ O('Use the meeting to ask for better reciprocal treatment',{relation:3,prestige:2}),
+ O('Insist on a contribution to your own prestige',{prestige:5,relation:-6})],c=>!!c.contact&&c.contactRel>=35,'contact'),
+ V('cool-contact','diplomacy',c=>'A guarded envoy from '+c.contactName,c=>'Relations with '+c.contactName+' have fallen to '+c.contactRel+'. The visitor offers a small gesture of reconciliation but refuses to pretend the strain has disappeared.',[
+ O('Send a gift and a formal assurance',{gold:-6,foreignGold:4,relation:10,council:1}),
+ O('Accept the gesture without committing more resources',{relation:4,prestige:1}),
+ O('Dismiss the envoy and refuse to appear weak',{relation:-9,prestige:4,unrest:1})],c=>!!c.contact&&c.contactRel<45,'contact'),
+ V('ally-support','diplomacy',c=>'A request from your ally '+c.contactName,c=>'Your ally '+c.contactName+' asks for a contribution to its treasury. A letter of thanks would cost nothing, but your own representatives warn that repeated empty gestures can cheapen the alliance.',[
+ O('Provide eight gold in actual support',{gold:-8,foreignGold:8,relation:8,prestige:2}),
+ O('Send four gold with a limit on the commitment',{gold:-4,foreignGold:4,relation:3}),
+ O('Refuse material support and preserve the treasury',{relation:-7,prestige:-2})],c=>!!c.contact&&c.contactAlly,'contact'),
+ V('rival-delegation','diplomacy',c=>'A rival asks for neutral witnesses',c=>'The court of '+c.contactName+' proposes an exchange of witnesses for a disputed diplomatic matter. Its rivalry with your realm makes the offer uncomfortable, but the written account might prevent further escalation.',[
+ O('Pay neutral witnesses and agree to inspect the account',{gold:-5,relation:7,council:2}),
+ O('Send only your own account and retain the witnesses here',{relation:1,prestige:2}),
+ O('Issue a formal accusation instead',{relation:-9,prestige:4,unrest:2})],c=>!!c.contact&&c.contactRival,'contact'),
+ VN('officer-witness','court','Two accounts of one failure',[['Honest','Just','Diligent'],['Proud','Ambitious','Deceitful']],c=>c.speaker+' has put a written account of a failed undertaking before you. '+c.second+' says the account omits their warnings and has brought witnesses. The two want more than a ceremonial apology.',[
+ C('Pay for an independent hearing',5,-7,{gold:-5,council:3},A(2,'The hearing produced a corrected account; the two officials now have a common record.',{prestige:2})),
+ C('Publicly support the first account',-5,9,{prestige:3,council:-2}),
+ C('Declare that both bear responsibility',-2,4,{unrest:-1,prestige:-1})],c=>true),
+ VN('patron-rivalry','court','One commission, two patrons',[['Ambitious','Proud'],['Diligent','Just']],c=>c.speaker+' has offered to sponsor a significant court undertaking in their own name. '+c.second+' argues that accepting a personal patron will let one reputation eclipse the institution’s work.',[
+ C('Accept the patron’s contribution',-4,7,{gold:6,prestige:3}),
+ C('Share credit and pay for the undertaking jointly',7,-5,{gold:-5,council:4}),
+ C('Decline both patronage offers',-1,3,{prestige:-2,unrest:-1})],c=>true),
+ VN('private-apology','court','An apology without an audience',[['Kind','Honest','Calm'],['Proud','Wrathful']],c=>c.speaker+' asks to be allowed to apologise to '+c.second+' without the whole court looking on. The latter fears a private settlement will make the grievance disappear from the record without repairing it.',[
+ C('Offer a private hearing with a written agreement',8,-9,{gold:-3,council:2}),
+ C('Demand a public apology instead',-3,7,{prestige:4,council:-1}),
+ C('Allow the two to meet without a ruling',3,-2,{prestige:-1})],c=>true),
+ VN('shared-study','culture','The partnership nobody expected',[['Diligent','Calm'],['Ambitious','Curious','Honest']],c=>c.speaker+' and '+c.second+' have found common ground in an undertaking previously considered outside their duties. They ask whether to treat it as a joint project or keep the credit and resources separate.',[
+ C('Fund their joint work and credit both',8,-4,{gold:-6,prestige:3},A(3,'The two collaborators have completed the first part of their work.',{council:3})),
+ C('Give one administrator sole responsibility',-5,7,{prestige:3,gold:-2}),
+ C('Allow voluntary collaboration without court funds',3,-1,{prestige:1})],c=>true),
+ V('ruler-strain','court','The ruler’s sleepless nights',c=>'The physician has noticed the sovereign’s strain, now '+c.stress+'. The steward offers to take some duties over, though a retreat will be noticed by a few demanding petitioners.',[
+ O('Withdraw and pay for restorative attendance',{gold:-5,stress:-15,health:5,prestige:-2}),
+ O('Delegate the most exhausting duties to the court',{stress:-8,council:4,prestige:-1}),
+ O('Continue the audiences regardless of the strain',{stress:10,health:-5,prestige:4})],c=>c.stress>=55),
+ V('ruler-health','court','The physician refuses another audience',c=>'The physician warns that the ruler’s health has fallen to '+c.health+'. Some representatives nevertheless insist on a public appearance and argue that postponement will be interpreted as weakness.',[
+ O('Pay for rest and treatment',{gold:-7,health:12,stress:-7,prestige:-2}),
+ O('Let representatives conduct the audience',{health:6,council:4,stress:-3}),
+ O('Appear in person despite the warning',{health:-8,stress:8,prestige:5})],c=>c.health<=65&&c.health>20),
+ V('prestige-obligation','culture','An invitation with a price',c=>'With a reputation of '+c.prestige+' prestige, the sovereign is invited to sponsor a celebrated occasion. The treasurer points out that refusal costs less in gold than in public expectations.',[
+ O('Accept the invitation and meet the public expenses',{gold:-11,prestige:9,stress:5,council:3}),
+ O('Send a more modest delegation',{gold:-4,prestige:3,stress:-2}),
+ O('Decline and set aside the treasury for governing',{prestige:-5,council:-2,stress:-4})],c=>c.prestige>=100),
+ V('secret-petition','intrigue','A secret for a settlement',c=>'A petition has reached your intelligence office. You hold '+c.secrets+' secrets; one could be disclosed selectively to pressure a disputant, but once used its value to the court would be spent.',[
+ O('Use one secret to force a quiet settlement',{secrets:-1,suspicion:5,unrest:-5,prestige:3}),
+ O('Pay for mediation without using the secret',{gold:-5,unrest:-4,suspicion:-2,council:2}),
+ O('Retain your information and refuse to intervene',{unrest:3,prestige:-1})],c=>c.secrets>=1&&c.unrest>=12),
+ V('suspicion-spiral','intrigue','The whisperers accuse one another',c=>'Suspicion at court stands at '+c.suspicion+'. Informants now accuse one another of inventing threats. A sober inquiry could restore confidence, though it would reveal little that can be turned into a new secret.',[
+ O('Pay for a measured inquiry and close unsupported cases',{gold:-5,suspicion:-14,council:3}),
+ O('Reveal one substantiated secret to quiet the speculative stories',{secrets:-1,suspicion:-9,prestige:2}),
+ O('Encourage informants to continue their rivalry',{suspicion:10,secrets:1,council:-5})],c=>c.suspicion>=35&&c.secrets>=1),
+ V('arcane-skills','culture','The cost of a serious demonstration',c=>'Scholars of '+c.name+' offer a public demonstration of a documented local art. '+c.speaker+' wants the crown to pay for the necessary preparation; others would turn the occasion into a simple spectacle.',[
+ O('Fund a careful supervised demonstration',{gold:-8,prestige:5,materials:2},A(3,'The practitioners delivered a small cache of usable materials from the commission.',{council:3})),
+ O('Hold a modest unadorned presentation',{gold:-3,prestige:3,council:1}),
+ O('Sell exclusive seats and risk disappointing the scholars',{gold:5,prestige:-2,council:-4})],c=>(c.gov==='arcane'||c.has('arcane'))&&c.materials<=4),
+ V('observance-budget','culture','The procession or the sickbed?',c=>'Custodians of an observance in '+c.name+' have appealed to the ruler. Others ask that the money go to relief instead. Both regard their petition as a matter of duty, not just a competition for prestige.',[
+ O('Sponsor the observance',{gold:-8,prestige:7,council:3,unrest:1}),
+ O('Fund relief instead',{gold:-6,unrest:-6,council:1}),
+ O('Divide a smaller amount between the two',{gold:-5,prestige:2,unrest:-2,council:2})],c=>c.gov==='clerical'||c.has('devout')),
+ V('maritime-rescue','trade','A vessel asks for a safe return',c=>'People who live by the waters of '+c.name+' report a damaged trading vessel. A rescue expedition would use stores and gold, while a salvage claim might bring the crown a quick reward but damage its reputation.',[
+ O('Send a funded rescue and return the cargo',{gold:-6,prestige:5,tradeTrust:6}),
+ O('Claim reasonable salvage after funding the rescue',{gold:4,tradeTrust:-3,prestige:1}),
+ O('Leave the decision to local merchants',{tradeTrust:-7,prestige:-2})],c=>c.has('maritime')&&!!c.market)
+];
+
+
 const GEN=[
+ ...VARIETY,
  T('accounts-review','economy','A season’s accounts',c=>c.speaker+' has found an unresolved entry in '+c.name+'’s recent treasury accounts. '+c.representatives+' want a decision before more obligations are undertaken.',[
  O('Commission an additional accounting (4 gold)',{gold:-4,council:4,prestige:1},A(3,'The corrected accounts have prevented a disputed payment from being counted twice.',{gold:4})),
  O('Approve the accounts as presently submitted',{council:1},A(3,'The unresolved payment has returned for review.',{unrest:2})),
@@ -878,6 +1014,7 @@ function govProfile(a,c,G){
  if(/clan|trib/.test(g))return 'tribal';
  return 'unknown';
 }
+function eventCharacter(s){if(!s?.ruler)return null;const M=globalThis.AxranCharacter||(typeof module==='object'&&module.exports?require('./character-engine.js'):null);return M?.ensure(s.ruler)||s.ruler.character||null;}
 function context(s,w,home,defs,api={}){
  const a=w.actors?.[home]||{},c=defs[home]||{},r=ledger(w,home),gov=govProfile(a,c,api.G),n=hash(home+'|'+s.turn+'|'+r.serial);
  const peers=(a.council||[]).filter(p=>p&&p.alive!==false&&p.name);
@@ -885,10 +1022,16 @@ function context(s,w,home,defs,api={}){
  const contact=pick(Object.keys(s.realms||{}).filter(id=>id!==home&&s.realms[id].known&&w.actors?.[id]?.active),n>>>4);
  const rivals=c.stalemateGroup==='grand-stalemate'?Object.keys(defs).filter(id=>id!==home&&defs[id].stalemateGroup==='grand-stalemate'&&w.actors?.[id]?.active):[];
  const rival=pick(rivals,n>>>2);
+ const districts=(a.landed?.districts||[]).filter(d=>!d.direct&&d.id),district=districts.slice().sort((x,y)=>(x.loyalty??50)-(y.loyalty??50))[0]||null;
+ const holder=[a.ruler,...(a.council||[]),...(a.house?.children||[]),...(a.house?.siblings||[]),...(a.house?.kin||[])].find(p=>p?.id&&p.id===district?.holder&&p.alive!==false);
+ const market=w.trade?.markets?.[home],stockKey=Object.keys(market?.products||{}).find(k=>Array.isArray(market.products[k])&&market.products[k].length&&(market.stock?.[k]||0)>0),character=eventCharacter(s);
+ const contactRel=s.realms?.[contact]||{};
  const names={hereditary:'the representatives of the ruling house',appointed:'the court’s representatives',elected:'the electors',civic:'the assembly representatives',council:'the council’s members',merchant:'the commercial representatives',clerical:'the religious administrators',military:'the senior officers',arcane:'the scholars and administrators',tribal:'the clan representatives',contest:'the representatives of the local offices',gerontocracy:'the elders',lottery:'the administrators',regency:'the regency officials',supernatural:'the attendants and representatives',unknown:'the local representatives'};
  const has=k=>Object.entries(a.profile||{}).some(([_,v])=>Array.isArray(v)&&v.includes(k));
  return {home,name:c.name||home,gov,commodity:commodity(c),representatives:(names[gov]||'the representatives'),speaker:first?.name||'A representative',second:other?.name||'another official',
-  contact,rival,contactName:regionName(defs,contact),rivalName:regionName(defs,rival),has,gold:s.gold||0,knights:s.knights||0,legitimacy:a.legitimacy??50,unrest:a.unrest||0,war:!!api.warFor?.(w,home),turn:s.turn,serial:r.serial,last:r.history.at(-1)};
+  contact,rival,contactName:regionName(defs,contact),rivalName:regionName(defs,rival),contactRel:contactRel.rel??50,contactAlly:!!contactRel.ally,contactRival:!!contactRel.rival,
+  district,districtHolder:holder?.name||'the district holder',market:market?.house||null,stockKey,materialGood:stockKey?market.products[stockKey][0].label:null,materials:a.tradeMaterials||0,supply:a.tradeSupply||0,arrears:a.arrears||0,stress:character?.stress||0,health:character?.health??100,secrets:s.secrets||0,suspicion:s.suspicion||0,prestige:s.prestige||0,
+  has,gold:s.gold||0,knights:s.knights||0,legitimacy:a.legitimacy??50,unrest:a.unrest||0,war:!!api.warFor?.(w,home),turn:s.turn,serial:r.serial,last:r.history.at(-1)};
 }
 const txt=(x,c)=>typeof x==='function'?x(c):x;
 function isSpecific(card,c){
@@ -907,28 +1050,29 @@ function namedCast(card,c,w,api){
 }
 function eligible(s,w,home,defs,api={}){
  const c=context(s,w,home,defs,api);
- return [...SPEC.filter(t=>isSpecific(t,c)),...(api.onlyNamed?[]:GEN)].filter(t=>(!api.onlyNamed||t.personal)&&(!t.personal||!!namedCast(t,c,w,api))&&(!t.cond||t.cond(c)));
+ return [...SPEC.filter(t=>isSpecific(t,c)),...(api.onlyNamed?[]:GEN)].filter(t=>(!api.onlyNamed||t.personal)&&(!api.varietyOnly||t.variety)&&(!t.personal||!!namedCast(t,c,w,api))&&(!t.cond||t.cond(c)));
 }
 function make(s,w,home,defs,api={}){
  const r=ledger(w,home),all=eligible(s,w,home,defs,api);let c=context(s,w,home,defs,api);
- if(!all.length){if(api.onlyNamed)return null;throw new Error('No local life events');}
+ if(!all.length){if(api.onlyNamed||api.varietyOnly)return null;throw new Error('No local life events');}
  const recent=new Set(r.recent.slice(-7).map(x=>x.id));
  let candidates=all.filter(t=>!recent.has(t.id));
  if(!candidates.length)candidates=all.filter(t=>r.seen[t.id]?.turn!==s.turn-1);
  if(!candidates.length)candidates=all;
  const rand=typeof api.rand==='function'?api.rand:()=>hash(home+'|'+s.turn+'|'+r.serial+'|pick')/4294967296;
+ const unseen=candidates.filter(t=>!r.seen[t.id]);if(unseen.length&&rand()<.80)candidates=unseen;
  const scores=candidates.map(t=>{
   const seen=r.seen[t.id]||{count:0,turn:-99};
   const categoryPenalty=r.recent.at(-1)?.cat===t.cat?.toString()?1.3:0;
   const recency=Math.max(0,10-(s.turn-seen.turn))*.4;
   const diversity=seen.count?Math.min(6,seen.count*2.1):0;
-  return [t,Math.max(.12,(t.specific?5.4:2.3)+(t.cond?1.4:0)-categoryPenalty-recency-diversity)];
+  return [t,Math.max(.12,(t.variety?5.7:t.specific?5.4:2.3)+(t.cond?1.4:0)-categoryPenalty-recency-diversity)];
  });
  let draw=rand()*scores.reduce((a,x)=>a+x[1],0),t=scores.at(-1)[0];
  for(const x of scores){draw-=x[1];if(draw<=0){t=x[0];break}}
  const cast=t.personal?namedCast(t,c,w,api):null;
  if(cast)c={...c,speaker:cast.a.name,second:cast.b.name};
- const serial=++r.serial,prev=r.seen[t.id],target=t.prefix==='stalemate'?c.rival:t.id==='envoy-exchange'||t.id==='language-treaty'?c.contact:null;
+ const serial=++r.serial,prev=r.seen[t.id],target=t.prefix==='stalemate'?c.rival:t.target==='contact'||t.id==='envoy-exchange'||t.id==='language-treaty'?c.contact:null;
  r.seen[t.id]={...(prev||{}),count:(prev?.count||0)+1,turn:s.turn};r.recent.push({id:t.id,cat:t.cat,turn:s.turn});if(r.recent.length>12)r.recent.shift();
  let text=txt(t.text,c);text=text.slice(0,1).toUpperCase()+text.slice(1);
  if(cast?.rel?.grievance>=15||cast?.rel?.bond<=-10)text+=' Their earlier quarrels have made this hearing particularly difficult.';
@@ -954,13 +1098,30 @@ function make(s,w,home,defs,api={}){
  });
  const title=txt(t.title,c);
  const art={economy:'market',court:'council',trade:'market',intrigue:'intrigue',culture:'feast',security:'roads',diplomacy:'diplomacy'}[t.cat]||'council';
- return {title,text,choices:effects.map(e=>({label:e.label,cost:e.gold<0?-e.gold:undefined,apply:()=>{}})),art,axMoment:{type:'local-life',id:t.id,serial,target,home,effects,sourceSpecific:!!t.specific,...(cast?{people:[cast.a.axId,cast.b.axId],personalTopic:txt(t.title,c)}:{})}};
+ return {title,text,choices:effects.map(e=>({label:e.label,cost:e.gold<0?-e.gold:undefined,preview:preview(e,c,target),apply:()=>{}})),art,axMoment:{type:'local-life',id:t.id,serial,target,home,effects,district:c.district?{id:c.district.id,holder:c.district.holder,name:c.district.name}:null,stockKey:c.stockKey||null,sourceSpecific:!!t.specific,...(cast?{people:[cast.a.axId,cast.b.axId],personalTopic:txt(t.title,c)}:{})}};
 }
-function effects(s,w,id,e,target,api={}){
+function preview(e,c,target){
+ const labels={gold:'Gold',prestige:'Prestige',knights:'Forces',council:'Court favour',unrest:'Unrest',relation:c.contactName?'Relations':'Relations',districtLoyalty:'District loyalty',materials:'Construction reserve',supply:'Military supplies',arrears:'Arrears',tradeTrust:'Merchant trust',tradeInfluence:'Merchant influence',stress:'Stress',health:'Health',secrets:'Secrets',suspicion:'Suspicion',foreignGold:'Other court’s treasury',stock:'Warehouse lot',hoard:'Hoard',wrath:'Wrath'};
+ const describe=raw=>{const o={...raw};if(o.relation&&!target){if(o.council===undefined)o.council=Math.trunc(o.relation/2);delete o.relation;}return Object.entries(labels).filter(([k])=>Number.isFinite(o[k])&&o[k]!==0).map(([k,l])=>l+' '+(o[k]>0?'+':'')+o[k]).concat(o.personal?[('Personal bond '+(o.personal.bond>0?'+':'')+o.personal.bond),('Grievance '+(o.personal.grievance>0?'+':'')+o.personal.grievance)]:[]).join(' · ');};
+ const a=describe(e),later=e.after?describe(e.after.effects||{}):'';
+ return (a||'No immediate resource change')+(later?' · In '+e.after.delay+' seasons: '+later:'');
+}
+function effects(s,w,id,e,target,api={},context={}){
  const a=w.actors?.[id];if(!a)return;
  s.gold=Math.max(0,(s.gold||0)+(e.gold||0));s.prestige=Math.max(0,(s.prestige||0)+(e.prestige||0));s.knights=Math.max(0,(s.knights||0)+(e.knights||0));
  if(e.council)(s.orders||[]).forEach(o=>o.favour=clamp(o.favour+e.council));
  if(e.unrest)a.unrest=clamp(a.unrest+e.unrest);
+ if(e.arrears)a.arrears=Math.max(0,(a.arrears||0)+e.arrears);
+ if(e.materials)a.tradeMaterials=clamp((a.tradeMaterials||0)+e.materials,0,6);
+ if(e.supply)a.tradeSupply=clamp((a.tradeSupply||0)+e.supply,0,4);
+ if(e.secrets)s.secrets=Math.max(0,(s.secrets||0)+e.secrets);
+ if(e.suspicion)s.suspicion=clamp((s.suspicion||0)+e.suspicion);
+ if(e.health||e.stress){const q=eventCharacter(s);if(q){q.health=clamp((q.health??100)+(e.health||0));q.stress=clamp((q.stress||0)+(e.stress||0));}}
+ const m=w.trade?.markets?.[id];if(m?.house){if(e.tradeTrust)m.house.trust=clamp((m.house.trust??50)+e.tradeTrust);if(e.tradeInfluence)m.house.influence=clamp((m.house.influence??20)+e.tradeInfluence);}
+ if(e.stock&&context.stockKey&&m?.stock&&Number.isFinite(m.stock[context.stockKey]))m.stock[context.stockKey]=Math.max(0,m.stock[context.stockKey]+e.stock);
+ if(e.foreignGold>0&&target&&w.actors?.[target]?.active)w.actors[target].gold+=e.foreignGold;
+ if(e.districtLoyalty&&context.district){const d=a.landed?.districts?.find(q=>q.id===context.district.id&&!q.direct);if(d&&d.holder===context.district.holder)d.loyalty=clamp(d.loyalty+e.districtLoyalty);else api.log?.('The local office changed hands; the earlier personal undertaking no longer applies.');}
+
  if(e.relation&&target&&s.realms?.[target]&&w.actors?.[target]?.active){s.realms[target].known=true;s.realms[target].rel=clamp(s.realms[target].rel+e.relation)}
  if(e.relation&&!target&&e.council===undefined)(s.orders||[]).forEach(o=>o.favour=clamp(o.favour+Math.trunc(e.relation/2)));
  if(id==='chamma-land-of-the-white-death'&&(e.hoard||e.wrath)){
@@ -973,12 +1134,13 @@ function resolve(s,w,home,ev,i,api={}){
  const x=ev?.axMoment,e=x?.effects?.[i],r=ledger(w,home);
  if(x?.type!=='local-life'||x.home!==home||!e||e.gold<0&&s.gold<-e.gold)return {ok:false,why:'The decision is not available.'};
  if(r.history.some(y=>y.serial===x.serial))return {ok:false,why:'The decision has already been recorded.'};
- effects(s,w,home,e,x.target,api);
+ if(e.stock<0&&(!x.stockKey||(w.trade?.markets?.[home]?.stock?.[x.stockKey]||0)<-e.stock))return {ok:false,why:"The promised warehouse lot is no longer available."};
+ effects(s,w,home,e,x.target,api,x);
  if(e.personal&&x.people?.length===2)api.personal?.(x.people,e.personal,ev.title,e.label);
  const recorded={serial:x.serial,id:x.id,turn:s.turn,choice:e.label,title:ev.title,...(x.people?{people:x.people.slice()}: {})};
  r.history.push(recorded);if(r.history.length>48)r.history.shift();
  if(r.seen[x.id])r.seen[x.id].lastChoice={serial:x.serial,turn:s.turn,choice:e.label};
- if(e.after)r.pending.push({serial:x.serial,id:x.id,due:s.turn+e.after.delay,text:e.after.text,effects:e.after.effects,target:x.target,done:false});
+ if(e.after)r.pending.push({serial:x.serial,id:x.id,due:s.turn+e.after.delay,text:e.after.text,effects:e.after.effects,target:x.target,district:x.district,stockKey:x.stockKey,done:false});
  api.log?.(e.label+'.');if(e.after)api.log?.('The representatives will return to the matter in a later season.');
  api.record?.(w,s.turn,home,'local affair',x.target,ev.title+': '+e.label+'.',false);
  return {ok:true,choice:e.label};
@@ -987,7 +1149,7 @@ function tick(s,w,home,turn,api={}){
  const r=ledger(w,home);if(r.lastTick===turn)return [];r.lastTick=turn;
  const done=[];
  for(const p of r.pending)if(!p.done&&p.due<=turn){
-  p.done=true;effects(s,w,home,p.effects,p.target,api);done.push(p.text);api.log?.(p.text);
+  p.done=true;effects(s,w,home,p.effects,p.target,api,p);done.push(p.text);api.log?.(p.text);
   if(r.seen[p.id])r.seen[p.id].lastConsequence={serial:p.serial,turn,text:p.text};
   api.record?.(w,turn,home,'local consequence',p.target,p.text,false);
  }

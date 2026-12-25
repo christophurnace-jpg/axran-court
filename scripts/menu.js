@@ -338,7 +338,7 @@
     + '<span class="note" style="align-self:center">' + list.length + ' shown</span>'
     + '</div>'
     + '<p class="note">Known realms include established contacts and courts you have approached. Relations run from 0 to 100. Use Envoy to improve relations for ' + RULES.envoyCost + ' gold and one action. Select Ally when relations are warm; acceptance also depends on prestige. Betrothal requires relations of ' + RULES.pactThreshold + ' or more, no rivalry and an unmarried ruler; complete the wedding under House.</p>'
-    + (list.map(c => { const r = realm(c.id); const who = c.id === KUL ? (r.ruler || "Knight King Matilda the Radiant") : (r.ruler || "ruler not recorded"); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(who) + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
+    + (list.map(c => { const r = realm(c.id); const who = c.id === KUL ? (r.ruler || "Knight King Matilda the Radiant") : (r.ruler || "No recognised sovereign"); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(who) + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
         + '<div class="bar"><i style="width:' + r.rel + '%"></i></div></span>'
       + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
         + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
@@ -762,7 +762,7 @@
       + (c.id === KUL ? '<p class="note" style="margin:0">The traditional starting court.</p>' : "")
       + '<div class="m10kv">' + kv.map(([a, b]) => '<div>' + a + '</div><div>' + esc(b) + '</div>').join("") + '</div>'
       + (lore ? '<div class="m10lore">' + esc(lore.length > 700 ? lore.slice(0, 697).replace(/\s+\S*$/, "") + "…" : lore) + '</div>' : "")
-      + (!who ? '<p class="note" style="margin-top:8px">'+esc(globalThis.AxranWorld?.territoryRule(c)?.kind||'No recorded sovereign')+'. '+esc(globalThis.AxranWorld?.territoryRule(c)?.note||'No throne to take here.')+'</p>' : "");
+      + (!who ? '<p class="note" style="margin-top:8px">'+esc(globalThis.AxranWorld?.territoryRule(c)?.kind||'No recognised sovereign')+'. '+esc(globalThis.AxranWorld?.territoryRule(c)?.note||'No throne to take here.')+'</p>' : "");
   }
   function renderRealmList10() {
     const l = document.getElementById("m10realms"), d = document.getElementById("m10detail");

@@ -674,7 +674,7 @@ function eventHtml() {
   if (!S.event) return "";
   const ev = S.event;
   return '<section class="card event"><h2>' + esc(ev.title) + '</h2><p>' + esc(ev.text) + '</p>'
-    + ev.choices.map((c, i) => '<button class="choice" data-choice="' + i + '">' + esc(c.label) + '</button>').join("")
+    + ev.choices.map((c, i) => '<button class="choice" data-choice="' + i + '"' + (c.cost&&S.gold<c.cost?' disabled title="Insufficient gold"':'') + '>' + esc(c.label) + (c.preview?'<small class="note" style="display:block;font-weight:normal">'+esc(c.preview)+'</small>':'') + '</button>').join("")
     + '</section>';
 }
 
@@ -782,7 +782,7 @@ function viewDiplomacy() {
   + '<span class="note" style="align-self:center">' + list.length + ' shown</span>'
   + '</div>'
   + '<p class="note">Your known realms include established contacts and courts you have approached. Relations run from 0 to 100. Use Envoy to establish contact and improve relations for ' + RULES.envoyCost + ' gold and one action. Select Ally when relations are warm; acceptance also depends on prestige. Betrothal requires relations of ' + RULES.pactThreshold + ' or more, no rivalry and an unmarried ruler; complete the wedding under House.</p>'
-  + (list.map(c => { const r = realm(c.id); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(r.ruler || "ruler not recorded") + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
+  + (list.map(c => { const r = realm(c.id); return '<div class="row"><span><b>' + esc(c.name) + '</b> ' + realmTags(c.id) + '<br><span class="note">' + esc(r.ruler || "No recognised sovereign") + (c.group === "Neighbouring states outside Axran" ? " · outside Axran" : "") + '</span>'
         + '<div class="bar"><i style="width:' + r.rel + '%"></i></div></span>'
       + '<span style="text-align:right; min-width: 120px;">' + (r.known ? r.rel : "?") + '<div class="btnrow" style="justify-content:flex-end">'
         + '<button class="small" data-envoy="' + c.id + '" ' + (dis || (S.gold < RULES.envoyCost ? "disabled" : "")) + '>Envoy</button>'
@@ -2008,8 +2008,8 @@ function houseV3Html() {
   out += '<h4 class="sub">Children</h4>' + (h.children.length ? h.children.map((p, i) => memberCard(p, "child", i)).join("") : '<p class="note">No children yet.</p>');
   const sibs = h.siblings || [];
   const nKids = h.children.length;
-  out += '<h4 class="sub">Siblings of the monarch</h4>' + (sibs.length ? sibs.map((p, i) => memberCard(p, "sibling", nKids + i)).join("") : '<p class="note">No siblings are recorded for this ruler.</p>');
-  if(h.kin?.length)out += '<h4 class="sub">Other recorded dynastic kin</h4>'+h.kin.map(p=>'<p>'+personLine(p)+' <span class="note">'+esc(p.role||"Collateral kin")+'</span></p>').join("");
+  out += '<h4 class="sub">Siblings of the monarch</h4>' + (sibs.length ? sibs.map((p, i) => memberCard(p, "sibling", nKids + i)).join("") : '<p class="note">No recognised siblings in the ruling house.</p>');
+  if(h.kin?.length)out += '<h4 class="sub">Other dynastic kin</h4>'+h.kin.map(p=>'<p>'+personLine(p)+' <span class="note">'+esc(p.role||"Collateral kin")+'</span></p>').join("");
   out += '<h4 class="sub">Wards</h4>' + (S.wards.length ? S.wards.map((p, i) => memberCard(p, "ward", i)).join("") : '<p class="note">No wards at court.</p>');
   out += '<div class="btnrow"><button class="small secondary" data-ward="1" ' + (disAttr() || (S.gold < 5 || S.wards.length >= 3 ? " disabled" : "")) + '>Take a ward (5 gold)</button></div>';
   const standing = houseMembers().filter(p => p.standsFor);
@@ -3251,7 +3251,7 @@ eventHtml = function() {
   const ev = S.event;
   const art = ART[ev.art] || ART.council;
   return '<section class="card event"><div class="eventart" style="background-image:url(' + art + ')"></div><div class="evbody"><h2>' + esc(ev.title) + '</h2><p>' + esc(ev.text) + '</p>'
-    + ev.choices.map((c, i) => '<button class="choice" data-choice="' + i + '">' + esc(c.label) + '</button>').join("")
+    + ev.choices.map((c, i) => '<button class="choice" data-choice="' + i + '"' + (c.cost&&S.gold<c.cost?' disabled title="Insufficient gold"':'') + '>' + esc(c.label) + (c.preview?'<small class="note" style="display:block;font-weight:normal">'+esc(c.preview)+'</small>':'') + '</button>').join("")
     + '</div></section>';
 };
 

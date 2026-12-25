@@ -55,8 +55,8 @@ function visibleRealmIdentity(main){
  const p=S.ruler,line=document.getElementById('rulerLine');
  if(line){
   if(p.collectiveOffice)line.textContent=p.name+' · Governing body · '+dateLabel();
-  else if(p.unknownAge)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry unrecorded','age uncertain',dateLabel()].join(' · ');
-  else if(p.ageMinimum)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry unrecorded','age at least '+p.age,dateLabel()].join(' · ');
+  else if(p.unknownAge)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age uncertain',dateLabel()].join(' · ');
+  else if(p.ageMinimum)line.textContent=[p.name,p.ancestry||p.npc?.ancestry||'Ancestry undisclosed','age at least '+p.age,dateLabel()].join(' · ');
  }
  if((S.home||KUL)!==KUL){
   for(const span of document.querySelectorAll('header span,header small'))if(span.textContent.trim()==='Knights')span.textContent='Forces';
@@ -64,18 +64,22 @@ function visibleRealmIdentity(main){
  if(ui.tab==='court'&&main){
   const label=(act,title,desc)=>{const b=main.querySelector('[data-act="'+act+'"]');if(b)b.innerHTML=esc(title)+'<small>'+esc(desc)+'</small>'};
   const max=S.orders.every(o=>o.favour>=100);
-  label('holdCouncil','Hold court',max?'Every representative is already at full favour.':'All representatives gain up to 3 favour.');
+  label('holdCouncil','Hold court',max?'Free; 1 action. All representatives already have full favour.':'Free; 1 action. Each representative gains up to 3 favour, strengthening confidence in your rule. Council business can increase personal stress.');
   if((S.home||KUL)!==KUL){
    label('drill','Train the forces','15 gold. Muster 6 additional forces.');
-   label('tournament','Sponsor a contest','10 gold. Gain prestige; local customs apply.');
-   label('feast','Host a gathering','12 gold. Gain favour and improve allied relations.');
+   label('tournament','Sponsor a contest','10 gold; 1 action. Success: at least 7 prestige and stronger support. A mishap can injure the ruler and raise unrest. Two-season cooldown.');
+   label('feast','Host a gathering',feastHelp());
   }else{
    label('drill','Drill the knights','15 gold. Muster 6 additional knights.');
-   label('tournament','Host a tournament','10 gold. Gain prestige and please the knightly orders.');
-   label('feast','Hold a feast','12 gold. Gain favour and improve allied relations.');
+   label('tournament','Host a tournament','10 gold; 1 action. Success: at least 7 prestige and stronger support. A mishap can injure the ruler and raise unrest. Two-season cooldown.');
+   label('feast','Hold a feast',feastHelp());
   }
  }
 }
+function feastHelp(){const act=globalThis.AxranActivities;const a=S.world?.actors[S.home||KUL];const q=act?.quote(S.world,S.home||KUL,'festival',null,'ordinary',BY_ID,{},globalThis.AxranWorld,S.turn);const disabled=q&&!q.ok;if(disabled){const b=document.querySelector('[data-act=feast]');if(b){b.disabled=true;b.title=q.why;}}return '12 gold; 1 action. Successful feast: at least 3 prestige, +3 court favour, +3 councillor loyalty, less unrest and stress. A quarrel gives +1 prestige and favour but raises unrest; personal stress depends on temperament. Allies gain 1–2 opinion. Two-season cooldown.'+(disabled?' '+q.why:'');}
+let lastCourtAction=null;
+function courtSnapshot(){return {gold:S.gold,actions:S.actionsLeft,prestige:S.prestige,court:councilUnity(),forces:S.knights,unrest:S.unrest,health:globalThis.AxranCharacter?.ensure(S.ruler)?.health,stress:globalThis.AxranCharacter?.ensure(S.ruler)?.stress};}
+const beforeAct=doAct;doAct=function(action){const track=S&&!S.company&&ui.tab==='court'&&['holdCouncil','feast','drill','tournament','sellHorses'].includes(action);const before=track?courtSnapshot():null,st=track?S:null;const result=beforeAct.apply(this,arguments);if(track&&S===st){const after=courtSnapshot();if(after.actions<before.actions){const labels={holdCouncil:'Hold court',feast:'Host a feast',drill:'Train forces',tournament:'Sponsor a contest',sellHorses:'Collect trade revenue'};const names={gold:'Gold',actions:'Actions remaining',prestige:'Prestige',court:'Court favour',forces:'Forces',unrest:'Unrest',health:'Health',stress:'Stress'};const changes=Object.keys(names).filter(k=>Number.isFinite(before[k])&&Number.isFinite(after[k])&&after[k]!==before[k]).map(k=>names[k]+' '+(after[k]>before[k]?'+':'')+(after[k]-before[k]));lastCourtAction={state:S,turn:S.turn,title:labels[action],changes,detail:S.log?.[0]?.m||''};render();}}return result;};
 function prioritizeAtGlance(main){
  const glance=[...main.children].find(x=>x.querySelector('h2')?.textContent.trim()==='Realm at a glance');if(!glance)return;
  glance.classList.add('ax-realm-glance');
@@ -91,7 +95,7 @@ function guideCourt(main){
  const h=document.createElement('h2');h.textContent='Your season';head.append(h);
  const remaining=document.createElement('b');remaining.className='ax-actions-count';remaining.textContent=S.actionsLeft+' action'+(S.actionsLeft===1?'':'s')+' left';head.append(remaining);root.append(head);
  let text=S.event?'Resolve the event before spending your actions.':S.election?'Settle the succession before continuing.':S.actionsLeft<=0?'All actions are spent. End the season when ready.':'Choose how to spend your actions, in any order. The other courts act when you end the season.';
- const p=document.createElement('p');p.textContent=text;root.append(p);
+ const p=document.createElement('p');p.textContent=text;root.append(p);if(lastCourtAction?.state===S&&lastCourtAction.turn===S.turn){const out=document.createElement('p');out.className='ax-court-result note';out.setAttribute('role','status');out.textContent='Last action: '+lastCourtAction.title+' — '+lastCourtAction.changes.join(' · ')+(lastCourtAction.detail?' · '+lastCourtAction.detail:'');root.append(out);}
  const steps=document.createElement('div');steps.className='ax-season-steps';
  const c=BY_ID[a.id];
  const mini=document.createElement('div');mini.className='ax-season-steps';

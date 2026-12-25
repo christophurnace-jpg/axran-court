@@ -2,7 +2,7 @@
    The original player interface keeps ownership of action economy/calendar. */
 (function(){
 'use strict';
-const C=globalThis.AxranCharacter,W=globalThis.AxranWorld;
+const C=globalThis.AxranCharacter,W=globalThis.AxranWorld,PM=globalThis.AxranPersonalMounts;
 if(!C||!W)return;
 const running=()=>typeof S!=='undefined'&&S?.ruler&&!S.company;
 const local=()=>running()?S.ruler:null;
@@ -87,7 +87,7 @@ function card(p){
  const status='<div class="grid3"><div class="mini"><b>'+q.health+'</b><span>Health · '+esc(C.condition(p))+'</span></div><div class="mini"><b>'+q.stress+'</b><span>Stress</span></div><div class="mini"><b>'+C.penalty(p)+'</b><span>Skill penalty</span></div></div>';
  const skills=C.SKILLS.map(k=>'<div class="row"><span><b>'+esc(C.LABELS[k])+'</b> · '+(q.focus===k?'Current lifestyle':'')+'<br><span class="note">Base skill '+p.skills[k]+' · Effective '+skill(p,k)+' · '+(p.skills[k]>=C.CAP?'Mastered':q.xp[k]+' / '+C.threshold(p,k)+' practice')+'</span></span><button class="small" data-ax-character-focus="'+k+'"'+(S.over||S.election||S.event||!C.focusReady(p,k,turn)?' disabled':'')+'>Pursue</button></div>').join('');
  const unrest=q.stress>=65||q.health<=50?'<p class="note">Sustained strain reduces skills and court confidence. A season with unused actions helps recovery.</p>':'';
- return '<section class="card" id="ax-character-card"><h2>Lifestyle &amp; condition</h2><p><b>'+esc(p.name)+'</b> · '+esc(C.LABELS[q.focus])+'</p>'+status+unrest+skills+'<p class="note">Relevant duties build skill practice; your chosen lifestyle speeds that learning. Select Pursue beside the skill you want to develop. Changing focus is free, but limited to once a year.</p><button data-ax-character-action="recover"'+(!canAct()||S.gold<4?' disabled':'')+'>Withdraw &amp; recuperate (4 gold, 1 action)</button><p class="note">Recuperate costs 4 gold and one action to restore 8 health and reduce stress by 18. Ending a season with unused actions also helps recovery.</p></section>';
+ return '<section class="card" id="ax-character-card"><h2>Lifestyle &amp; condition</h2><p><b>'+esc(p.name)+'</b> · '+esc(C.LABELS[q.focus])+'</p>'+status+(PM?.card(own(),p,esc)||'')+unrest+skills+'<p class="note">Relevant duties build skill practice; your chosen lifestyle speeds that learning. Select Pursue beside the skill you want to develop. Changing focus is free, but limited to once a year.</p><button data-ax-character-action="recover"'+(!canAct()||S.gold<4?' disabled':'')+'>Withdraw &amp; recuperate (4 gold, 1 action)</button><p class="note">Recuperate costs 4 gold and one action to restore 8 health and reduce stress by 18. Ending a season with unused actions also helps recovery.</p></section>';
 }
 function bind(){
  document.querySelectorAll('[data-ax-character-focus]').forEach(b=>b.onclick=()=>{

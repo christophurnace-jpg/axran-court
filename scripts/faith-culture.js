@@ -210,9 +210,9 @@
   }
  }
  const enc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
- function brief(a,c){
+ function displayFaith(s){return String(s).replace('Current worship not established; the Golden Guardians ritually suppress','The Golden Guardians’ rites suppress').replace('; deity unconfirmed','').replace('Unrecorded and likely varied beliefs of isolated forest inhabitants','Varied beliefs among the Forest’s isolated inhabitants').replace('rather than a confirmed cult','without a common cult');} function brief(a,c){
   if(!a)return '';const p=profile(c),f=ensure(a);
-  return '<p><b>Faith:</b> '+enc(p.faith)+' <span class="note">('+enc(p.faithBasis)+')</span>'+'<br><b>Customs:</b> '+enc(p.tradition)+'<br><span class="note">Cohesion '+f.cohesion+' · '+enc(POLICIES[f.policy])+'</span></p>';
+  return '<p><b>Faith:</b> '+enc(displayFaith(p.faith))+' '+'<br><b>Customs:</b> '+enc(String(p.tradition).replace('no unified civic rite attested','no common civic rite'))+'<br><span class="note">Cohesion '+f.cohesion+' · '+enc(POLICIES[f.policy])+'</span></p>';
  }
  function panel(w,id,defs,turn=w.turn,allowed=true){
   const a=w.actors[id];if(!a?.active)return '';const p=profile(defs[id]),f=ensure(a),opts=options(w,id,defs,turn).sort((x,y)=>String(defs[x].name).localeCompare(String(defs[y].name)));

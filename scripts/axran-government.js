@@ -23,7 +23,7 @@ const archetypes={
 };
 const exceptions={
  'kulvarian-bastion':{cat:'elected',rule:'The knightly orders elect a monarch when the ruler dies or reaches election age.',roles:['Order of the Shining Star','Order of the Valkyrie','Order of the Raven','Order of the Dragoons','Bastion Outriders','Order of the Dragon','Order of the Griffin','Order of the Shield','Order of Law']},
- 'greimat-the-sun-empire':{cat:'hereditary',rule:'Solar Empire; Council mechanics represent its imperial court. Detailed succession law is not specified.'},
+ 'greimat-the-sun-empire':{cat:'hereditary',rule:'Solar Empire; Council mechanics represent its imperial court. The rites of succession remain a matter for the imperial court.'},
  'the-grand-stalemate-livso-soliv-and-vilos':{cat:'hereditary',rule:'Livso is one of the three separately ruled related monarchies of the Grand Stalemate.'},
  'soliv-grand-stalemate':{cat:'hereditary',rule:'Soliv is one of the three separately ruled related monarchies of the Grand Stalemate.'},
  'vilos-grand-stalemate':{cat:'hereditary',rule:'Vilos is one of the three separately ruled related monarchies of the Grand Stalemate.'},
@@ -37,7 +37,7 @@ const exceptions={
  'dragonrest-the-dragons-graveyard':{cat:'council',rule:'Fossorarchy: council of gravekeepers. Crypt dragons steward the graveyard, attended by kobolds and guarded by psychopomps; there is no recorded hereditary crown.',roles:['Gravekeeper representative','Gravekeeper representative','Gravekeeper representative'],bias:{council:1.35,pressure:.4,war:.35,alliance:.55}},
  'echans-the-lottery-nobility':{cat:'lottery',rule:'Annual randomly drawn figurehead nobles; the administrative state persists.',term:1,fixed:true},
  'quivon-the-debtors-princedom':{cat:'contest',selector:'economic merit',rule:'Every five years the houses undergo audited competition for the Debtor’s Crown.',term:5,roles:['House representative','Auditing representative','House representative']},
- 'snowmore-winter-fae-court':{cat:'contest',selector:'council support',rule:'The Elder Fey choose a ruler every 100 years. The current term’s elapsed length is not recorded; the game counts the next cycle from the start.',term:100,protectTerm:true,roles:['Elder Fey representative','Elder Fey representative','Court representative']},
+ 'snowmore-winter-fae-court':{cat:'contest',selector:'council support',rule:'The Elder Fey choose a ruler every 100 years. The next hundred-year cycle is reckoned from the opening of this reign.',term:100,protectTerm:true,roles:['Elder Fey representative','Elder Fey representative','Court representative']},
  'avalon-spring-fae-court':{cat:'supernatural',rule:'Eternal rule by the whimwyrm Gabriel; ordinary mortal succession is not applied.',fixed:true,magic:'Eternal rule by Gabriel.'},
  'nyama-the-beast-lords':{cat:'supernatural',rule:'The immortal divine griffin Makat holds the pact of beast lords, who rule their own aspects.',fixed:true,roles:['Beast-lord representative','Beast-lord representative','Beast-lord representative']},
  'presaka-of-fleeting-time':{cat:'supernatural',rule:'The age effects and King Aulbenric’s enduring monarchy do not follow an ordinary mortal succession.',fixed:true},
@@ -51,15 +51,15 @@ const exceptions={
  'deiros-the-land-of-living-gods':{cat:'clerical',selector:'quest merit',rule:'Council of Avatars of gods or their representatives; Avatars are selected through trials. Candidates prove their worth in trials, but the title alone confers no immortality.',roles:Array(3).fill('Avatar or divine representative')},
  'kraukr-the-herbalist-healers':{cat:'clerical',rule:'Druidic groves send representatives to the Head Council.',roles:Array(3).fill('Druidic grove representative')},
  'avarna':{cat:'clerical',rule:'Council of Druids overseen by an Arch Druid.',roles:Array(3).fill('Druid representative')},
- 'grove-of-the-first-circle':{cat:'hereditary',rule:'Religious matriarchal monarchy with a council of elder Druids. Exact succession law is not recorded.',roles:Array(3).fill('Elder Druid'),bias:{culture:1.3}},
+ 'grove-of-the-first-circle':{cat:'hereditary',rule:'Religious matriarchal monarchy with a council of elder Druids. The rites of succession are held close by the court.',roles:Array(3).fill('Elder Druid'),bias:{culture:1.3}},
  'fulwood':{cat:'arcane',rule:'A council of mages represents each school, headed by the strongest magic user. Scholarly aptitude bears on the assessment of magical skill.',roles:['Abjuration school representative','Conjuration school representative','Divination school representative','Enchantment school representative','Evocation school representative','Illusion school representative','Necromancy school representative','Transmutation school representative']},
  'jorvurr-the-phoenix-academy':{cat:'arcane',rule:'Headmaster is also Baron; the record says the title bearer adopts the surname Leafgreen for the duration of rule.',regnalSuffix:'Leafgreen',roles:['Academy representative','Academy representative','Phoenix Corps representative']},
  'jekash-the-unicorn-university':{cat:'arcane',rule:'Council of Technocrats; scholarly or technical merit proxy.',roles:Array(3).fill('Technocrat')},
  'siluren-the-river-passage-of-many-faces':{cat:'gerontocracy',rule:'Nominal kingdom governed by a shapeshifter council; members are generally eldest rather than elected.',roles:Array(3).fill('Elder council member')},
  'saskyar-freeholds-the-monster-hunters':{cat:'tribal',rule:'Clans rotate leadership regularly. The present reckoning allows four years per term.',term:4,termInferred:true,rotate:true},
  'deywek-tewteh-the-elfish-oldlands':{cat:'tribal',rule:'Ancient clans use a formal political system; a trade agreement or alliance can take generations. Formal alliances and betrothals require twenty-five years of negotiation.',roles:['Terrenarren clan representative','Veilroot clan representative','Sunscale clan representative'],slow:true,bias:{envoy:.65,alliance:.6,betrothal:.5}},
- 'veth-territories-the-twilight-fleet':{cat:'tribal',selector:'martial merit',rule:'The united Fleet’s founding leader was proven through contests of strength; exact contemporary succession rule is not recorded.',roles:['Fleet representative','Fleet representative','Fleet representative','Fleet representative']},
- 'rualed-the-enduring':{cat:'tribal',selector:'martial merit',rule:'Tribal federation mediates conflicts through endurance contests, with a neutral judge; precise succession law not recorded.'},
+ 'veth-territories-the-twilight-fleet':{cat:'tribal',selector:'martial merit',rule:'The united Fleet’s founding leader was proven through contests of strength; the present custom of succession is less widely known.',roles:['Fleet representative','Fleet representative','Fleet representative','Fleet representative']},
+ 'rualed-the-enduring':{cat:'tribal',selector:'martial merit',rule:'Tribal federation mediates conflicts through endurance contests, with a neutral judge; the custom governing succession remains less widely known.'},
  'kren-the-gnawed-mountains':{cat:'contest',selector:'oratory',rule:'The ruler wins a slam-poetry contest by remembering the most titles of the Almighty Rock-Wurm. Learning and persuasion bear on the contest.'},
  'kutura-the-curse-slayers':{cat:'contest',selector:'quest merit',rule:'A successor proves worth through a grand quest and overcoming a curse; martial and scholarly ability help meet these trials.'},
  'the-queendom-of-tarn-wielders-of-the-banshee-crown':{cat:'contest',selector:'quest merit',rule:'The heir who seeks the crown must survive its wail. The trial is represented by a merit contest rather than automatic inheritance.'},
@@ -72,7 +72,7 @@ const exceptions={
  'sabral-the-former-capital':{cat:'regency',rule:'Imperial Regent holds the vacant seat until a clear successor appears; none has done so. Only the regency, not the imperial throne, can change hands.'},
  'nyedzviejia-the-reformed-lodge':{cat:'clerical',selector:'religious standing',rule:'Celestially appointed Landgraviate; religious standing carries weight, though the method of appointment is not fully known.'},
  'the-vault-of-ea':{cat:'council',rule:'Celestial Pact governed by the Keymaster Council.',roles:Array(3).fill('Keymaster representative')},
- 'glemes-the-conglomerate-of-glemish-merchant-kings':{cat:'merchant',rule:'Corporation headed by the Chief Officer. The game simulates corporate succession by commercial competence and confidence, not blood.',roles:['Commercial board representative','Treasury representative','Trade representative']},
+ 'glemes-the-conglomerate-of-glemish-merchant-kings':{cat:'merchant',rule:'Corporation headed by the Chief Officer. Commercial competence and the confidence of the board matter more than blood.',roles:['Commercial board representative','Treasury representative','Trade representative']},
  'triana':{cat:'civic',rule:'The Farmer Parliament rests on the confidence of its agricultural representatives.',roles:Array(3).fill('Farmer parliamentary representative')},
  'suvine':{cat:'merchant',rule:'Council of the most powerful merchant lords.',roles:Array(3).fill('Merchant-lord representative')},
  'ospralia-the-harliment':{cat:'council',rule:'Parliamentary Harliment gives clans a voice in government after opposition to central rule.',roles:Array(3).fill('Harliment clan representative')},
@@ -80,16 +80,16 @@ const exceptions={
  'the-grand-trade-states-of-reshutar':{cat:'merchant',rule:'Trade League of Merchant Republics led by the Archdoge; commercial support carries weight in the choice of Archdoge.',roles:Array(3).fill('Merchant republic representative')},
  'dominion-of-elcaria':{cat:'civic',selector:'administrative merit',rule:'Parliamentary monarchy, local Governor Supreme under Solar Queen Nadege Brigitte Affré. The playable local office is not itself the crown of the mother country.',roles:['Parliamentary representative','Governor’s official','Colonial official']},
  'yasak-reach-the-hidden-land':{cat:'tribal',rule:'Chiefdom protectorate governed by Dragonrest; the game treats it as a local court under that documented protectorate.',roles:Array(3).fill('Tribal representative')},
- 'kotantyr-the-blackguard-mountain':{cat:'military',rule:'Knightly Order/Vassal State; the exact overlord and detailed command succession are not established in this record.'},
+ 'kotantyr-the-blackguard-mountain':{cat:'military',rule:'Knightly Order/Vassal State; its wider allegiances and customs of succession remain obscure.'},
  'fraez-plary-hillbillys-moving-castle':{cat:'hereditary',rule:'Royal family and ancient royal bloodline tied to the Automoldsmobile Keep are recorded; the full parriarchy succession law is not.'},
- 'dianor-city-of-songs':{cat:'civic',rule:'Burgraviate headed by a mayor; exact selection procedure is not documented.'},
+ 'dianor-city-of-songs':{cat:'civic',rule:'Burgraviate headed by a mayor; the custom of selection is known best within the burgraviate.'},
  'oprana-nation-under-songs':{cat:'elected',rule:'Democratic monarchy; the current claim to the crown is contested.'},
  'outlands':{cat:'tribal',rule:'No central government: scattered pioneer bands meet twice a year. This entry does not create a sovereign or claim independent central government.'},
  'traetan-the-freehold':{cat:'civic',rule:'County; Count Snad secured the kobold vote; civic consent matters more than automatic inheritance.'},
  'jinget-of-bloodmage-knights':{cat:'arcane',rule:'Magocracy with a ruling clan and blood-magic artisans; the precise title succession is undocumented.'},
  'verin-city-of-thieves':{cat:'council',rule:'Thieves Guild is recorded as the ruler; no formal government/succession law specified.',roles:Array(3).fill('Guild representative')},
- 'the-kingdom-of-skarr-shee':{cat:'hereditary',rule:'The royal title and numbered regnal name suggest crown continuity; exact government and succession record absent.'},
- 'the-ugsr':{cat:'unknown',rule:'The Gobbo Father is recorded, but government and succession mechanics are not documented.'}
+ 'the-kingdom-of-skarr-shee':{cat:'hereditary',rule:'The royal title and numbered regnal name suggest crown continuity; its customs of succession are less widely known.'},
+ 'the-ugsr':{cat:'unknown',rule:'The Gobbo Father holds sway; the customs of his court are less widely known.'}
 };
 function profile(c={}){
  const g=String(c.government||'').trim(),src=String(c.succession?.label||'Heir'),lore=!!c.succession?.lore;
@@ -115,8 +115,8 @@ function profile(c={}){
   else cat='unknown';
  }
  const base=archetypes[cat]||archetypes.unknown;
- const rule=x.rule||(lore?c.succession.desc:cat==='hereditary'?'The title is expected to follow the ruling house, though the precise succession law remains uncertain.':cat==='unknown'?'The constitutional succession is not known; representatives seek a successor to the office rather than presuming a blood heir.':base.title+' is recorded. Eligibility is considered through '+base.selector+', though the exact law is not known.');
- return {...base,...x,cat,government:g||'Government not recorded',rule,confidence:lore?'Recorded succession':x.rule?'Institution recorded; full law uncertain':'Customary practice; succession uncertain',bias:{...base.bias,...x.bias}};
+ const rule=x.rule||(lore?c.succession.desc:cat==='hereditary'?'Custom favours heirs of the ruling house.':cat==='unknown'?'Representatives seek a successor to the office rather than presuming a blood heir.':base.title+'. Eligibility is considered through '+base.selector+'.');
+ return {...base,...x,cat,government:g||'Rule by local representatives',rule,confidence:lore?'Recorded succession':x.rule?'Institution recorded; full law uncertain':'Customary practice; succession uncertain',bias:{...base.bias,...x.bias}};
 }
 function mode(c){return profile(c).mode}
 function isOffice(c){return ['civic','council','merchant','clerical','military','arcane','gerontocracy','regency','lottery','supernatural','unknown'].includes(profile(c).cat)}
@@ -222,7 +222,7 @@ function treatyReview(w,a,b,edge,kind,defs,turn){
 function ruleText(c){const p=profile(c);return p.rule;}
 function panel(a,c,esc,turn=0){
  const p=profile(c),g=a?.governance||{},roles=(a?.council||[]);
- return '<section class="card"><h2>Government &amp; succession</h2><p><b>'+esc(p.government)+'</b> · '+esc(p.title)+'</p><p>'+esc(p.rule)+'</p><p class="note">'+esc(p.confidence)+'</p><p><b>Political confidence:</b> '+esc(p.support)+'</p>'+(p.term?'<p>Next regular selection in '+Math.max(0,p.term-Math.floor((turn-(g.termStarted||0))/4))+' years'+(p.termInferred?' (current reckoning)':'')+'.</p>':'')+'<h3>Governing representation</h3><p>'+roles.map(x=>esc(x.role)+(x.name?' — '+esc(x.name):'')+(x.loyalty!=null?' · confidence '+x.loyalty:'')).join('<br>')+'</p><p class="note">Political confidence reflects support for the present ruler; weak support makes the reign vulnerable. Hold court to improve support or patronise individual representatives where your government permits it. Review succession rules above: not every title passes to a child.</p></section>';
+ return '<section class="card"><h2>Government &amp; succession</h2><p><b>'+esc(p.government)+'</b> · '+esc(p.title)+'</p><p>'+esc(p.rule)+'</p><p><b>Political confidence:</b> '+esc(p.support)+'</p>'+(p.term?'<p>Next regular selection in '+Math.max(0,p.term-Math.floor((turn-(g.termStarted||0))/4))+' years'+(p.termInferred?' (current reckoning)':'')+'.</p>':'')+'<h3>Governing representation</h3><p>'+roles.map(x=>esc(x.role)+(x.name?' — '+esc(x.name):'')+(x.loyalty!=null?' · confidence '+x.loyalty:'')).join('<br>')+'</p><p class="note">Political confidence reflects support for the present ruler; weak support makes the reign vulnerable. Hold court to improve support or patronise individual representatives where your government permits it. Review succession rules above: not every title passes to a child.</p></section>';
 }
 return {profile,mode,isOffice,councilRoles,applyIdentity,ensureWorld,amendScores,scoreCandidate,pickSuccessor,termDue,canOrdinaryAge,familyAllowed,twinInfo,afterSuccession,tickSupport,annual,treatyReview,ruleText,panel,exceptions};
 });

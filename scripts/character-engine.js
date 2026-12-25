@@ -120,7 +120,7 @@ function penalty(p){
  const q=ensure(p);if(!q)return 0;
  return (q.stress>=90?2:q.stress>=65?1:0)+(q.health<=25?2:q.health<=50?1:0);
 }
-function effective(p,k,base){const q=ensure(p);return q?Math.max(1,(Number.isFinite(base)?base:p.skills[k]??4)-penalty(p)):4}
+function effective(p,k,base){const q=ensure(p);return q?Math.max(1,(Number.isFinite(base)?base:p.skills[k]??4)-penalty(p)+Math.max(0,Math.min(2,Number(p.equipmentEffects?.[k])||0))):4}
 function mortality(p){
  const q=ensure(p);
  if(!q||p.ageless||p.limit===null&&p.ageLimit===null)return 0;
@@ -136,8 +136,8 @@ function season(p,turn,context={}){
  const strain=(context.unrest>=50?3:0)+(context.arrears>=15||context.gold<=7?3:0)+(context.war?2:0);
  q.stress=clamp(q.stress-5-free*7+strain);
  // A severe sustained stress load diminishes health and skill, requiring time away.
- if(q.stress>=90)q.health=clamp(q.health-7);
- else if(q.stress>=65)q.health=clamp(q.health-3);
+ if(q.stress>=90)q.health=clamp(q.health-Math.max(2,7-(Number(p.equipmentEffects?.protection)||0)));
+ else if(q.stress>=65)q.health=clamp(q.health-Math.max(1,3-(Number(p.equipmentEffects?.protection)||0)));
  else q.health=clamp(q.health+(q.stress<=30?3:1)+free);
  if(before<65&&q.stress>=65)logMemory(p,turn,'strain',p.name+' became strained by their responsibilities.');
  if(health0>50&&q.health<=50)logMemory(p,turn,'illness',p.name+' became unwell under sustained pressure.');
