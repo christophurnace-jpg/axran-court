@@ -169,11 +169,11 @@ const THEMES=Object.freeze({
   "gloaming": {
     "fallback": "banshee-moor",
     "art": [
-      "manuscript-council",
-      "manuscript-house",
-      "manuscript-roads",
-      "manuscript-intrigue",
-      "scene-diplomacy",
+      "family-gloaming-council",
+      "family-gloaming-house",
+      "family-gloaming-roads",
+      "family-gloaming-intrigue",
+      "family-gloaming-diplomacy",
       "manuscript-faith"
     ],
     "shade": "night"
@@ -181,11 +181,11 @@ const THEMES=Object.freeze({
   "pastoral": {
     "fallback": "general",
     "art": [
-      "scene-council",
-      "scene-house",
-      "scene-roads",
-      "scene-intrigue",
-      "scene-diplomacy",
+      "family-pastoral-council",
+      "family-pastoral-house",
+      "family-pastoral-roads",
+      "family-pastoral-intrigue",
+      "family-pastoral-diplomacy",
       "scene-faith"
     ],
     "shade": "warm"
@@ -374,6 +374,6 @@ const THEMES=Object.freeze({
 const SCENES=['council','house','roads','intrigue','diplomacy','faith'];
 const UNRULED=new Set(['alstad-the-ends-of-the-empire','banshee-moor','mt-cerna-the-hunting-ground','swoedan-the-silent-mountains','the-land-of-storms-and-death','lichfall','crimson-peaks-formerly-known-as-dagon','outlands']);
 function settingFor(id){return SETTINGS.has(id)?'assets/realm-banners/setting-ref-'+id+'.jpg':null}
-function choose(realm,scene){const id=String(realm?.id||'');const family=FAMILIES[id]||'neutral',theme=THEMES[family]||THEMES.neutral,i=SCENES.indexOf(scene);if(i<0)return null;const exact=settingFor(id);const setting=exact||settingFor(theme.fallback)||'assets/realm-banners/setting-general.jpg';const s=theme.art[i];const art=UNRULED.has(id)?setting:(s.startsWith('manuscript-')?'assets/axran-art/':'assets/realm-banners/')+s+'.jpg';return {family,shade:theme.shade,setting,art,exact:!!exact,manuscript:!UNRULED.has(id)&&s.startsWith('manuscript-'),sceneryOnly:UNRULED.has(id),description:exact?'Existing realm setting illustration':'Shared visual motif; not a specific depiction of this realm'};}
+function choose(realm,scene){const id=String(realm?.id||'');const family=FAMILIES[id]||'neutral',theme=THEMES[family]||THEMES.neutral,i=SCENES.indexOf(scene);if(i<0)return null;const exact=settingFor(id);const setting=exact||settingFor(theme.fallback)||'assets/realm-banners/setting-general.jpg';const s=theme.art[i];const art=UNRULED.has(id)?setting:(s.startsWith('manuscript-')?'assets/axran-art/':'assets/realm-banners/')+s+'.jpg';return {family,shade:theme.shade,setting,art,exact:!!exact,manuscript:!UNRULED.has(id)&&(s.startsWith('manuscript-')||s.startsWith('family-')),sceneryOnly:UNRULED.has(id),description:exact?'Existing realm setting illustration':'Shared visual motif; not a specific depiction of this realm'};}
 root.AXRAN_BANNER_FAMILIES=Object.freeze({choose,FAMILIES,SETTINGS:Object.freeze([...SETTINGS]),THEMES});
 })(typeof window!=='undefined'?window:globalThis);

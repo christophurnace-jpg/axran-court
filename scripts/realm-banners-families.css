@@ -51,3 +51,7 @@ main>.card::after,.ax-ledger-column>.card::after,.cc-content>.card::after{
  .axran-realm-banner.rb-family:not(.rb-direct) .rb-setting[style*="nodivia-the-moon-dukedom"]{background-position:67% 20%}
  main>.card::before,main>.card::after,.ax-ledger-column>.card::before,.ax-ledger-column>.card::after{width:8px;height:8px}
 }
+
+/* Themed scene artwork uses its own palette. */
+.axran-realm-banner.rb-family:not(.rb-direct) .rb-scene[style*="family-"]{filter:none;background-position:center 40%}
+.axran-realm-banner.rb-family:not(.rb-direct) .rb-scene[style*="family-"]:before{opacity:0}
