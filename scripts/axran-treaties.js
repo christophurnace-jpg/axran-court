@@ -140,7 +140,7 @@ function apply(w,war,q,defs,api,turn,why,winner){
   if(api.D?.linkMarriage(w,b,a,pa,pb,defs)){edge.rel=clamp(edge.rel+8);a.prestige+=2;b.prestige+=2;api.record(w,turn,a.id,'treaty marriage',b.id,pa.name+' and '+pb.name+' married under the settlement.',true);}
  }
  api.remember?.(w,turn,edge,'peace treaty',describeTerms(t,defs,ns));
- const detail=(winner?label(defs[winner])+' secured a peace with '+label(defs[other(war,winner)])+'.':label(defs[war.attacker])+' and '+label(defs[war.defender])+' ended their campaign.')+' Terms: '+describeTerms(t,defs,ns)+'.';
+ const detail=(winner?label(defs,winner)+' secured a peace with '+label(defs,other(war,winner))+'.':label(defs,war.attacker)+' and '+label(defs,war.defender)+' ended their campaign.')+' Terms: '+describeTerms(t,defs,ns)+'.';
  war.detail=detail;api.record(w,turn,winner||war.attacker,'peace treaty',winner?other(war,winner):war.defender,detail,true);
  if([war.attacker,war.defender].includes(w.home))w.notifications.push({turn,actor:other(war,w.home),kind:'campaign',detail});
  return {ok:true,detail,war,treaty:war.treaty};
@@ -169,7 +169,7 @@ function open(w,war,winner,defs,api,turn,why){
  if(!w.settings?.customPeace||!participant(war,w.home)||war.campaignStory==='luminous-court')return automatic(w,war,winner,defs,turn,why,api);
  if(war.pendingPeace)return {ok:true,detail:'Peace negotiations are already underway.',war};
  war.pendingPeace={winner: winner||null,opened:turn,deadline:turn+3,reason:why};
- const detail=winner?label(defs[winner])+' prevailed in the campaign. Peace terms may now be negotiated.': 'The exhausted courts have opened terms for peace.';
+ const detail=winner?label(defs,winner)+' prevailed in the campaign. Peace terms may now be negotiated.': 'The exhausted courts have opened terms for peace.';
  api.record(w,turn,winner||war.attacker,'peace negotiations',winner?other(war,winner):war.defender,detail,true);
  w.notifications.push({turn,actor:other(war,w.home),kind:'campaign',detail});
  return {ok:true,detail,war,pending:true};
