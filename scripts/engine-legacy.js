@@ -1252,7 +1252,7 @@ function appointPosition(pos, key) {
   }
   if (!holder) { S.actionsLeft++; return; }
   ensurePerson(holder);
-  S.positions[pos] = holder;
+  markOfficeHolder(holder); S.positions[pos] = holder;
   const pn = POSITIONS.find(x => x[0] === pos)[1];
   log(holder.name + " was appointed " + pn + "." + (holder.courtier ? "" : ""));
   finishAction();
@@ -1769,14 +1769,25 @@ positionCandidates = function() {
   (S.courtiers || []).forEach((p, i) => list.push({ key: "courtier:" + i, p, label: p.name + " · courtier" }));
   return list;
 };
+function markOfficeHolder(person) { if (!person.officePersonId) { S.officePersonSerial=(S.officePersonSerial||0)+1;person.officePersonId="office-"+S.officePersonSerial; } }
+function otherCourtOffices(person,position) {
+  if (!person) return [];
+  const id=person.dynId||person.id,officeId=person.officePersonId;
+  return Object.entries(S.positions||{}).filter(([slot,holder])=>slot!==position&&holder&&(holder===person||(officeId&&holder.officePersonId===officeId)||(id!=null&&id!==""&&(holder.dynId||holder.id)===id))).map(([slot])=>POSITIONS.find(x=>x[0]===slot)?.[1]||slot);
+}
 const _appointPosition = appointPosition;
 appointPosition = function(pos, key) {
+  if (!POSITIONS.some(x=>x[0]===pos)) return;
+  if (key && key !== "courtier") {
+    const person=positionCandidates().find(c=>c.key===key)?.p, offices=otherCourtOffices(person,pos);
+    if (!person || offices.length) { log(person?person.name+" already serves as "+offices.join(" and ")+". Dismiss them from that office first.":"That person is no longer eligible for this office."); render(); return; }
+  }
   if (key && key.startsWith("courtier:")) {
     if (!spend()) return;
     const holder = S.courtiers[+key.split(":")[1]];
     if (!holder) { S.actionsLeft++; return; }
     ensurePerson(holder);
-    S.positions[pos] = holder;
+    markOfficeHolder(holder); S.positions[pos] = holder;
     log(holder.name + " was appointed " + POSITIONS.find(x => x[0] === pos)[1] + ".");
     finishAction();
     return;
@@ -1958,13 +1969,13 @@ function viewIntrigue() {
 function positionsHtml() {
   const dis = disAttr();
   const cands = positionCandidates();
-  return '<section class="card"><h2>Court positions</h2><p class="note">Office holders use their skills for court duties. Adult children, siblings and wards who remain at court, plus invited courtiers, are eligible. Adulthood depends on ancestry. Each dropdown shows the relevant skill: choose a person or a new courtier and appoint for one action. Invite a courtier for 4 gold and one action to see their skills first.</p>'
+  return '<section class="card"><h2>Court positions</h2><p class="note">Office holders use their skills for court duties. Adult children, siblings and wards who remain at court, plus invited courtiers, are eligible. Adulthood depends on ancestry. Each person may hold one appointed court office. Dismiss an existing office holder before moving them. Each dropdown shows the relevant skill: choose a person or a new courtier and appoint for one action. Invite a courtier for 4 gold and one action to see their skills first.</p>'
     + POSITIONS.map(([k, name, desc]) => {
       const p = S.positions[k], key=({marshal:'martial',envoy:'diplomacy',steward:'stewardship',raven:'intrigue',roads:'stewardship'})[k]||'stewardship';
       return '<div class="row"><span><b>' + esc(name) + '</b><br><span class="note">' + esc(desc) + '</span>'
         + (p ? '<br>' + personLine(p) : '<br><span class="note">Vacant.</span>') + '</span>'
         + '<span style="text-align:right"><div class="btnrow" style="justify-content:flex-end">'
-        + '<select class="inline" data-pos-select="' + k + '"><option value="courtier">A new courtier</option>' + cands.map(c => '<option value="' + esc(c.key) + '">' + esc(c.label) + ' · ' + key[0].toUpperCase()+key.slice(1)+' '+skill(c.p,key) + '</option>').join("") + '</select>'
+        + '<select class="inline" data-pos-select="' + k + '"><option value="courtier">A new courtier</option>' + cands.map(c => {const offices=otherCourtOffices(c.p,k);return '<option value="' + esc(c.key) + '"'+(offices.length?' disabled':'')+'>' + esc(c.label+(offices.length?' · serves as '+offices.join(' and '):'')) + ' · ' + key[0].toUpperCase()+key.slice(1)+' '+skill(c.p,key) + '</option>'}).join("") + '</select>'
         + '<button class="small" data-appoint="' + k + '" ' + dis + '>Appoint</button>'
         + (p ? '<button class="small secondary" data-dismiss="' + k + '" ' + dis + '>Dismiss</button>' : "")
         + '</div></span></div>';
