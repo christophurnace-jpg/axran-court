@@ -414,8 +414,8 @@
     const pool = COUNTRIES.filter(c => c.id !== HOME() && S.realms[c.id] && (c.rumour || c.notes) && !S.usedRumours.includes(c.id));
     if (!pool.length) return null;
     const c = pick(pool); const r = S.realms[c.id];
-    const txt = (c.rumour && c.rumour.length > 20 ? c.rumour : String(c.notes || "")).replace(/\n/g, " ");
-    const cut = txt.length > 420 ? txt.slice(0, 417).replace(/\s+\S*$/, "") + "…" : txt;
+    const txt = c.rumour && c.rumour.length > 20 ? c.rumour.replace(/\n/g, " ") : "Their news concerns ordinary affairs; they bring no specific rumour. An envoy could learn more about the realm.";
+    const cut = txt;
     return E("News from " + shortName(c), "Travellers from " + c.name + " tell the court: " + cut, [
       ch("Send an envoy to learn more (8 gold)", () => { S.gold -= 8; r.known = true; r.rel = clamp(r.rel + 5); log("An envoy went to " + c.name + " to learn more."); }, 8),
       ch("Note it in the court records", () => { r.known = true; log("The news from " + c.name + " was noted. The realm is now listed among known realms."); }),
@@ -424,10 +424,9 @@
   }
   function homeLoreEvent10() {
     const c = homeC();
-    const bits = [c.notes, c.history, c.culture].filter(Boolean).map(s => String(s).replace(/\n/g, " ").trim());
-    const txt = bits.length ? bits[ri(bits.length)] : "";
-    const cut = txt.length > 380 ? txt.slice(0, 377).replace(/\s+\S*$/, "") + "…" : txt;
-    return E("At the court of " + homeName(), (cut ? "The court of " + seatName() + " turns to the affairs of the realm. " + cut : "The court of " + seatName() + " meets to hear petitions from across " + c.name + "."), [
+    const bits = [c.notes, c.history, c.culture].filter(Boolean); // Preserve random draw when the former lore fallback would draw.
+    if(bits.length)ri(bits.length);
+    return E("At the court of " + homeName(), "The court of " + seatName() + " meets to hear petitions from across " + c.name + ". Petitioners await a hearing; the household also suggests hosting an occasion to receive them.", [
       ch("Hear the petitioners", () => { S.prestige = clamp(S.prestige + 1, 0, 9999); log("The petitioners of " + homeName() + " were heard at court."); }),
       ch("Hold a feast for the court (12 gold)", () => { if (S.gold >= 12) { S.gold -= 12; S.prestige = clamp(S.prestige + 3, 0, 9999); log("A feast was held at " + seatName() + "."); } else log("There was not enough gold for a feast."); })
     ]);

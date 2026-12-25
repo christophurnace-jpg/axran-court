@@ -316,7 +316,7 @@ function endSeason() {
   if (S.event || S.election || S.over) return;
   S.event = makeEvent();
   save(); render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function resolveEvent(i) {

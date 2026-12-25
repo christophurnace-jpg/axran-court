@@ -126,7 +126,7 @@ const existing=new Set(defs.map(e=>e.prefix));
 if(typeof COUNTRIES!=='undefined')for(const c of COUNTRIES){
  const r=String(c.rumour||'').trim();
  if(r.length<25||/^(none|n\/a|unknown|tbd)/i.test(r)||[...existing].some(prefix=>c.id.startsWith(prefix)))continue;
- defs.push({prefix:c.id,id:'documented-rumour-'+c.id,title:'A rumour at the court of '+c.name,text:'A rumour from the realm’s records has resurfaced: '+r+' The court has not independently established whether the account is true.',opts:[{label:'Have an envoy collect testimony (5 gold)',gold:-5,council:3,prestige:1,follow:'The envoy’s report confirms that people are discussing the story, but it does not establish the rumour as fact.'},{label:'Ask local advisers to assess the reports',council:2,follow:'The advisers have submitted differing accounts for the record.'},{label:'Leave the rumour unconfirmed',prestige:-1}]});
+ defs.push({prefix:c.id,id:'documented-rumour-'+c.id,title:'A rumour at the court of '+c.name,text:'A report has reached the court. '+r+' The account remains unconfirmed.',opts:[{label:'Have an envoy collect testimony (5 gold)',gold:-5,council:3,prestige:1,follow:'The envoy’s report confirms that people are discussing the story, but it does not establish the rumour as fact.'},{label:'Ask local advisers to assess the reports',council:2,follow:'The advisers have submitted differing accounts for the record.'},{label:'Leave the rumour unconfirmed',prestige:-1}]});
 }
 root.AXRAN_REALM_EVENTS=defs;
 })(globalThis);
