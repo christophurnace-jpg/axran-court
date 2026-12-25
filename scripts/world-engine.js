@@ -242,10 +242,11 @@ function applyNewIndividualGender(p,opts={}){
  return p;
 }
 function makePerson(w,c,r,opts,providers){
+ const idol=OP?.freshIdol(c,opts,w);if(idol)opts=idol.opts;
  const raw=opts.ancestry||ancestry(c,r,providers.ancestry||{},opts.canon?opts.name:'');const a=individualAncestry(raw,c.id,opts.name||('p'+(w.serial+1)));
  const p=ageProfile(a),start=opts.age!=null?opts.age:bounded(p.adult+((p.middle??(p.adult+25))-p.adult)*0.12+r()*Math.max(8,((p.old??60)-p.adult)*.55),p.adult,p.old??300);
  const t=choose(r,traits),other=choose(r,traits.filter(x=>x!==t));
- return applyNewIndividualGender(ensureAnimalForm({id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id},c.id),opts);
+ return applyNewIndividualGender(ensureAnimalForm({id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id,...(idol?{opranaHouse:idol.house,opranaPortrait:idol.portrait,opranaExcludePortrait:idol.exclude}:{})},c.id),opts);
 }
 function relation(w,a,b,defs,initial){
  const k=key(a,b);if(w.ties[k])return w.ties[k];

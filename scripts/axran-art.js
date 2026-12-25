@@ -32,6 +32,7 @@
   manifest.portraits.push(...[{"file":"assets/axran-art/chronicle/creature-gap-cecaelia-m-1.jpg","ancestry":"Cecaelia","gender":"m","stage":"adult","role":"courtier","kind":"portrait-expansion"},{"file":"assets/axran-art/chronicle/creature-gap-cecaelia-m-2.jpg","ancestry":"Cecaelia","gender":"m","stage":"adult","role":"courtier","kind":"portrait-expansion"},{"file":"assets/axran-art/chronicle/creature-gap-cecaelia-f-3.jpg","ancestry":"Cecaelia","gender":"f","stage":"adult","role":"courtier","kind":"portrait-expansion"},{"file":"assets/axran-art/chronicle/creature-gap-khaei-m-1.jpg","ancestry":"Khaei","gender":"m","stage":"adult","role":"courtier","kind":"portrait-expansion"},{"file":"assets/axran-art/chronicle/creature-gap-khaei-m-2.jpg","ancestry":"Khaei","gender":"m","stage":"adult","role":"courtier","kind":"portrait-expansion"},{"file":"assets/axran-art/chronicle/creature-gap-khaei-f-3.jpg","ancestry":"Khaei","gender":"f","stage":"adult","role":"courtier","kind":"portrait-expansion"}]);
   function portrait(person,opts){
     if(!person)return null;opts=opts||{};
+    const idol=root.AxranOprana?.idolPortrait(person);if(idol&&["assets/axran-art/oprana-idol-barway.jpg","assets/axran-art/oprana-idol-smallhall.jpg","assets/axran-art/oprana-idol-lamhope.jpg","assets/axran-art/oprana-idol-livingstone.jpg","assets/axran-art/oprana-idol-lawwater.jpg","assets/axran-art/oprana-idol-sinrough.jpg","assets/axran-art/oprana-idol-solomour.jpg","assets/axran-art/oprana-idol-bellridge.jpg","assets/axran-art/oprana-idol-harringrett.jpg","assets/axran-art/oprana-idol-understrong.jpg"].includes(idol))return {file:idol,kind:'Oprana idol princess',ancestry:person.ancestry,gender:'f',stage:'adult'};
     const realm=opts.realmId||person.realm||person.npc?.realm||person.countryId||null;
     const exact=opts.canonicalStartingRuler===true&&manifest.rulers[realm];
     if(exact&&rulerAliasEqual(person.name,exact.ruler))return exact;
@@ -45,6 +46,7 @@
     const ageOK=x=>stage==='child'?x.stage==='child':x.stage!=='child';
     let pool=manifest.portraits.filter(x=>allowed.includes(N(x.ancestry))&&ageOK(x)&&(!sex||!x.gender||sex===x.gender));
     if(anc==='awakened animal'&&stage!=='child'){const form=N(person.animalForm||person.npc?.animalForm);const animals=pool.filter(x=>x.animalForm);if(animals.length){const exact=animals.filter(x=>N(x.animalForm)===form);pool=exact.length?exact:[animals[H('awakened:'+String(person.axId||person.id||person.name||anc))%animals.length]];}}
+    if(person.opranaHouse&&person.opranaExcludePortrait&&pool.some(x=>x.file!==person.opranaExcludePortrait))pool=pool.filter(x=>x.file!==person.opranaExcludePortrait);
     // Keep ancestry, sex and child/adult safeguards; exact species art supersedes the collective fallback.
     if(anc==='werecat'&&pool.some(x=>N(x.ancestry)===anc))pool=pool.filter(x=>N(x.ancestry)===anc);
     if(!pool.length&&stage==='child'){
