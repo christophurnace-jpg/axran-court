@@ -714,7 +714,7 @@ function houseSummary() {
   if (h.betrothal) tie = "Betrothed to the ruling house of " + BY_ID[h.betrothal.realm].name + ".";
   if(h.spouse){const who=h.spouse.name||'a consort';const origin=BY_ID[h.spouse.realm]?.name;tie='Married to '+who+(origin&&h.spouse.realm!==(S.home||KUL)?', from '+origin:'')+'.';}
   if(S.ruler.collectiveOffice)tie='The realm is administered by a governing body, not one ruling family.';
-  return '<p><b>' + esc(S.ruler.name) + '</b>, age ' + S.ruler.age + (S.ruler.order ? ", elected from the " + esc(S.ruler.order) : "") + '.</p>'
+  return '<p><b>' + esc(S.ruler.name) + '</b>' + (S.ruler.collectiveOffice?', governing body':', age '+S.ruler.age) + (S.ruler.order ? ", elected from the " + esc(S.ruler.order) : "") + '.</p>'
     + '<p>' + esc(tie) + '</p>'
     + '<p>Children of the house: ' + (h.children.length ? h.children.map(c => esc(c.name) + " (born Year " + c.born + ")").join(", ") : "none") + '.</p>'
     + '<p class="note">'+(S.home===KUL?'The Bastion is an elected monarchy: children of the ruling house do not inherit the throne, because the council of orders elects the next monarch.':('Succession: '+esc(BY_ID[S.home]?.succession?.label||'Heir')+'. '+esc(BY_ID[S.home]?.succession?.desc||'')))+' Marriage ties are with a realm’s ruling house.</p>';
@@ -1695,7 +1695,7 @@ function npcDetails(id, courtly) {
 function npcLine(p) {
   if (!p || !p.npc) return "";
   const n = p.npc;
-  return '<br><span class="note">' + [n.ancestry, n.occupation, n.social, n.manner].filter(Boolean).map(esc).join(" · ") + '</span>';
+  return '<br><span class="note">' + [n.ancestry, p.animalForm, n.occupation, n.social, n.manner].filter(Boolean).map(esc).join(" · ") + '</span>';
 }
 
 const _genPerson = genPerson;
@@ -1756,8 +1756,8 @@ function recruitCourtier() {
   if (S.gold < 4) { log("Inviting a courtier needs 4 gold."); render(); return; }
   if (!spend()) return;
   S.gold -= 4;
-  const known = knownIds();
-  const from = known.length && rnd() < 0.4 ? pick(known) : KUL;
+  const known = knownIds().filter(id=>S.world?.actors?.[id]?.active&&!S.world.actors[id].annexedBy&&globalThis.AxranWorld?.validRuler(BY_ID[id]));
+  const from = known.length && rnd() < 0.4 ? pick(known) : (S.home||KUL);
   const p = genPerson(20 + ri(30), { from, courtier: true });
   S.courtiers.push(p);
   log(p.name + " came to court from " + shortName(BY_ID[from]) + " as a courtier.");

@@ -496,7 +496,7 @@
         + '<section class="card"><h2>Government</h2><p>' + esc(c.government || "The government of " + c.name + ".") + '</p>'
         + (c.notes ? '<p class="lore">' + esc(c.notes) + '</p>' : "") + '</section>'
         + '<section class="card"><h2>Succession</h2><p><b>' + esc(st.label || "Heir") + '.</b> ' + esc(st.desc || "") + '</p>'
-        + '<p>Current ruler: <b>' + esc(S.ruler.name) + '</b>, age ' + S.ruler.age + '.</p>'
+        + '<p>Current ruler: <b>' + esc(S.ruler.name) + '</b>' + (S.ruler.collectiveOffice?', governing body':', age '+S.ruler.age) + '.</p>'
         + '<h3>Reigns so far</h3>' + S.reigns.map(r => '<div class="row"><span>' + esc(r.name) + '<br><span class="note">' + esc(r.how) + '</span></span><span>Year ' + r.from + (r.to ? " to " + r.to : " onward") + '</span></div>').join("")
         + '</section>';
     }

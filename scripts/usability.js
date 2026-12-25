@@ -125,13 +125,13 @@ function ledgerCouncil(main){
  const h=document.createElement('h2');h.textContent='Actions';quick.append(h);
  const status=document.createElement('p');status.textContent=S.event?'A decision awaits your judgement.':S.election?'The succession awaits settlement.':S.actionsLeft+' actions remain this season.';quick.append(status);
  const actbox=document.createElement('div');actbox.className='ax-quick-actions';quick.append(actbox);
- const add=(label,fn,disabled=false,secondary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(secondary)b.className='secondary';b.addEventListener('click',fn);actbox.append(b);};
+ const add=(label,fn,disabled=false,secondary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(secondary)b.className='secondary';b.addEventListener('click',fn);actbox.append(b);return b;};
  const goto=tab=>{ui.tab=tab;render();window.scrollTo({top:0});};
  add('Hold court',()=>doAct('holdCouncil'),!canAct()||S.over);
  add('Review household',()=>goto('house'),false,true);
  add('Appoint officers',()=>{goto('intrigue');const pos=[...document.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='Court positions');if(pos){document.querySelector('[data-ax-section-open="'+pos.dataset.axSection+'"]')?.click();if(pos.classList.contains('ax-card-collapsed'))pos.querySelector('.ax-card-collapse')?.click();}},false,true);
  add('People & histories',()=>{globalThis.axPeopleFocus='*';goto('house')},false,true);
- add('Review realm affairs',()=>goto('world'),false,true);
+ if(S.home==='oprana-nation-under-songs'){const b=add('Ten Chart Toppers',()=>{goto('world');const chart=[...document.querySelectorAll('section.card')].find(x=>x.querySelector('h2')?.textContent.trim()==='Ten Chart Toppers');if(chart)document.querySelector('[data-ax-section-open="'+chart.dataset.axSection+'"]')?.click();},false,true);b.dataset.opranaOpen='1';}else add('Review realm affairs',()=>goto('world'),false,true);
  add(S.event?'Read the decision':S.election?'Review succession':'End season',()=>{ui.tab='court';if(S.event||S.election){render();window.scrollTo({top:0});}else doAct('endSeason');},!!S.over);
  cols[2].append(quick);
  main.append(grid);
@@ -172,7 +172,7 @@ function ledgerCouncil(main){
    const portrait=document.createElement('span');portrait.className='ax-ledger-portrait';portrait.setAttribute('role','img');portrait.setAttribute('aria-label',axranDisplayCopy(S.ruler.name));
    portrait.style.backgroundImage=document.querySelector('header .portrait')?.style.backgroundImage||'';
    const entry=document.createElement('div'),title=document.createElement('h3'),name=document.createElement('b');
-   title.textContent='Sovereign';name.textContent=axranDisplayCopy(S.ruler.name);const age=document.createElement('p');age.textContent='Age '+S.ruler.age;
+   title.textContent='Sovereign';name.textContent=axranDisplayCopy(S.ruler.name);const age=document.createElement('p');age.textContent=S.ruler.collectiveOffice?'Governing body':'Age '+S.ruler.age;
    entry.append(title,name,age);person.append(portrait,entry);
    const previous=[...succession.children].find(x=>x.tagName==='P'&&x.textContent.startsWith('Current ruler:'));
    if(previous)previous.replaceWith(person);else succession.querySelector('h2')?.after(person);

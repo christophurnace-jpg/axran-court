@@ -65,6 +65,151 @@ const profiles={
  'okyanul-the-sea-elf-land':{ancestry:'Elf',basis:'Sea-elf land; ancestry inferred, not specified.'},
  'dragonrest-the-dragons-graveyard':{ancestry:'Dragon',age:580,basis:'Archkeeper is represented as a dragon following established game interpretation; exact age simulated.'}
 };
+/* Concrete initial ruler identity refinements */
+Object.assign(profiles,{
+ "adaral-the-toothy-coast": {
+  "ancestry": "Adaro",
+  "basis": "Adaro clan rule and shark-headed source ruler portrait."
+ },
+ "alati-the-dreaming-sands": {
+  "ancestry": "Half-elf",
+  "basis": "The Raad ruling dynasty is explicitly half-elven."
+ },
+ "alacruth-of-shifting-form": {
+  "ancestry": "Doppelganger",
+  "basis": "Masked ruler of a culture of shapeshifters; local doppelganger interpretation, origins concealed."
+ },
+ "archal-the-exiles-lake": {
+  "ancestry": "Elf",
+  "basis": "Elven source portrait; Ao’s true origins remain a mystery."
+ },
+ "the-tower-of-arghast": {
+  "ancestry": "Human",
+  "basis": "Human source portrait; magical agelessness independent of ancestry."
+ },
+ "barroburg-the-clay-kiln": {
+  "ancestry": "Grippli",
+  "basis": "Frog-like source ruler portrait and local grippli population."
+ },
+ "cindervale-the-burning-testament": {
+  "ancestry": "Ifrit",
+  "basis": "Fire-touched humanlike source portrait; Ifrit born under the elemental influence described in the history."
+ },
+ "ewica-the-gourmet-battlefield": {
+  "ancestry": "Human",
+  "basis": "Human chef source ruler portrait and resident humans."
+ },
+ "the-free-city-of-folone": {
+  "ancestry": "Gnome",
+  "basis": "Gnome-like source portrait and local gnome population."
+ },
+ "gandra-the-spearhome": {
+  "ancestry": "Human",
+  "basis": "Human source ruler portrait and resident humans."
+ },
+ "grettany-the-lunar-princedom": {
+  "ancestry": "Drow",
+  "basis": "Drow ruler per Chris; main line includes half-dragon drow nobility and the existing portrait is Drow."
+ },
+ "ingeralia-the-celestial-host": {
+  "ancestry": "Aasimar",
+  "basis": "Main House Adar has a continuous celestial bond; source ruler portrait is celestial and humanlike."
+ },
+ "jekash-the-unicorn-university": {
+  "ancestry": "Aasimar",
+  "basis": "Celestial humanlike source ruler portrait and resident aasimar; local ancestry interpretation."
+ },
+ "maxral-the-derby-state": {
+  "ancestry": "Elf",
+  "basis": "Source portrait shows unmistakable elven ears; resident elves."
+ },
+ "merphit-keepers-of-the-blade": {
+  "ancestry": "Undine",
+  "basis": "Water-touched blue source ruler portrait and local undine."
+ },
+ "nadavka-the-city-of-curses": {
+  "ancestry": "Grippli",
+  "basis": "Frog source ruler portrait; local grippli population."
+ },
+ "nimiv-the-wickermans-bounty": {
+  "ancestry": "Halfling",
+  "basis": "Humblehollow's elderly humanoid source portrait and local halfling population; not a goblin."
+ },
+ "nodivia-the-moon-dukedom": {
+  "ancestry": "Werebat",
+  "basis": "The ruler record explicitly identifies Duke Horgus as a werebat."
+ },
+ "odanta-the-all-god-abbey": {
+  "ancestry": "Human",
+  "basis": "Human source ruler portrait and resident humans."
+ },
+ "ospralia-the-harliment": {
+  "ancestry": "Harpy",
+  "basis": "Winged harpy source ruler portrait; local harpy society."
+ },
+ "ukare-land-of-legacy": {
+  "ancestry": "Dwarf",
+  "basis": "Dwarven source ruler portrait and resident dwarves."
+ },
+ "urozul-the-blessed-wild": {
+  "ancestry": "Ghoran",
+  "heritage": "Primordial divine nature",
+  "basis": "Plantlike ruler portrait and source describes a primordial divine creature birthed by the gods’ blood; base plant ancestry is an interpretation."
+ },
+ "verelin-the-sorcerer-city": {
+  "ancestry": "Human",
+  "basis": "Human source ruler portrait and local humans."
+ },
+ "virag-the-flowerlands": {
+  "ancestry": "Leshy",
+  "basis": "Flowering plantlike source portrait and resident leshy; not insectoid thriae."
+ },
+ "yin-borae-the-unconquered-marquisate": {
+  "ancestry": "Orang Pendak",
+  "basis": "Orang Pendak source ruler portrait and resident Orang Pendak."
+ },
+ "black-peaks": {
+  "ancestry": "Dwarf",
+  "age": 145,
+  "basis": "Long-lived hardy mountain people and broad bearded source portrait; Dwarf is a plausible game interpretation."
+ },
+ "snowmore-winter-fae-court": {
+  "ancestry": "Baobhan sith",
+  "basis": "Baobhan sith gothic winter court and the queen’s fey appearance; precise subtype interpreted."
+ },
+ "fall-court": {
+  "ancestry": "Giant turtle",
+  "age": 92,
+  "basis": "Ruler explicitly described as a giant turtle, also depicted in source."
+ },
+ "yin-boare-summer-fae-court": {
+  "ancestry": "Glaistig",
+  "basis": "The ruler is explicitly a Glaistag."
+ },
+ "suvine": {
+  "ancestry": "Human",
+  "age": 40,
+  "basis": "Human source ruler portrait and cosmopolitan merchant city."
+ },
+ "avarna": {
+  "ancestry": "Human",
+  "age": 55,
+  "basis": "The Arch Druid’s humanlike portrait and source identifies druid community protecting the primal wilds."
+ },
+ "fulwood": {
+  "ancestry": "Human",
+  "age": 65,
+  "basis": "Human source portrait of the Archwizard; the academy recruits across the continent."
+ },
+ "rahad-rohad": {
+  "ancestry": "Human",
+  "basis": "Human knightly order inference from Sabran’s road knights; no specific ancestral record."
+ },
+ "erifos": {
+  "ancestry": "Human",
+  "basis": "Named former Lord of Industry of the ancient inhabited industrial realm; human is a plausible interpretation, not a recorded ancestry."
+ }
+});
 function canonicalStart(c,api){
  const local=deterministic(hash('starting-ruler:'+c.id+'|'+String(c.ruler||''))),override=profiles[c.id]||{};
  const explicit=api.explicit(c,local),anc=override.ancestry||explicit.ancestry;

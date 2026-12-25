@@ -9,6 +9,7 @@
 const T=globalThis.AxranTreaties||(typeof module==='object'&&module.exports?require('./axran-treaties.js'):null);
 const PM=globalThis.AxranPersonalMounts||(typeof module==='object'&&module.exports?require('./axran-personal-mounts.js'):null);
 const Mount=globalThis.AxranMounts||(typeof module==='object'&&module.exports?require('./axran-mounts.js'):null);
+const OP=globalThis.AxranOprana||(typeof module==='object'&&module.exports?require('./axran-oprana.js'):null);
 const Special=globalThis.AxranSpecialSuccession||(typeof module==='object'&&module.exports?require('./axran-special-succession.js'):null);
 const Land=globalThis.AxranLanded||(typeof module==='object'&&module.exports?require('./axran-landed.js'):null);
 const G=globalThis.AxranGovernment||(typeof module==='object'&&module.exports?require('./axran-government.js'):null);
@@ -61,7 +62,7 @@ const ageEstimates={
  'gnoll':pf(12,23,36,50,1,15),'monkey goblin':pf(12,20,30,40,1,20),'kuru':pf(14,30,45,60,2,10),'grindylow':pf(10,20,30,40,1,15),'orang pendak':pf(14,28,44,60,1,20),
  'adaro':pf(15,35,55,70,2,15),'cecaelia':pf(15,40,65,90,2,15),'rougarou':pf(15,40,60,80,2,15),'skinwalker':pf(15,40,60,80,2,15),'werebear':pf(15,45,65,90,2,15),'were-creatures':pf(15,35,55,75,2,20),'mongrelfolk':pf(15,35,55,75,2,15),
  'harpy':pf(16,60,100,140,1,40),'medusa':pf(20,85,140,200,1,50),'basilisk':pf(10,45,80,115,1,35),'flail snail':pf(8,20,40,60,1,20),'thriae':pf(16,45,75,105,1,35),'goat centaur':pf(14,30,50,70,1,20),
- 'fey':pf(25,150,300,500,2,100),'gathlain':pf(20,120,230,350,2,100),'satyr':pf(20,120,230,350,2,100),'sylvan':pf(25,150,300,500,2,100),'baobhan sith':pf(25,150,300,500,2,100),'hag':pf(25,150,300,500,2,100),
+ 'fey':pf(25,150,300,500,2,100),'glaistag':pf(25,150,300,500,2,100),'glaistig':pf(25,150,300,500,2,100),'giant turtle':pf(25,150,300,500,2,100),'gathlain':pf(20,120,230,350,2,100),'satyr':pf(20,120,230,350,2,100),'sylvan':pf(25,150,300,500,2,100),'baobhan sith':pf(25,150,300,500,2,100),'hag':pf(25,150,300,500,2,100),
  'ganzi':pf(20,60,100,150,2,50),'genasi':pf(60,150,200,250,6,100),'planetouched':pf(20,80,140,200,2,50),'elemental planetouched':pf(60,150,200,250,6,100),'dragon-blooded':pf(25,100,180,260,2,50),
  'duskwalker':pf(20,40,75,100,2,20),'wyverian':pf(30,120,200,300,2,50),'doppelganger':pf(20,60,100,150,1,50),'beholder':pf(30,150,250,350,2,100),'khaei':pf(25,90,150,220,2,40),'mushroomfolk':pf(8,25,45,70,1,30),'jyoti':pf(30,180,350,500,1,200),
  'magicbane bandersnatch':pf(20,75,150,250,1,50),'griffin':pf(12,35,65,90,1,30),'long-lived local people':pf(30,100,160,220,2,50)
@@ -84,22 +85,79 @@ function canonicalAncestry(input){
 /* A population category is not an individual identity. Selection retains its
    original demographic weight and does not consume an additional world RNG draw. */
 const generatedWereKinds=Object.freeze(['Werebat','Wererat','Werecat','Werewolf','Wereboar']);
-const singularPeople=Object.freeze({'awakened animals':'Awakened animal','intelligent plants':'Intelligent plant','magical beasts':'Magical beast','cryptids':'Cryptid','monstrosities':'Monstrosity'});
-function individualAncestry(value,realm,seed){
- const a=canonicalAncestry(value);if(['were-creatures','werecreatures','were creatures','were-creature','werecreature','were creature'].includes(a)){
-  if(String(seed).toLowerCase().includes('horgus sunheart'))return 'Werebat';
-  return generatedWereKinds[hash(String(realm||'')+'|'+String(seed??'')+'|individual-lycanthrope')%generatedWereKinds.length];
+
+/* A source population slot may describe a class of beings, not one race.
+   These are deterministic generated interpretations, never claims of named canon.
+   Selection uses the existing slot and never consumes another RNG draw. */
+const ordinaryPeople=['Human','Dwarf','Elf','Gnome','Halfling','Half-elf'];
+const elementalPeople=['Ifrit','Oread','Sylph','Undine','Suli'];
+const ancestryPools={
+ 'dragon-blooded':['Wyvaran'],'wyverian':['Wyvaran'],'elemental planetouched':elementalPeople,'planetouched':elementalPeople,'genasi':elementalPeople,
+ 'mixed ancestry (unrecorded)':ordinaryPeople,'long-lived local people':['Dwarf','Duergar','Oread','Half-elf'],
+ 'primal creature (unrecorded)':['Awakened animal','Centaur','Lizardfolk','Satyr'],'unrecorded':ordinaryPeople,
+ 'intelligent plants':['Leshy','Ghoran'],'intelligent plant':['Leshy','Ghoran'],
+ 'monstrous humanoid':['Medusa','Harpy','Centaur','Doppelganger','Hag'],
+ 'magical beasts':['Griffin','Hippogriff','Basilisk','Sphinx'],'magical beast':['Griffin','Hippogriff','Basilisk','Sphinx'],
+ 'monstrosities':['Mongrelfolk','Doppelganger'],'monstrosity':['Mongrelfolk','Doppelganger'],
+ 'cryptids':['Yeti','Sasquatch','Mothman'],'cryptid':['Yeti','Sasquatch','Mothman'],
+ 'fey':['Gathlain','Satyr'],'sylvan':['Gathlain','Satyr'],
+ 'giant':['Hill giant','Stone giant','Cloud giant'],'construct':['Wyrwood','Clockwork soldier'],
+ 'golem':['Stone golem','Iron golem'],'undead':['Skeletal champion','Awakened zombie','Wight','Ghoul'],
+ 'awakened animals':['Awakened animal']
+};
+const realmAncestryPools={
+ 'black-peaks':{'long-lived local people':['Dwarf','Duergar','Oread','Half-elf']},
+ 'sabrans-end':{'mixed ancestry (unrecorded)':['Human','Dwarf','Elf','Halfling','Gnome','Aasimar','Kobold','Half-elf']},
+ 'suvine':{'mixed ancestry (unrecorded)':['Human','Dwarf','Halfling','Elf','Gnome','Half-elf']},
+ 'fulwood':{'unrecorded':['Human','Elf','Gnome','Fetchling','Dwarf','Half-elf']},
+ 'rahad-rohad':{'unrecorded':['Human','Dwarf','Halfling','Elf','Half-elf']},
+ 'oprana-nation-under-songs':{'unrecorded':['Human','Halfling','Elf','Dwarf','Gnome']},
+ 'alstad-the-ends-of-the-empire':{'unrecorded':['Human','Elf','Dwarf','Gnome','Halfling']},
+ 'crimson-peaks-formerly-known-as-dagon':{'unrecorded':['Human','Dwarf','Oread','Hill giant']},
+ 'fulminia-the-lightning-peak':{'giant':['Cloud giant','Storm giant']},
+ 'jotnor-the-cloud-castle':{'giant':['Cloud giant']},'lunvert-tribes-of-fire-and-feather':{'giant':['Fire giant']},
+ 'eversummer':{'giant':['Hill giant','Stone giant','Cloud giant'],'fey':['Gathlain','Satyr']},
+ 'raatza':{'giant':['Hill giant','Stone giant']},
+ 'snowmore-winter-fae-court':{'fey':['Baobhan sith','Satyr','Gathlain']},
+ 'yin-boare-summer-fae-court':{'fey':['Gathlain','Satyr']},
+ 'avalon-spring-fae-court':{'fey':['Gathlain','Satyr']},
+ 'fall-court':{'fey':['Gathlain','Satyr']},
+ 'ronem-the-ensouled-refuge':{'construct':['Ensouled construct']},
+ 'erifos':{'construct':['Wyrwood','Clockwork soldier'],'golem':['Stone golem','Iron golem'],'monstrosities':['Mongrelfolk','Doppelganger'],'monstrosity':['Mongrelfolk','Doppelganger']},
+ 'yasak-reach-the-hidden-land':{'golem':['Stone golem','Iron golem']},
+ 'drucinea-soldiers-rest':{'undead':['Awakened zombie','Skeletal champion']},
+ 'banshee-moor':{'undead':['Banshee']},'fallen-margia':{'undead':['Awakened zombie','Skeletal champion','Wight']}
+};
+const extraAgeless=new Set(['ensouled construct','wyrwood','clockwork soldier','stone golem','iron golem','skeletal champion','awakened zombie','wight','ghoul','banshee']);
+const animalForms=Object.freeze(['fox','wolf','bear','raven','owl','cat','dog','deer','hare','boar','badger','raccoon']);
+function ensureAnimalForm(p,realm){
+ if(!p)return p;if(canonicalAncestry(p.ancestry)==='awakened animal'){if(!animalForms.includes(p.animalForm))p.animalForm=animalForms[hash(String(p.home||p.realm||realm||'')+'|'+String(p.name||p.id||p.axId||'')+'|animal-form')%animalForms.length];}else if(p.animalForm)delete p.animalForm;return p;
+}
+function individualAncestry(value,realm,seed,person=null){
+ const a=canonicalAncestry(value);if(a==='collective office')return null;
+ let pool=realmAncestryPools[realm]?.[a]||ancestryPools[a];
+ if(['were-creatures','werecreatures','were creatures','were-creature','werecreature','were creature'].includes(a)){
+  if(String(seed).toLowerCase().includes('horgus sunheart'))return 'Werebat';pool=generatedWereKinds;
  }
- return singularPeople[a]||value||'Unrecorded';
+ if(!pool)return value||'Human';
+ // Migration of existing adults retains their recorded chronological ages and
+ // prefers forms compatible with their previous stage, never rerolls lifespans.
+ if(person&&Number.isFinite(person.age)&&!person.collectiveOffice){
+  const adult=person.age>=Math.max(18,ageProfile(value).adult);
+  const compatible=pool.filter(t=>adult?person.age>=Math.max(18,ageProfile(t).adult):person.age<Math.max(18,ageProfile(t).adult));
+  if(compatible.length)pool=compatible;
+ }
+ return pool[hash(String(realm||'')+'|'+String(seed??'')+'|individual-ancestry')%pool.length];
 }
 function migrateAncestryLabels(w,countries){
- if(!w||w.ancestryLabelsVersion===1)return w;const visit=(p,realm)=>{if(!p)return;const raw=p.ancestry||p.npc?.ancestry;if(!raw)return;const next=individualAncestry(raw,p.home||p.realm||realm,p.name||p.id||p.axId);if(next!==raw){p.ancestry=next;if(p.npc)p.npc.ancestry=next;}};
- for(const c of countries){const a=w.actors[c.id];if(!a)continue;for(const p of [a.ruler,...(a.council||[]),a.house?.spouse,...(a.house?.children||[]),...(a.house?.siblings||[]),...(a.house?.kin||[]),...(a.former||[])])visit(p,c.id);}
- for(const p of w.localArchive||[])visit(p,w.home);w.ancestryLabelsVersion=1;return w;
+ if(!w||w.ancestryLabelsVersion===2)return w;
+ const visit=(p,realm)=>{if(!p)return;if(p.collectiveOffice){p.ancestry=null;if(p.npc)delete p.npc.ancestry;delete p.animalForm;return;}const raw=p.ancestry||p.npc?.ancestry;if(!raw)return;const next=individualAncestry(raw,p.home||p.realm||realm,p.name||p.id||p.axId,p);if(next!==raw){p.ancestry=next;if(p.npc)p.npc.ancestry=next;if(p.generated)p.ancestryBasis='Generated individual ancestry inferred from the recorded local population';}ensureAnimalForm(p,realm);};
+ for(const c of countries){const a=w.actors[c.id];if(!a||!a.active)continue;for(const p of [a.ruler,...(a.council||[]),a.house?.spouse,...(a.house?.children||[]),...(a.house?.siblings||[]),...(a.house?.kin||[]),...(a.former||[])])visit(p,c.id);}
+ for(const p of w.localArchive||[])visit(p,w.home);w.ancestryLabelsVersion=2;return w;
 }
 function rosterFor(c,roster={}){
  const mapped=roster[c.id];if(mapped?.length){
-  const sub=(c.species||'').toLowerCase();const specific=['stone giant','hill giant','cloud giant','frost giant','storm giant','cliff giant','river giant','slag giant'].find(x=>sub.includes(x));
+  const sub=(c.species||'').toLowerCase();const matches=['stone giant','hill giant','cloud giant','frost giant','storm giant','cliff giant','river giant','slag giant','fire giant'].filter(x=>sub.includes(x));const specific=matches.length===1&&!realmAncestryPools[c.id]?.giant?matches[0]:null;
   return mapped.map(x=>x==='Giant'&&specific?specific.replace(/^./,c=>c.toUpperCase()):x)
  }
  const exact=sourceRoster[c.id]||Object.entries(sourceRoster).find(([k])=>c.id.startsWith(k))?.[1];if(exact)return exact.slice();
@@ -112,7 +170,9 @@ function ageProfile(ancestry){
  const a=canonicalAncestry(ancestry);
  if(generatedWereKinds.some(x=>x.toLowerCase()===a))return {...ageEstimates['were-creatures'],estimate:true,source:'Lycanthrope subtype; existing were-creature simulation estimate, not a verified ancestry lifespan'};
  if(ages[a])return {...ages[a],source:'Pathfinder 1e Advanced Race Guide'};
- if(noFixedDeath.has(a))return {adult:18,middle:null,old:null,venerable:null,dice:0,sides:0,noNaturalDeath:true,source:'No fixed natural death; supernatural life cycle'};
+ if(a==='wyvaran')return {...ageEstimates.wyverian,estimate:true,source:'Existing wyvaran simulation estimate; precise life expectancy not recorded'};
+ if(a==='fire giant')return {...ageEstimates.giant,estimate:true,source:'Existing giant simulation estimate; precise fire giant lifespan not recorded'};
+ if(extraAgeless.has(a)||noFixedDeath.has(a))return {adult:18,middle:null,old:null,venerable:null,dice:0,sides:0,noNaturalDeath:true,source:'No fixed natural death; supernatural life cycle'};
  if(a==='dragon')return {...pf(101,201,401,1201,1,400),source:'PF1 dragon age categories; later natural lifespan is a simulation estimate'};
  if(ageEstimates[a])return {...ageEstimates[a],estimate:true,source:ageEstimates[a].source||'Ancestry-specific simulation estimate; exact lifespan not recorded'};
  return {adult:18,middle:null,old:null,venerable:null,dice:0,sides:0,unknown:true,lifespanUnrecorded:true,source:'No verified age range; no assumed natural death'};
@@ -173,7 +233,7 @@ function makePerson(w,c,r,opts,providers){
  const raw=opts.ancestry||ancestry(c,r,providers.ancestry||{},opts.canon?opts.name:'');const a=individualAncestry(raw,c.id,opts.name||('p'+(w.serial+1)));
  const p=ageProfile(a),start=opts.age!=null?opts.age:bounded(p.adult+((p.middle??(p.adult+25))-p.adult)*0.12+r()*Math.max(8,((p.old??60)-p.adult)*.55),p.adult,p.old??300);
  const t=choose(r,traits),other=choose(r,traits.filter(x=>x!==t));
- return {id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id};
+ return ensureAnimalForm({id:'p'+(++w.serial),generated:!opts.canon,ageBasis:opts.age!=null?'specified simulation age':'simulated ancestry-relative age',unknownAge:!!p.lifespanUnrecorded,lifeProfileVersion:2,name:opts.name||providers.name(c.id,Math.floor(r()*4294967296)),ancestry:a,age:start,limit:maxAge(r,a),traits:[t,other],skills:{diplomacy:2+Math.floor(r()*7),stewardship:2+Math.floor(r()*7),martial:2+Math.floor(r()*7),intrigue:2+Math.floor(r()*7)},memories:[],alive:true,role:opts.role||'courtier',realm:c.id},c.id);
 }
 function relation(w,a,b,defs,initial){
  const k=key(a,b);if(w.ties[k])return w.ties[k];
@@ -192,14 +252,17 @@ function startingFamilyAPI(providers){return {make:(w,c,r,opts)=>makePerson(w,c,
 function sourceRulerIdentity(a,c){
  const p=a.ruler,id=c.id;
  const immortal=(ancestry,age,minimum,magic)=>Object.assign(p,{ancestry,age,ageMinimum:minimum,unknownAge:false,limit:null,ageless:true,immortalButAges:true,ageBasis:minimum?'recorded minimum age':'recorded historical age',ancestryBasis:'Recorded identity',magic});
- if(id==='archal-the-exiles-lake')immortal('Unrecorded',3000,true,'Ao, the eternal exile, has been confined to the lake for over three millennia and cannot die of ordinary age.');
- else if(id.startsWith('the-tower-of-arghast'))immortal('Unrecorded',550,true,'Sustained and made ageless by the Mirror Dimension for at least 550 years.');
+ if(id==='archal-the-exiles-lake')immortal('Elf',3000,true,'Ao, the eternal exile, has been confined to the lake for over three millennia and cannot die of ordinary age.');
+ else if(id.startsWith('the-tower-of-arghast'))immortal('Human',550,true,'Sustained and made ageless by the Mirror Dimension for at least 550 years.');
+ else if(id==='urozul-the-blessed-wild')immortal('Ghoran',800,true,'Urozul, the Green God, existed before Sabran and is recorded granting healing herbs at least eight hundred years ago.');
  else if(id.startsWith('nyama-the-beast-lords'))immortal('Griffin',500,true,'Makat, Sabran’s divine mount, lived beyond his ascension.');
  else if(id==='avalon-spring-fae-court')immortal('Whimwyrm',500,true,'Gabriel ruled the Spring Fey Court when Sabran visited; eternal rule by the whimwyrm.');
  else if(id==='xeritalum-the-blood-iron-blades')immortal('Intelligent artifacts',525,false,'Law and Conquest, the blood blades commissioned by Sabran, rule through their chosen vessels.');
  else if(id==='the-land-of-storms-and-death')Object.assign(p,{ancestry:'Awakened storm',ageless:true,limit:null,unknownAge:true,ageBasis:'Age not recorded',ancestryBasis:'Recorded Perpetual Storm'});
- const collective=new Set(['kaledis-the-enlightened-glorious-kobold-republics','lunvert-tribes-of-fire-and-feather','the-vault-of-ea','republic-of-kadrua-the-plain-folk','llevannvell-nature-everlasting-unending','sabrans-end','echans-the-lottery-nobility','vrana-the-crow-lords']);
- if(collective.has(id))Object.assign(p,{collectiveOffice:true,ancestry:'Collective office',age:18,unknownAge:true,ageMinimum:false,limit:null,ageless:true,ageBasis:'A governing body rather than an individual',ancestryBasis:'Recorded collective administration'});
+ if(['archal-the-exiles-lake','the-tower-of-arghast','urozul-the-blessed-wild'].includes(id))p.ancestryBasis=IP?.profiles?.[id]?.basis||p.ancestryBasis;
+ const collective=new Set(['kaledis-the-enlightened-glorious-kobold-republics','lunvert-tribes-of-fire-and-feather','the-vault-of-ea','republic-of-kadrua-the-plain-folk','llevannvell-nature-everlasting-unending','sabrans-end','echans-the-lottery-nobility','vrana-the-crow-lords','verin-city-of-thieves']);
+ collective.add('oprana-nation-under-songs');
+ if(collective.has(id))Object.assign(p,{collectiveOffice:true,ancestry:null,age:18,unknownAge:true,ageMinimum:false,limit:null,ageless:true,ageBasis:'A governing body rather than an individual',ancestryBasis:'Recorded collective administration'});
 }
 function create(countries,home,seed,providers,existing=null){
  const w=existing||{v:1,home,seed:seed>>>0,serial:0,eventSerial:0,turn:0,actors:{},ties:{},events:[],counts:{},notifications:[],settings:{initiative:1},personalHistory:[]};
@@ -212,7 +275,7 @@ function create(countries,home,seed,providers,existing=null){
   const a={id:c.id,active,controller:c.id,overlord:null,sizeFactor,holdings:{farm:0,market:0,fort:0,academy:0},profile:p,house:{spouse:null,children:[],heir:null,history:[]},courtLinks:{},gold:Math.round(80*sizeFactor),knights:Math.round(60*sizeFactor),prestige:40,legitimacy:50,unrest:0,actionsLeft:3,actionsTaken:0,counts:{},lastActions:[],council:[],ruler:null,former:[],reigns:0,received:0,lastPressure:0,regnalName:tarwell(c)?'Tarkalar Tarkalarson':null,naming:null,crisis:0};
   if(!active){a.gold=0;a.knights=0;a.prestige=0;a.legitimacy=0;a.landOnly=true;}
   if(active){
-   const initial=IP?.canonicalStart(c,{ageProfile,maxAge,explicit:(c,prng)=>{const race=ancestry(c,prng,providers.ancestry||{},title);const raw=String(title).toLowerCase(),note=raw.match(/[(\[]([^\])]+)[)\]]/);const explicit=!!note&&note[1].includes(canonicalAncestry(race))&&!/vote|council|rulers take/.test(note[1]);return {ancestry:race,basis:explicit?'Ancestry explicitly stated in ruler record; age simulated.':'Stable source-population inference; precise ancestry and age not recorded.'};}});
+   const initial=IP?.canonicalStart(c,{ageProfile,maxAge,explicit:(c,prng)=>{const race=individualAncestry(ancestry(c,prng,providers.ancestry||{},title),c.id,title);const raw=String(title).toLowerCase(),note=raw.match(/[(\[]([^\])]+)[)\]]/);const explicit=!!note&&note[1].includes(canonicalAncestry(race))&&!/vote|council|rulers take/.test(note[1]);return {ancestry:race,basis:explicit?'Ancestry explicitly stated in ruler record; age simulated.':'Stable source-population inference; precise ancestry and age not recorded.'};}});
    a.ruler=makePerson(w,c,r,{name:title,role:'ruler',canon:true,...(initial?{ancestry:initial.ancestry,age:initial.age}:{})},providers);
    if(initial){Object.assign(a.ruler,{limit:initial.limit,ageBasis:initial.ageBasis,ancestryBasis:initial.ancestryBasis});if(initial.heritage)a.ruler.heritage=initial.heritage;}
    if(c.id==='chamma-land-of-the-white-death'){a.ruler.ancestry='Dragon';a.ruler.age=3000;a.ruler.ageMinimum=true;a.ruler.unknownAge=false;a.ruler.limit=null;a.ruler.ageless=true;a.ruler.immortalButAges=true;a.ruler.magic='Chammadros, the dragon death forgot; rules since at least 3,000 years ago';}
@@ -238,7 +301,7 @@ function create(countries,home,seed,providers,existing=null){
  for(const c of countries){const a=w.actors[c.id];if(!a)continue;Faith?.ensure(a);armyData(a,c);Mount.ensure(a,c);holdingData(a);if(providers.map?.[c.id]?.length){const p=providers.map[c.id][0];a.nearby=Object.entries(providers.map).filter(([id])=>id!==c.id&&defs[id]&&validRuler(defs[id])).map(([id,points])=>[id,Math.min(...points.map(q=>Math.hypot(p.x-q.x,p.y-q.y)))]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(([id])=>id);}else a.nearby=[];}
  for(const c of countries)for(const b of [...(c.rivals||[]),...(c.friendly||[])])if(defs[b]&&b!==c.id)relation(w,c.id,b,defs);
 w.startingFamilyVersion=SF?.VERSION||1;
-migrateAges(w,countries);G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,r,{role},providers),loyalty:50,resentment:0}));D?.ensure(w,defs);M?.ensure(w,defs);for(const a of Object.values(w.actors))Land.ensure(a,defs[a.id],{ageProfile});return w;
+migrateAges(w,countries);G?.ensureWorld(w,defs,(c,role)=>({...makePerson(w,c,r,{role},providers),loyalty:50,resentment:0}));D?.ensure(w,defs);M?.ensure(w,defs);OP?.ensure(w.actors[OP.ID]);for(const a of Object.values(w.actors))Land.ensure(a,defs[a.id],{ageProfile});return w;
 }
 function migrateAges(w,countries){
  if(!w||w.ageModelVersion===2)return w;
@@ -278,7 +341,7 @@ function syncPlayer(w,home,s,defs,turn,recordChanges=false){
      if(tarwell(defs[home])&&s.ruler.name!=='Tarkalar Tarkalarson')a.naming='undecided';
    }else if(a.ruler){a.ruler.name=s.ruler.name;a.ruler.age=s.ruler.age;a.ruler.traits=s.ruler.traits?.slice()||a.ruler.traits;a.ruler.ancestry=s.ruler.ancestry||s.ruler.npc?.ancestry||a.ruler.ancestry;}
  }
- if(a.ruler&&s.ruler)C?.syncPlayer(a.ruler,s.ruler);M?.syncPlayer(w,home,s,defs);Equip?.syncLocal(w,home,s);
+ if(a.ruler&&s.ruler){if(s.ruler.collectiveOffice){a.ruler.ancestry=null;delete a.ruler.animalForm;}else if(s.ruler.animalForm)a.ruler.animalForm=s.ruler.animalForm;else ensureAnimalForm(a.ruler,home);C?.syncPlayer(a.ruler,s.ruler);}M?.syncPlayer(w,home,s,defs);Equip?.syncLocal(w,home,s);
  for(const [id,x] of Object.entries(s.realms||{})){
   if(!defs[id]||id===home)continue;
   const k=key(home,id),old=w.ties[k];
@@ -1036,12 +1099,13 @@ function step(w,defs,home,turn,providers,options={}){
  const a=w.actors[home];if(a?.naming==='refused'){a.unrest=bounded(a.unrest+5);a.legitimacy=bounded(a.legitimacy-3);}
  D?.observeAmbitions(w,defs,record);
  if(turn%4===0){year(w,defs,home,r,providers);D?.year(w,defs,home,record,ageProfile);Land.reconcileWorld(w,defs,landAPI,turn);if(w.actors[home]?.active)w.governmentPlayerFavour=G?.tickSupport(w.actors[home],defs[home])||0;}
+ OP?.tick(w,home,turn,{hash,record});
  const societyStart=w.actors[home]?.legitimacy||0;Soc?.tick(w,defs,turn,{rng:r,record});w.culturePlayerFavour=(w.culturePlayerFavour||0)+(w.actors[home]?.legitimacy||0)-societyStart;
  Equip?.tick(w,defs,home,turn,{record,relation});
  // Annual deaths, household transfers and special succession can invalidate a rider after the first seasonal mount tick.
  for(const a of Object.values(w.actors))if(a.active&&a.mounts?.personal?.animals?.some(m=>m.status==='active'&&m.rider))PM.reconcile(w,a,personalMountAPI,turn);
  return {notifications:w.notifications.slice(),counts:{...w.counts}};
 }
-return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,individualAncestry,migrateAncestryLabels,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
+return {realmTraditions,traditionalIncome,create,reconcile,step,roadAPI,mountAPI,personalMountAPI,difficulty,syncPlayer,project,relation,political,territoryRule,occupationQuote,occupyTerritory,ownerId,warFor,mapDistance,logistics,claimBasis,pressClaim,warQuote,beginWar,campaignQuote,campaignTargets,campaignOperate,campaignMove,campaignPeace,settleWar,treatyAPI,treatyQuote,treatySubmit,treatyStandard,STALEMATE_CONTESTS,stalemateQuote,stalemateContest,dragonHoard,hoardAction,mercenaryQuote,hireMercenaries,contractTick,intrigueData,vulnerabilities,intrigueQuote,beginIntrigue,exploitIntrigue,callFavor,intrigueTick,UNIT_TYPES,armyProfile,armyData,armyPower,armyUpkeep,courtUpkeep,armySupply,armyTrain,assignCommander,armyCommander,HOLDINGS,holdingData,holdingLimit,holdingCost,buildHolding,grossTaxIncome,taxIncome,landAPI,exportRevenue,archetypes,rosterFor,individualAncestry,ensureAnimalForm,migrateAncestryLabels,childAncestry,canonicalAncestry,migrateAges,ageProfile,stagedAge,applyRegnalName,validRuler,makePerson,maxAge,hash,rng,name,record,remember,ages,tradeRevenue};
 });
 
