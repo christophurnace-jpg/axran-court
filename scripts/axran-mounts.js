@@ -51,7 +51,7 @@ function quote(w,id,mode,k,target,n,defs,api,turn=w.turn){let a=w.actors[id],b=w
  if(!['buy','sell','gift'].includes(mode)||!eligible(w,id,target,api,defs))return {ok:false,why:'The other active court is unavailable or at war with you.'};
  ensure(b,defs[target]);const seller=mode==='buy'?b:a,buyer=mode==='buy'?a:b;
  if(free(seller,k)<n)return {ok:false,why:'Not enough spare stock; mounts assigned to forces cannot be transferred.'};
- if(qty(buyer,k)+n>64)return {ok:false,why:'Recipient stock capacity reached.'};
+ if(qty(buyer,k)+(buyer.mounts?.broods||[]).filter(x=>x.kind===k).reduce((z,x)=>z+x.qty,0)+n>64)return {ok:false,why:'Recipient stock capacity reached, including expected breeding cohorts.'};
  const cost=n*t[2];if(mode!=='gift'&&buyer.gold<cost)return {ok:false,why:'Purchaser lacks the gold.'};
  return {ok:true,cost:mode==='gift'?0:cost};
 }

@@ -325,11 +325,11 @@ const THEMES=Object.freeze({
   "martial": {
     "fallback": "delarr",
     "art": [
-      "manuscript-council",
-      "manuscript-election",
-      "scene-roads",
-      "scene-intrigue",
-      "manuscript-court",
+      "family-martial-council",
+      "family-martial-house",
+      "family-martial-roads",
+      "family-martial-intrigue",
+      "family-martial-diplomacy",
       "scene-faith"
     ],
     "shade": "steel"
@@ -349,11 +349,11 @@ const THEMES=Object.freeze({
   "neutral": {
     "fallback": "general",
     "art": [
-      "scene-council",
-      "scene-house",
-      "scene-roads",
-      "scene-intrigue",
-      "scene-diplomacy",
+      "family-neutral-council",
+      "family-neutral-house",
+      "family-neutral-roads",
+      "family-neutral-intrigue",
+      "family-neutral-diplomacy",
       "scene-faith"
     ],
     "shade": "neutral"

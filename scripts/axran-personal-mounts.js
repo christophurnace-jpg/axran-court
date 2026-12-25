@@ -76,7 +76,7 @@ function quote(w,id,kind,k,mid,pid,defs,api,turn=w.turn){const a=w.actors[id],M=
  if(tripLocked(a,m))return fail('This animal is accompanying an active journey.');
  if(kind==='assign'){if(!compatible(p,m.kind,api)||a.activities?.trip?.rulerId===pid||mounted(a,p)&&mounted(a,p).id!==m.id)return fail('Choose a compatible available rider without another mount.');if(m.rider===pid)return fail('Already assigned to this rider.');return {ok:true,p,m};}
  if(kind==='release'){if(!m.rider)return fail('This animal is already unassigned.');return {ok:true,m};}
- if(kind==='return'){if(m.condition<60||m.age+8>=m.limit)return fail('Too old or injured to return to military stock; retire to pasture instead.');if(M.qty(a,m.kind)>=64)return fail('Stock pens are full.');return {ok:true,m};}
+ if(kind==='return'){if(m.condition<60||m.age+8>=m.limit)return fail('Too old or injured to return to military stock; retire to pasture instead.');if(M.qty(a,m.kind)+(a.mounts.broods||[]).filter(x=>x.kind===m.kind).reduce((z,x)=>z+x.qty,0)>=64)return fail('Stock pens are full, including expected breeding cohorts.');return {ok:true,m};}
  if(kind==='retire')return {ok:true,m};return fail('Unknown personal stable action.');
 }
 function bond(a,p,q,delta,turn){if(!p?.id||!q?.id||p.id===q.id)return 0;a.courtLinks=a.courtLinks||{};const key=[p.id,q.id].sort().join('|'),link=a.courtLinks[key]||(a.courtLinks[key]={a:p.id,b:q.id,bond:0,grievance:0,last:0});const old=link.bond||0;link.bond=cap(old+delta,-30,40);link.grievance=cap((link.grievance||0)-(link.bond-old),0,40);link.last=turn;return link.bond-old;}

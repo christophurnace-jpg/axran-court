@@ -188,11 +188,11 @@ function reward(w,id,pid,type,defs,api,turn,source='Seasonal award',origin=id){i
 function quote(w,id,kind,opts,defs,turn=w.turn){const a=w.actors[id],s=state(w),pid=opts.person||equipmentOwner(a)?.id,p=person(w,id,pid),i=s.items[opts.item],t=TYPES[opts.type],source=opts.source||id;const fail=why=>({ok:false,why});if(!valid(w,id))return fail('No eligible Axran court.');
  if(['equip','unequip','gift','sell','rename'].includes(kind)){
   if(!i||i.realm!==id||i.market)return fail('This item is not in your court’s personal inventory.');
-  if(kind==='equip'){if(!p||i.person&&i.person!==pid)return fail('Choose the owner, or recover an unassigned estate item.');return {ok:true,cost:0,item:i,person:p};}
+  if(kind==='equip'){if(!p||i.person&&i.person!==pid)return fail('Choose the owner, or recover an unassigned estate item.');if(i.equipped&&i.person===pid)return fail('This item is already equipped.');return {ok:true,cost:0,item:i,person:p};}
   if(kind==='unequip')return i.equipped?{ok:true,cost:0,item:i}:fail('The item is not equipped.');
   if(kind==='rename')return String(opts.name||'').trim().length>=1&&String(opts.name).length<=64?{ok:true,item:i,cost:0}:fail('Name must be 1–64 characters.');
   if(kind==='sell'){const m=w.trade?.markets?.[id],pay=Math.floor(TYPES[i.type].price*.45);if(!m||m.cash<pay||market(w,id).length>=8)return fail('Local buyers have insufficient funds or no market space.');return {ok:true,cost:-pay,item:i};}
-  if(kind==='gift'){const dest=opts.targetRealm||id,target=person(w,dest,opts.targetPerson||equipmentOwner(w.actors[dest])?.id);if(!target||!valid(w,dest)||dest!==id&&!sourceAvailable(w,id,dest,defs)||dest===id&&target.id===i.person)return fail('Choose a distinct reachable living recipient.');if(dest!==id&&inv(w,dest).length>=18)return fail('Recipient inventory is full.');return {ok:true,cost:0,item:i,dest,target};}
+  if(kind==='gift'){const dest=opts.targetRealm||id,target=person(w,dest,opts.targetPerson||equipmentOwner(w.actors[dest])?.id);if(!target||!valid(w,dest)||dest!==id&&!sourceAvailable(w,id,dest,defs)||dest===id&&target.id===i.person)return fail('Choose a distinct reachable living recipient.');if(dest!==id&&inv(w,dest).length+s.orders.filter(o=>o.realm===dest).length>=18)return fail('Recipient inventory is full, including paid commissions.');return {ok:true,cost:0,item:i,dest,target};}
  }
  if(!p)return fail('Choose a living person in this court.');
  if(inv(w,id).length+s.orders.filter(x=>x.realm===id).length>=18)return fail('Personal inventory is full (18 items).');
